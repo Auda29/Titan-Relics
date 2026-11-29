@@ -37,13 +37,6 @@ def legacy_java(name: str, text: str) -> str:
     initializers = [line for line in text.splitlines(True) if any(
         x in line for x in ('RelicItems.initialize();', 'RelicGameplay.initialize();', 'DistributionRuntime.initialize();'))]
     text = port_java(name, text)
-    if name == 'WorldLoadCheck.java':
-        start=text.index('            // STEM_INPUTS_BEGIN');end=text.index('            // STEM_INPUTS_END')+len('            // STEM_INPUTS_END')
-        text=text[:start]+'''            var options=stem.worldData().worldGenOptions();
-            var generator=stem.registries().compositeAccess().registryOrThrow(net.minecraft.core.registries.Registries.LEVEL_STEM).get(LevelStem.OVERWORLD).generator();'''+text[end:]
-        start=text.index('            // BORDER_INPUTS_BEGIN');end=text.index('            // BORDER_INPUTS_END')+len('            // BORDER_INPUTS_END')
-        text=text[:start]+'''            var border=new net.minecraft.world.level.border.WorldBorder();
-            border.applySettings(stem.worldData().overworldData().getWorldBorder());'''+text[end:]
     if name == 'RelicWorldgen.java':
         text = text.replace('    public void onInitialize() {', '    public void onInitialize() {\n' + ''.join(initializers))
     text = text.replace('.identifier()', '.location()')
@@ -67,6 +60,8 @@ def legacy_java(name: str, text: str) -> str:
     text = text.replace('getStateData()', 'getData()').replace('TrialSpawnerStateData', 'TrialSpawnerData')
     text = text.replace('getWorldData().overworldData().getRespawnData().pos()', 'overworld().getSharedSpawnPos()')
     text = text.replace('getWorldGenSettings().options()', 'getWorldData().worldGenOptions()')
+    if name == 'DistributionRuntime.java':
+        text = text.replace('.get(ResourceKey.create(Registries.STRUCTURE,', '.getHolder(ResourceKey.create(Registries.STRUCTURE,')
     if name in ('DistributionRuntime.java','NaturalInteriors.java'):
         text = text.replace('pos.x()', 'pos.x').replace('pos.z()', 'pos.z')
         text = text.replace('chunk.x()', 'chunk.x').replace('chunk.z()', 'chunk.z')

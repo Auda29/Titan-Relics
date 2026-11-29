@@ -25,9 +25,10 @@ def main():
         subprocess.run([str(compiler), '--release', '25', '-encoding', 'UTF-8', '-proc:none',
                         '-classpath', cp, '-d', str(temporary),
                         str(ROOT / 'src/test/java/de/relics/GameplayTests.java'),
+                        str(ROOT / 'src/test/java/de/relics/gameplay/NaturalInteriorMarkerTests.java'),
                         str(ROOT / 'src/test/java/de/relics/GameplayMixinTargets.java')], check=True)
         subprocess.run([str(compiler.parent / ('java.exe' if os.name == 'nt' else 'java')),
-                        '-classpath', os.pathsep.join([str(temporary), cp]), 'de.relics.GameplayTests',
+                        '-classpath', os.pathsep.join([str(temporary), str(ROOT / 'src/main/resources'), cp]), 'de.relics.GameplayTests',
                         str(ROOT / 'src/main/resources'), str(temporary)], cwd=temporary, check=True)
 
 if __name__ == '__main__':

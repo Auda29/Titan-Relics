@@ -45,11 +45,8 @@ public final class TerrainValidator implements Validator {
     private final Map<String,Profile> profiles=new LinkedHashMap<>();
     private final Map<String,String> templatePaths=new LinkedHashMap<>();
     private Map<String,TemplateOccupancy> occupancy=Map.of();
-    private final Map<Structure,String> structureIds=new IdentityHashMap<>();
-    private final Map<Object,Family> placements=new IdentityHashMap<>();
     public final Set<Family> enabled=EnumSet.noneOf(Family.class);
     public final String fingerprint;
-    public final String legacyFingerprint;
     public final JsonObject signature;
     private final String interiors;
     private final BiomeRules biomeRules;
@@ -66,6 +63,10 @@ public final class TerrainValidator implements Validator {
         this(level,minX,minZ,maxX,maxZ,interiors,biomeRules,1);
     }
     public TerrainValidator(ServerLevel level,int minX,int minZ,int maxX,int maxZ,String interiors,BiomeRules biomeRules,int generationRevision) {
+        this(level,minX,minZ,maxX,maxZ,interiors,biomeRules,generationRevision,PlanningFingerprint.FORMAT);
+    }
+
+    public TerrainValidator(ServerLevel level,int minX,int minZ,int maxX,int maxZ,String interiors,BiomeRules biomeRules,int generationRevision,int fingerprintFormat) {
         this.biomeRules=Objects.requireNonNull(biomeRules);
         this.generationRevision=generationRevision;
         if(!de.relics.gameplay.NaturalInteriors.LEGACY.equals(interiors) && !de.relics.gameplay.NaturalInteriors.supports(interiors))
@@ -83,7 +84,9 @@ public final class TerrainValidator implements Validator {
         var structures=registries.lookupOrThrow(Registries.STRUCTURE);
         var sets=registries.lookupOrThrow(Registries.STRUCTURE_SET);
         var pools=registries.lookupOrThrow(Registries.TEMPLATE_POOL);
-        signature=PlanningSignature.capture(registries,generator,level.getServer().getResourceManager(),interiors);
+        signature=fingerprintFormat>=2
+                ?PlanningSignature.captureRelevant(registries,generator,level.getServer().getResourceManager(),interiors)
+                :PlanningSignature.capture(registries,generator,level.getServer().getResourceManager(),interiors);
         var ops=RegistryOps.create(JsonOps.INSTANCE,registries);
         for(Family family:Family.values()) {
             if(family==Family.EMPTY)continue;
@@ -93,7 +96,6 @@ public final class TerrainValidator implements Validator {
                     || placement.get("salt").getAsInt()!=salt(family) || spread.spacing()!=spacing(family) || spread.separation()!=spacing(family)/2
                     || placement.has("frequency") && placement.get("frequency").getAsFloat()!=1f || placement.has("exclusion_zone"))
                 throw new IllegalStateException("Legacy density overrides are incompatible with gameplay distribution: "+family.id);
-            placements.put(set.placement(),family);
             if(!set.structures().isEmpty()) {
                 Set<String> expected=new TreeSet<>(),actual=new TreeSet<>();
                 for(JsonElement entry:manifest.getAsJsonArray("structures")) {
@@ -185,9 +187,7 @@ public final class TerrainValidator implements Validator {
                 terrainRules.put(name,new Terrain(PlacementCondition.BASE_CODEC.parse(ops,effective).getOrThrow(),
                         grid.get("radius").getAsInt(),grid.get("distance_between_points").getAsInt(),biomeRules.rule(family).mode()!=BiomeRules.Mode.STANDARD));
             }
-            structureIds.put(holder.value(),name);
         }
-        legacyFingerprint=DistributionJournal.hash(signature.toString());
         fingerprint=PlanningFingerprint.hash(signature);
     }
     /** Server-thread preload only. Worker queries use this immutable solid-cell index. */
@@ -215,8 +215,6 @@ public final class TerrainValidator implements Validator {
     private static int spacing(Family f) {return switch(f){case COLOSSUS,TOWER->80;case OBELISK,SKULL_2->64;case SKULL,SMALL->48;case TREE->96;default->throw new IllegalArgumentException();};}
     private static int salt(Family f) {return switch(f){case OBELISK->206091301;case COLOSSUS->206091302;case SKULL->206091303;case SMALL->206091304;case TREE->206091305;case TOWER->206091306;case SKULL_2->206091307;default->throw new IllegalArgumentException();};}
     public static Identifier id(String name){return Identifier.fromNamespaceAndPath("relics",name);}
-    public Family placement(Object placement){return placements.get(placement);}
-    public String structure(Structure structure){return structureIds.get(structure);}
     public Holder.Reference<Structure> holder(String asset){return profiles.get(asset).holder;}
     public boolean hasRepeatable(java.util.function.Predicate<Holder<Structure>> requested){return profiles.values().stream().anyMatch(p->p.family!=Family.COLOSSUS && requested.test(p.holder));}
     public Set<Family> repeatableFamilies(java.util.function.Predicate<Holder<Structure>> requested) {

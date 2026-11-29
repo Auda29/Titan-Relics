@@ -69,6 +69,9 @@ public final class SurfaceStructureTests {
         check(lane.size()==1,"exactly one native continuation");lane.remove().run();
         check(result.getNow(-1)==17 && published.get()==1 && applied.get()==1,"filter then single native publication");
         rejects(()->publication.capture(()->{}),"duplicate publication forbidden");
+        var uncaptured=new StructurePublication();
+        check(uncaptured.finish(CompletableFuture.completedFuture(23),v->{throw new AssertionError("unexpected filtering");},lane::add).join()==23
+                && published.get()==1,"uncaptured asynchronous pipeline preserves the generated chunk");
         var failed=new StructurePublication();failed.capture(published::incrementAndGet);
         check(failed.finish(CompletableFuture.completedFuture(0),v->CompletableFuture.failedFuture(new IllegalStateException("failed")),lane::add).isCompletedExceptionally(),"failed plan cannot publish");
         check(published.get()==1,"failed plan did not release cache");

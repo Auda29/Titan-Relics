@@ -86,9 +86,9 @@ public final class DistributionTests {
         initial.enabled=EnumSet.allOf(Family.class);initial.minX=initial.minZ=-100000;initial.maxX=initial.maxZ=100000;
         var journal=new DistributionJournal(file,initial);journal.state.frozen=true;journal.state.cursor=7;journal.flush();
         var restored=new DistributionJournal(file,null);check(restored.state.cursor==7 && restored.state.seed==731204,"atomic cursor reload");
-        check(DistributionJournal.interiorRevision(file).equals("legacy"),"old snapshot keeps visual templates");
+        check(new DistributionJournal(file,null).state.interiors.equals("legacy"),"old snapshot keeps visual templates");
         journal.state.interiors="interiors-20261027-v1";journal.flush();
-        check(DistributionJournal.interiorRevision(file).equals("interiors-20261027-v1"),"approved interiors survive restart");
+        check(new DistributionJournal(file,null).state.interiors.equals("interiors-20261027-v1"),"approved interiors survive restart");
         String legacyJournal=Files.readString(file);
         Path blockedFile=file.resolveSibling("blocked-migration.json");Files.writeString(blockedFile,legacyJournal);
         Files.writeString(blockedFile.resolveSibling(blockedFile.getFileName()+".pre-canonical-"+"a".repeat(64)+".bak"),"different backup");
@@ -114,6 +114,9 @@ public final class DistributionTests {
         envelope.addProperty("sha256",DistributionJournal.hash(payload.toString()));Files.writeString(file,envelope.toString());
         check(new DistributionJournal(file,null).state.fingerprintFormat==0,"old saves without format field are read as legacy");
         payload.addProperty("fingerprintFormat",2);envelope.addProperty("payload",payload.toString());
+        envelope.addProperty("sha256",DistributionJournal.hash(payload.toString()));Files.writeString(file,envelope.toString());
+        check(new DistributionJournal(file,null).state.fingerprintFormat==2,"relevant signature format survives reopen");
+        payload.addProperty("fingerprintFormat",3);envelope.addProperty("payload",payload.toString());
         envelope.addProperty("sha256",DistributionJournal.hash(payload.toString()));Files.writeString(file,envelope.toString());
         boolean future=false;try{new DistributionJournal(file,null);}catch(IllegalStateException expected){future=true;}
         check(future,"future fingerprint formats are preserved and rejected");

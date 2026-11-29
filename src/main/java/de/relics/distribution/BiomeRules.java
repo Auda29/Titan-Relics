@@ -32,30 +32,36 @@ public record BiomeRules(Map<String,Rule> families) {
     }
     public static Set<String> groups(String id,Set<String> tags,int revision) {
         var groups=new HashSet<String>();
-        for(String group:List.of("desert","forest","open","dry","rocky")) {
-            List<String> names=switch(group){
-                case "desert"->List.of("desert","badlands");case "open"->List.of("plains","meadow");
-                case "dry"->List.of("savanna","dry");case "rocky"->List.of("mountain","stony_shores");default->List.of("forest");};
-            for(String name:names)if(tags.contains("minecraft:is_"+name) || tags.contains("c:is_"+name) || tags.contains("forge:is_"+name))groups.add(group);
-        }
+        LANDSCAPE_TAGS.forEach((tag,group)->{if(tags.contains(tag))groups.add(group);});
         if(Set.of("minecraft:desert","minecraft:badlands","minecraft:wooded_badlands","minecraft:eroded_badlands","terralith:desert_spires","terralith:desert_canyon","terralith:gravel_desert","biomesoplenty:wasteland").contains(id))groups.add("desert");
         if(Set.of("minecraft:plains","minecraft:sunflower_plains","minecraft:meadow","terralith:blooming_valley","terralith:blooming_plateau","biomesoplenty:prairie").contains(id))groups.add("open");
         if(Set.of("minecraft:savanna","minecraft:savanna_plateau","terralith:steppe","biomesoplenty:scrubland","biomesoplenty:dryland").contains(id))groups.add("dry");
         if(Set.of("minecraft:stony_shore","minecraft:stony_peaks","minecraft:windswept_hills","minecraft:windswept_gravelly_hills","terralith:rocky_mountains").contains(id))groups.add("rocky");
-        if(revision==DistributionSettings.TERRAIN_REVISION) {
-            if(tags.contains("c:is_tree/coniferous") || tags.contains("c:is_tree/deciduous")
-                    || tags.contains("minecraft:is_taiga") || tags.contains("c:is_taiga"))groups.add("forest");
-            if(tags.contains("c:is_dry/overworld"))groups.add("dry");
-            if(tags.contains("c:is_mountain/peak") || tags.contains("c:is_mountain/slope"))groups.add("rocky");
-        }
+        if(revision==DistributionSettings.TERRAIN_REVISION)
+            REVISED_LANDSCAPE_TAGS.forEach((tag,group)->{if(tags.contains(tag))groups.add(group);});
         return Set.copyOf(groups);
     }
-    static boolean waterTag(String tag) {
-        return switch(tag) {
-            case "minecraft:is_ocean","minecraft:is_deep_ocean","minecraft:is_river",
-                    "c:is_ocean","c:is_deep_ocean","c:is_river","forge:is_ocean","forge:is_river" -> true;
-            default -> false;
-        };
+    private static final Map<String,String> LANDSCAPE_TAGS=landscapeTags();
+    private static final Map<String,String> REVISED_LANDSCAPE_TAGS=Map.of(
+            "c:is_tree/coniferous","forest","c:is_tree/deciduous","forest",
+            "minecraft:is_taiga","forest","c:is_taiga","forest","c:is_dry/overworld","dry",
+            "c:is_mountain/peak","rocky","c:is_mountain/slope","rocky");
+    private static final Set<String> WATER_TAGS=Set.of("minecraft:is_ocean","minecraft:is_deep_ocean",
+            "minecraft:is_river","c:is_ocean","c:is_deep_ocean","c:is_river","forge:is_ocean","forge:is_river");
+
+    private static Map<String,String> landscapeTags() {
+        var tags=new HashMap<String,String>();
+        Map.of("desert",List.of("desert","badlands"),"forest",List.of("forest"),"open",List.of("plains","meadow"),
+                "dry",List.of("savanna","dry"),"rocky",List.of("mountain","stony_shores")).forEach((group,names)->{
+            for(String namespace:List.of("minecraft","c","forge"))
+                for(String name:names)tags.put(namespace+":is_"+name,group);
+        });
+        return Map.copyOf(tags);
+    }
+    static boolean waterTag(String tag) {return WATER_TAGS.contains(tag);}
+    public static boolean isRelevantTag(String tag) {
+        return tag.startsWith("relics:") || LANDSCAPE_TAGS.containsKey(tag)
+                || REVISED_LANDSCAPE_TAGS.containsKey(tag) || waterTag(tag);
     }
     public String profile(Family family,String biome,Set<String> tags,List<String> standard) {
         return profile(family,biome,tags,standard,1);
@@ -76,7 +82,6 @@ public record BiomeRules(Map<String,Rule> families) {
         return family.id;
     }
     private static String standardProfile(List<String> profiles) {
-        if(profiles.size()>1)throw new IllegalStateException("Ambiguous relic palette biome tags");
-        return profiles.isEmpty()?null:profiles.getFirst();
+        return profiles.stream().min(Comparator.naturalOrder()).orElse(null);
     }
 }

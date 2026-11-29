@@ -60,12 +60,6 @@ def port_java(name, text, minecraft, test=False):
         if test:
             text=text.replace('.assemble(ingredients)', '.assemble(ingredients,level.registryAccess())').replace('.assemble(smithingInput)', '.assemble(smithingInput,level.registryAccess())')
             text=re.sub(r'(\w+)\.getServer\(\)\.getPlayerList\(\)\.getPlayersByUUID\(\)',r'((de.relics.testmixin.LegacyPlayerListAccess)(Object)\1.getServer().getPlayerList()).relics$players()',text)
-        if name=='WorldLoadCheck.java':
-            text=text.replace('dimensions/minecraft/overworld/data/minecraft/world_border.dat','data/world_border.dat')
-            start=text.index('            // STEM_INPUTS_BEGIN');end=text.index('            // STEM_INPUTS_END')
-            text=text[:start]+'''            var options=stem.worldData().worldGenOptions();
-            var generator=stem.registries().compositeAccess().lookupOrThrow(net.minecraft.core.registries.Registries.LEVEL_STEM).getValue(LevelStem.OVERWORLD).generator();
-'''+text[end:]
         text=text.replace('GuiGraphicsExtractor','GuiGraphics').replace('extractRenderState','render').replace('extractBackground','renderBackground')
         text=text.replace('.gui.setScreen(', '.setScreen(').replace('.gui.screen()', '.screen')
     else:
@@ -96,16 +90,6 @@ def port_java(name, text, minecraft, test=False):
                 text=text.replace('new LocalMobCapCalculator(level.getChunkSource().chunkMap));', '''new LocalMobCapCalculator(level.getChunkSource().chunkMap));
         for(var entity:entities)((de.relics.testmixin.SpawnStateProbe)(Object)state).relics$after((Mob)entity,level.getChunkAt(entity.blockPosition()));
         return state;''')
-        if name=='EarlyLithostitchedPreparation.java':
-            text=text.replace('applyModifiersAndInjections(registries,','applyModifiersAndInjections(null,registries,')
-            text=text.replace('    private EarlyLithostitchedPreparation() { }', '''    private static final ThreadLocal<Boolean> ACTIVE=ThreadLocal.withInitial(()->false);
-    public static boolean preparing(){return ACTIVE.get();}
-    private EarlyLithostitchedPreparation() { }''')
-            text=text.replace('        try {', '        ACTIVE.set(true);\n        try {')
-            text=text.replace('throw error;}', 'throw error;}finally{ACTIVE.remove();}')
-        if name=='EarlyLithostitchedPreparationMixin.java':
-            text=text.replace('relics$prepared(RegistryAccess registries,','relics$prepared(net.minecraft.server.MinecraftServer server,RegistryAccess registries,')
-            text=text.replace('original.call(registries,dimensions,seed)', 'original.call(server,registries,dimensions,seed)')
     if test and name=='TreeAnimalChecks.java':
         start=text.index('                level.getRandom().setSeed(731204L);')
         end=text.index('                check(successes>0,',start)
@@ -177,13 +161,11 @@ def prepare(loader, minecraft, output_dir=None):
         data = json.loads(path.read_text())
         data['compatibilityLevel'] = 'JAVA_' + str(target['java'])
         path.write_text(json.dumps(data, indent=2) + '\n')
-    mixins = resources / 'relics.mixins.json'
-    config = json.loads(mixins.read_text())
-    if minecraft == '1.21.11':
-        config['mixins'] += ['LithostitchedPreflightRegistryMixin','LithostitchedPreflightSeedMixin']
-    else:
-        config['mixins'] += ['AbstractOreFeatureMixin','LithostitchedPreflightLevelMixin']
-    mixins.write_text(json.dumps(config,indent=2)+'\n')
+    if minecraft == '26.3':
+        mixins = resources / 'relics.mixins.json'
+        config = json.loads(mixins.read_text())
+        config['mixins'].append('AbstractOreFeatureMixin')
+        mixins.write_text(json.dumps(config,indent=2)+'\n')
     sources = []
     for base in [ROOT / 'src/main/java', ROOT / 'src/client/java']:
         for path in sorted(base.rglob('*.java')):
@@ -258,8 +240,6 @@ def prepare_native(minecraft):
     for path in resources.glob('relics.*integration.json'):
         data=json.loads(path.read_text());data.update(loader='neoforge',protection_storage='neoforge:attachments/relics:placed_cells/sections')
         path.write_text(json.dumps(data,indent=2)+'\n')
-    mixins=resources/'relics.mixins.json';data=json.loads(mixins.read_text());data['mixins'].remove('EarlyBiomePreparationMixin')
-    mixins.write_text(json.dumps(data,indent=2)+'\n')
     def platform(name,text):
         result=modern_platform(name,text)
         if minecraft=='1.21.11' and name=='NeoEvents.java':
@@ -270,7 +250,7 @@ def prepare_native(minecraft):
         return port_java(name,result,minecraft)
     java=output/'java'
     for path in sorted(java.rglob('*.java')):
-        if path.name in ['RelicModMenu.java','EarlyBiomePreparationMixin.java']:
+        if path.name == 'RelicModMenu.java':
             path.unlink();continue
         relative=path.relative_to(java);common=COMMON/relative
         path.write_text(platform(path.name,common.read_text()) if common.exists() else native_java(path.name,path.read_text(),minecraft))

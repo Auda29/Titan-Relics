@@ -32,29 +32,19 @@ public final class DistributionJournal {
         public int colossusMinDistance(){return settings==null?DistributionPlanner.UNIQUE_MIN:settings.colossusMinDistance();}
     }
     private record Envelope(int version, String sha256, String payload) { }
-    public static String interiorRevision(Path file) {
-        try {
-            var envelope=JSON.fromJson(Files.readString(file),Envelope.class);
-            if(envelope==null || !supported(envelope.version()) || !hash(envelope.payload()).equals(envelope.sha256()))throw new IllegalStateException("Invalid snapshot checksum");
-            return JSON.fromJson(envelope.payload(),State.class).interiors;
-        }catch(Exception error){throw new IllegalStateException("Preserve and inspect planning snapshot",error);}
-    }
     public final State state;
     public long replacementRetries;
     private final Path file;
     public DistributionJournal(Path file, State initial) {
         this.file=file;
         try {
-            if (Files.exists(file)) {
+            if (!Files.notExists(file,LinkOption.NOFOLLOW_LINKS)) {
                 Envelope envelope = JSON.fromJson(Files.readString(file),Envelope.class);
                 if (envelope == null || !supported(envelope.version) || !hash(envelope.payload).equals(envelope.sha256))
                     throw new IllegalStateException("Invalid planning journal checksum/schema");
                 state=JSON.fromJson(envelope.payload,State.class);
+                if(state==null || envelope.version()!=format(state))throw new IllegalStateException("Structure-policy envelope does not match its state");
             } else state=Objects.requireNonNull(initial);
-            if(Files.exists(file)) {
-                Envelope e=JSON.fromJson(Files.readString(file),Envelope.class);
-                if(e.version()!=format(state))throw new IllegalStateException("Structure-policy envelope does not match its state");
-            }
             validate();
         } catch (Exception error) { throw new IllegalStateException("Preserve and inspect planning journal: "+file,error); }
     }
@@ -93,7 +83,7 @@ public final class DistributionJournal {
                     channel.force(true);
                 }
             }
-            state.fingerprint=fingerprint;state.fingerprintFormat=PlanningFingerprint.FORMAT;
+            state.fingerprint=fingerprint;state.fingerprintFormat=1;
             try {flush();}catch(RuntimeException error){state.fingerprint=old;state.fingerprintFormat=0;throw error;}
         }catch(Exception error){throw new IllegalStateException("Legacy planning fingerprint migration failed; preserve the save",error);}
     }

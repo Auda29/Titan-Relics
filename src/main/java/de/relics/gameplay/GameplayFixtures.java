@@ -11,11 +11,13 @@ import net.minecraft.world.level.block.Blocks;
 
 /** Opt-in fixtures: never exposed on ordinary saves, never rewrite structure templates. */
 public final class GameplayFixtures {
+    private static final java.util.function.Predicate<net.minecraft.commands.CommandSourceStack> OPERATOR=source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
     private GameplayFixtures() { }
     public static void initialize() {
         if (!Boolean.getBoolean("relics.gameplayFixtures")) return;
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
-            Commands.literal("relicsfixture").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+            Commands.literal("relicsfixture")
+                .requires(source -> RelicGameplay.ledger(source.getServer())!=null && OPERATOR.test(source))
                 .then(Commands.literal("site").then(Commands.argument("name", StringArgumentType.word())
                     .then(Commands.argument("spawner", BlockPosArgument.blockPos())
                     .then(Commands.argument("golem", BlockPosArgument.blockPos())

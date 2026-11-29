@@ -20,11 +20,11 @@ public abstract class RelicVaultMixin {
     @Inject(method = "tryInsertKey", at = @At("HEAD"), cancellable = true)
     private static void relics$claim(ServerLevel level, BlockPos pos, BlockState state, VaultConfig config,
             VaultServerData data, VaultSharedData shared, Player player, ItemStack key, CallbackInfo ci) {
-        if (RelicGameplay.claimVault(level, pos, player, key)) ci.cancel();
+        if (RelicGameplay.claimVault(level, pos, config, player, key)) ci.cancel();
     }
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private static void relics$tick(ServerLevel level, BlockPos pos, BlockState state, VaultConfig config,
             VaultServerData data, VaultSharedData shared, CallbackInfo ci) {
-        if (RelicGameplay.tickVault(level, pos, shared)) ci.cancel();
+        if (RelicGameplay.tickVault(level, pos, config, shared)) ci.cancel();
     }
 }

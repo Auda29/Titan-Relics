@@ -12,6 +12,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.*;
 import static de.relics.distribution.DistributionPlanner.*;
 
 /** Read-only environment capture. Requires loaded registries, never a running level. */
@@ -27,6 +28,14 @@ public final class PlanningSignature {
 
     /** Preserve the released insertion order as well as canonical hash contents. */
     public static JsonObject capture(RegistryAccess registries,ChunkGenerator generator,ResourceManager resources,String interiors) {
+        return capture(registries,generator,resources,interiors,true);
+    }
+
+    public static JsonObject captureRelevant(RegistryAccess registries,ChunkGenerator generator,ResourceManager resources,String interiors) {
+        return capture(registries,generator,resources,interiors,false);
+    }
+
+    private static JsonObject capture(RegistryAccess registries,ChunkGenerator generator,ResourceManager resources,String interiors,boolean full) {
         if(!de.relics.gameplay.NaturalInteriors.LEGACY.equals(interiors) && !de.relics.gameplay.NaturalInteriors.supports(interiors))
             throw new IllegalStateException("Unsupported frozen interior revision");
         JsonObject manifest=manifest(),signature=new JsonObject();signature.add("templates",manifest);
@@ -34,15 +43,15 @@ public final class PlanningSignature {
         signature.add("generator",ChunkGenerator.CODEC.encodeStart(ops,generator).getOrThrow());
         JsonArray environment=new JsonArray();
         for(var entry:registries.lookupOrThrow(Registries.BIOME).entrySet().stream().sorted(java.util.Comparator.comparing(e->e.getKey().identifier().toString())).toList()) {
-            JsonObject biome=new JsonObject();biome.addProperty("id",entry.getKey().identifier().toString());
-            biome.add("value",net.minecraft.world.level.biome.Biome.DIRECT_CODEC.encodeStart(ops,entry.getValue()).getOrThrow());environment.add(biome);
+            String id=entry.getKey().identifier().toString();
+            if(full) {
+                JsonObject biome=new JsonObject();biome.addProperty("id",id);
+                biome.add("value",net.minecraft.world.level.biome.Biome.DIRECT_CODEC.encodeStart(ops,entry.getValue()).getOrThrow());
+                environment.add(biome);
+            } else environment.add(id);
         }
         signature.add("biomes",environment);
         JsonObject tags=new JsonObject();
-        registries.lookupOrThrow(Registries.BIOME).getTags().sorted(java.util.Comparator.comparing(t->t.key().location().toString())).forEach(tag->{
-            JsonArray values=new JsonArray();tag.stream().map(h->h.unwrapKey().orElseThrow().identifier().toString()).sorted().forEach(values::add);
-            tags.add(tag.key().location().toString(),values);
-        });
         signature.add("biomeTags",tags);
         var sets=registries.lookupOrThrow(Registries.STRUCTURE_SET);
         for(Family family:Family.values())if(family!=Family.EMPTY)
@@ -66,7 +75,49 @@ public final class PlanningSignature {
                 signature.add("interior/"+name,selected);
             }
         }
+        Set<String> references=full?Set.of():referencedTags(signature);
+        registries.lookupOrThrow(Registries.BIOME).getTags().sorted(java.util.Comparator.comparing(t->t.key().location().toString())).forEach(tag->{
+            String name=tag.key().location().toString();
+            if(!full && !BiomeRules.isRelevantTag(name) && !references.contains(name))return;
+            JsonArray values=new JsonArray();tag.stream().map(h->h.unwrapKey().orElseThrow().identifier().toString()).sorted().forEach(values::add);
+            if(full || !values.isEmpty())tags.add(name,values);
+        });
         return signature;
+    }
+
+    public static JsonObject relevantProjection(JsonObject signature) {
+        var result=signature.deepCopy();
+        var ids=new TreeSet<String>();
+        for(var biome:result.getAsJsonArray("biomes"))
+            ids.add(biome.isJsonObject()?biome.getAsJsonObject().get("id").getAsString():biome.getAsString());
+        var biomes=new JsonArray();ids.forEach(biomes::add);result.add("biomes",biomes);
+        var references=referencedTags(result);
+        result.getAsJsonObject("biomeTags").entrySet().removeIf(e->e.getValue().getAsJsonArray().isEmpty()
+                || (!BiomeRules.isRelevantTag(e.getKey()) && !references.contains(e.getKey())));
+        return result;
+    }
+
+    private static Set<String> referencedTags(JsonObject signature) {
+        var references=new HashSet<String>();
+        signature.entrySet().stream().filter(e->switch(e.getKey().split("/",2)[0]) {
+            case "generator","set","structure","processors","pool","interior" -> true;
+            default -> false;
+        }).forEach(e->collectReferences(e.getValue(),references));
+        return references;
+    }
+
+    private static void collectReferences(JsonElement element,Set<String> references) {
+        if(element.isJsonObject())element.getAsJsonObject().entrySet().forEach(e->collectReferences(e.getValue(),references));
+        else if(element.isJsonArray())element.getAsJsonArray().forEach(e->collectReferences(e,references));
+        else if(element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+            String value=element.getAsString();
+            references.add(value.startsWith("#")?value.substring(1):value);
+        }
+    }
+
+    public static List<String> differingSections(JsonObject saved,JsonObject current) {
+        var keys=new TreeSet<>(saved.keySet());keys.addAll(current.keySet());
+        return keys.stream().filter(key->!Objects.equals(saved.get(key),current.get(key))).toList();
     }
 
     private static net.minecraft.resources.Identifier id(String name){return net.minecraft.resources.Identifier.fromNamespaceAndPath("relics",name);}

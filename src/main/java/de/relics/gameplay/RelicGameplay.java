@@ -66,9 +66,9 @@ public final class RelicGameplay {
         final GameplayLedger ledger;
         final Map<Point, Site> spawners = new HashMap<>(), vaults = new HashMap<>();
         final Map<TreeCell, List<Point>> treeCells = new HashMap<>();
-        Runtime(MinecraftServer server) {
-            ledger = new GameplayLedger(server.getWorldPath(LevelResource.ROOT).resolve("data/relics_gameplay_v1.json"));
-            rebuild();
+        Runtime(GameplayLedger ledger) {
+            this.ledger=ledger;
+            if(ledger!=null)rebuild();
         }
         void rebuild() {
             spawners.clear(); vaults.clear(); treeCells.clear();
@@ -80,7 +80,13 @@ public final class RelicGameplay {
     public static GameplayLedger ledger(MinecraftServer server) { return runtime(server).ledger; }
     private static Runtime runtime(MinecraftServer server) {
         if (!server.isSameThread()) throw new IllegalStateException("Gameplay mutation outside server thread");
-        return RUNTIMES.computeIfAbsent(server, Runtime::new);
+        return RUNTIMES.computeIfAbsent(server,key->{
+            try {return new Runtime(new GameplayLedger(key.getWorldPath(LevelResource.ROOT).resolve("data/relics_gameplay_v1.json")));}
+            catch(RuntimeException error) {
+                LOG.error("Relic gameplay paused because its ledger could not be loaded. Preserve the ledger for recovery.",error);
+                return new Runtime(null);
+            }
+        });
     }
     public static Point point(ServerLevel level, BlockPos pos) {
         return new Point(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
@@ -94,15 +100,16 @@ public final class RelicGameplay {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> RUNTIMES.remove(server));
         ServerTickEvents.START_LEVEL_TICK.register(SalvageMagnet::scan);
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (entity instanceof DefenseGolem marked && marked.relics$encounter() != null
-                    && ledger(level.getServer()).state.terminalGolems.contains(entity.getUUID().toString())) {
+            if (!(entity instanceof DefenseGolem marked) || marked.relics$encounter()==null)return;
+            var journal=ledger(level.getServer());
+            if (journal!=null && journal.state.terminalGolems.contains(entity.getUUID().toString())) {
                 // A stale entity save cannot revive an already confirmed completed/aborted encounter.
                 LOG.warn("Discarding stale saved terminal defense golem {} (no new rewards)", entity.getUUID());
                 entity.discard();
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.overworld().getGameTime() % 20 != 0) return;
+            if (server.overworld().getGameTime() % 20 != 0 || ledger(server)==null) return;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 refreshTree(player);
                 unlockMaintenance(player);
@@ -121,6 +128,7 @@ public final class RelicGameplay {
             String id = map.get(MAP_ORIGIN);
             if (id == null) return InteractionResult.PASS;
             GameplayLedger journal = ledger(serverLevel.getServer());
+            if(journal==null)return InteractionResult.PASS;
             Origin origin = journal.state.origins.get(id);
             if (origin != null && origin.phase == OriginPhase.PENDING && journal.state.targetUnavailable && eligible(player)) {
                 reserveCompensation(serverPlayer, origin, map);
@@ -142,6 +150,7 @@ public final class RelicGameplay {
     public static void registerFixture(ServerLevel level, String name, BlockPos spawner, BlockPos golem, BlockPos vault) {
         Runtime rt = runtime(level.getServer());
         String id = "fixture:" + name;
+        if (rt.ledger==null)return;
         if (rt.ledger.state.sites.containsKey(id) || rt.spawners.containsKey(point(level, spawner)) || rt.vaults.containsKey(point(level, vault)))
             throw new IllegalArgumentException("Fixture ID/anchor already registered; never overwrite claims");
         Site site = new Site(); site.id = id; site.fixture = true;
@@ -159,26 +168,39 @@ public final class RelicGameplay {
     }
     public static void registerFixtureTree(ServerLevel level, String name, BlockPos anchor) {
         Runtime rt = runtime(level.getServer());
+        if (rt.ledger==null)return;
         if (rt.ledger.state.trees.putIfAbsent("fixture:" + name, point(level, anchor)) != null)
             throw new IllegalArgumentException("Tree ID already registered");
         rt.ledger.flush(); rt.rebuild();
     }
     public static void registerNatural(ServerLevel level,String id,BlockPos spawner,BlockPos golem,BlockPos vault) {
         if(!id.startsWith("natural:"))throw new IllegalArgumentException("Not a natural site");
-        var rt=runtime(level.getServer());Site existing=rt.ledger.state.sites.get(id);
+        var rt=runtime(level.getServer());
+        if(rt.ledger==null)throw new IllegalStateException("Gameplay ledger unavailable");
+        Site existing=rt.ledger.state.sites.get(id);
         if(existing!=null) {
             if(existing.fixture || !existing.spawner.equals(point(level,spawner)) || !existing.golemSpawn.equals(point(level,golem)) || !existing.vault.equals(point(level,vault)))
                 throw new IllegalStateException("Frozen natural site anchors differ");
             return;
         }
         Site site=new Site();site.id=id;site.spawner=point(level,spawner);site.golemSpawn=point(level,golem);site.vault=point(level,vault);
-        rt.ledger.state.sites.put(id,site);rt.ledger.flush();rt.rebuild();
+        if(rt.spawners.containsKey(site.spawner) || rt.vaults.containsKey(site.vault))
+            throw new IllegalStateException("Natural site anchors already belong to another site");
+        rt.ledger.state.sites.put(id,site);
+        try {rt.ledger.flush();}
+        catch(RuntimeException error){rt.ledger.state.sites.remove(id,site);throw error;}
+        rt.rebuild();
     }
     public static void registerNaturalTree(ServerLevel level,String id,BlockPos anchor) {
         if(!id.startsWith("natural:"))throw new IllegalArgumentException("Not a natural tree");
-        var rt=runtime(level.getServer());var p=point(level,anchor);var previous=rt.ledger.state.trees.putIfAbsent(id,p);
+        var rt=runtime(level.getServer());if(rt.ledger==null)throw new IllegalStateException("Gameplay ledger unavailable");
+        var p=point(level,anchor);var previous=rt.ledger.state.trees.putIfAbsent(id,p);
         if(previous!=null && !previous.equals(p))throw new IllegalStateException("Frozen Tree anchor differs");
-        if(previous==null){rt.ledger.flush();rt.rebuild();}
+        if(previous==null) {
+            try {rt.ledger.flush();}
+            catch(RuntimeException error){rt.ledger.state.trees.remove(id,p);throw error;}
+            rt.rebuild();
+        }
     }
     public static void configureNaturalBlock(ServerLevel level,BlockPos pos,String role) {
         if(role.equals("colossus_vault") && level.getBlockEntity(pos) instanceof VaultBlockEntity block) {
@@ -194,7 +216,9 @@ public final class RelicGameplay {
         if(origin==null) {
             origin=new Origin();origin.id=id;
             if(journal.state.targetUnavailable)origin.phase=OriginPhase.COMPENSATED;
-            journal.state.origins.put(id,origin);journal.flush();
+            journal.state.origins.put(id,origin);
+            try {journal.flush();}
+            catch(RuntimeException error){journal.state.origins.remove(id,origin);throw error;}
         }
         // Called only for an unfinished owning-chunk action. Its brushable
         // contents and completion marker save together, so a journal write
@@ -226,6 +250,7 @@ public final class RelicGameplay {
     }
     public static boolean tickTrial(ServerLevel level, BlockPos block, TrialSpawner spawner) {
         Runtime rt = runtime(level.getServer());
+        if(rt.ledger==null)return NaturalInteriors.isManagedBlock(level,block,"colossus_trial_spawner");
         Site site = rt.spawners.get(point(level, block));
         if (site == null) return false;
         long time = level.getServer().overworld().getGameTime();
@@ -288,19 +313,27 @@ public final class RelicGameplay {
     private static void finishEncounter(ServerLevel level, Entity entity, boolean defeated) {
         if (!(entity instanceof DefenseGolem marked) || marked.relics$encounter() == null) return;
         GameplayLedger journal = ledger(level.getServer());
+        if(journal==null)return;
         for (Site site : journal.state.sites.values()) {
             if (journal.completeEncounter(site, entity.getUUID().toString(), marked.relics$encounter(), defeated,
                     level.getServer().overworld().getGameTime())) { journal.flush(); return; }
         }
     }
-    public static boolean tickVault(ServerLevel level, BlockPos block, VaultSharedData shared) {
-        var rt=runtime(level.getServer());var site=rt.vaults.get(point(level,block));
+    private static boolean holdVault(ServerLevel level, BlockPos block, VaultConfig config) {
+        return config.keyItem().is(RelicItems.COLOSSUS_KEY) || NaturalInteriors.isManagedBlock(level,block,"colossus_vault");
+    }
+    public static boolean tickVault(ServerLevel level, BlockPos block, VaultConfig config, VaultSharedData shared) {
+        var rt=runtime(level.getServer());
+        if(rt.ledger==null)return holdVault(level,block,config);
+        var site=rt.vaults.get(point(level,block));
         if(site==null)return false;
         RelicPresentation.vault(level,block,shared,site,rt.ledger);
         return true;
     }
-    public static boolean claimVault(ServerLevel level, BlockPos block, Player player, ItemStack key) {
-        Runtime rt = runtime(level.getServer()); Site site = rt.vaults.get(point(level, block));
+    public static boolean claimVault(ServerLevel level, BlockPos block, VaultConfig config, Player player, ItemStack key) {
+        Runtime rt = runtime(level.getServer());
+        if(rt.ledger==null)return holdVault(level,block,config);
+        Site site = rt.vaults.get(point(level, block));
         if (site == null) return false;
         if (!(player instanceof ServerPlayer recipient) || !eligible(player) || !key.is(RelicItems.COLOSSUS_KEY)) return true;
         Delivery delivery = rt.ledger.reserveVault(site, player.getUUID().toString());
@@ -329,7 +362,9 @@ public final class RelicGameplay {
         }catch(Exception error){LOG.error("Receipt read failed for {} / {}",player,id,error);return false;}
     }
     public static void reconcilePlayer(ServerPlayer player) {
-        GameplayLedger journal = ledger(player.level().getServer()); boolean changed = false;
+        GameplayLedger journal = ledger(player.level().getServer());
+        if(journal==null)return;
+        boolean changed = false;
         for (Delivery delivery : journal.state.deliveries.values()) if (delivery.player.equals(player.getUUID().toString())) {
             changed |= RewardDrops.reconcilePayment(player,delivery);
             changed |= journal.reconcile(delivery, receipts(player));
@@ -410,7 +445,9 @@ public final class RelicGameplay {
     }
     public static boolean updateMap(ItemStack map, ServerLevel level) {
         String id = map.get(MAP_ORIGIN); if (id == null) return false;
-        GameplayLedger journal = ledger(level.getServer()); Origin origin = journal.state.origins.get(id);
+        GameplayLedger journal = ledger(level.getServer());
+        if(journal==null)return true;
+        Origin origin = journal.state.origins.get(id);
         if (origin == null) { map.remove(DataComponents.MAP_ID); setMapStatus(map, "invalid"); return true; }
         if (journal.resolveOrigin(origin)) journal.flush();
         if (origin.phase != OriginPhase.MAP_RESOLVED) {

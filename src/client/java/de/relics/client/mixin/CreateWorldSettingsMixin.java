@@ -24,7 +24,11 @@ public abstract class CreateWorldSettingsMixin implements WorldDistributionDraft
         if(DistributionMenus.completeDefaults(self))ci.cancel();
     }
     @Unique private void relics$write(Optional<LevelStorageSource.LevelStorageAccess> result) {
-        result.ifPresent(access->DistributionConfig.write(access.getLevelPath(LevelResource.ROOT).resolve(DistributionConfig.WORLD_FILE),relics$draft()));
+        try {
+            result.ifPresent(access->DistributionConfig.write(access.getLevelPath(LevelResource.ROOT).resolve(DistributionConfig.WORLD_FILE),relics$draft()));
+        }catch(Exception error){
+            org.slf4j.LoggerFactory.getLogger("relics/distribution").error("Cannot write relic creation settings; using world defaults",error);
+        }
     }
     // WORLD_WRITE_BEGIN
     @WrapOperation(method="createNewWorld",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/screens/worldselection/CreateWorldScreen;createNewWorldDirectory(Lnet/minecraft/client/Minecraft;Ljava/lang/String;Ljava/nio/file/Path;)Ljava/util/Optional;"))

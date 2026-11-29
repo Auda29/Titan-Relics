@@ -25,12 +25,13 @@ public final class RewardDrops {
     public static String id(ItemEntity item){return ((AttachmentTarget)item).getAttached(ID);}
     private static Delivery delivery(ItemEntity item) {
         if(!(item.level() instanceof ServerLevel level))return null;
-        var d=RelicGameplay.ledger(level.getServer()).state.deliveries.get(id(item));
+        var journal=RelicGameplay.ledger(level.getServer());if(journal==null)return null;
+        var d=journal.state.deliveries.get(id(item));
         return d!=null && item.getStringUUID().equals(d.dropUuid)?d:null;
     }
     public static void initialize() {
         ServerEntityEvents.ENTITY_LOAD.register((entity,level)->{
-            if(entity instanceof ItemEntity item && isReward(item)) {
+            if(entity instanceof ItemEntity item && isReward(item) && RelicGameplay.ledger(level.getServer())!=null) {
                 LOADED.computeIfAbsent(level,key->new HashSet<>()).add(item.getUUID());reconcile(item);
             }
         });
@@ -54,6 +55,7 @@ public final class RewardDrops {
         item.setTarget(UUID.fromString(d.player));item.setUnlimitedLifetime();item.setInvulnerable(true);
     }
     public static void reconcileLoaded(MinecraftServer server) {
+        if(RelicGameplay.ledger(server)==null)return;
         for(var entry:List.copyOf(LOADED.entrySet()))if(entry.getKey().getServer()==server)
             for(var uuid:List.copyOf(entry.getValue())) {
                 var entity=entry.getKey().getEntity(uuid);

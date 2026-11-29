@@ -1,4 +1,4 @@
-"""Run the real NeoForge client load guard in a copied test world, without launcher accounts."""
+"""Check suspended planning in a real NeoForge client in a copied test world, without launcher accounts."""
 from __future__ import annotations
 import argparse,hashlib,json,os,re,shutil,subprocess,zipfile
 from datetime import datetime
@@ -6,6 +6,7 @@ from pathlib import Path
 from compile_worldgen import ROOT,find_javac
 from prepare_alpha5_port import legacy_client
 from prepare_alpha5_neoforge import TARGETS
+from prepare_additional_ports import port_java
 
 
 def allowed(item):
@@ -25,21 +26,22 @@ def main():
     parser.add_argument('--artifact',type=Path,required=True)
     parser.add_argument('--world',type=Path,required=True,help='An isolated NeoForge world with a frozen, resolved plan')
     parser.add_argument('--java-home',type=Path,required=True)
-    parser.add_argument('--client-install',type=Path,help='Isolated NeoForge client installation, required for 26.2')
+    parser.add_argument('--client-install',type=Path,help='Isolated NeoForge client installation, required for versions after 1.21.1')
     parser.add_argument('--cache',type=Path,default=Path('E:/Roaming/ModrinthApp/meta'))
     args=parser.parse_args();mc=args.minecraft;meta=args.cache.resolve();target=TARGETS[mc]
     run=ROOT/'build/beta-load-guard'/datetime.now().strftime('neo-client-'+mc+'-%H%M%S-%f')
     (run/'mods').mkdir(parents=True);sources=run/'sources';sources.mkdir()
     world=run/'saves/guard-world';shutil.copytree(args.world.resolve(),world)
-    journal=world/'data/relics_distribution_v1.json';original=journal.read_bytes();(run/'original-journal.json').write_bytes(original)
+    journal=world/'data/relics_distribution_v1.json';original=journal.read_bytes()
     envelope=json.loads(original);state=json.loads(envelope['payload'])
     if not state.get('frozen') or not (state.get('unique') or state.get('unavailable')):raise ValueError('World must have a resolved frozen plan')
     state['fingerprint']='0'*64;envelope['payload']=json.dumps(state,separators=(',',':'))
     envelope['sha256']=hashlib.sha256(envelope['payload'].encode()).hexdigest();journal.write_text(json.dumps(envelope),encoding='utf-8')
+    (run/"expected-journal.json").write_bytes(journal.read_bytes())
     text=(ROOT/'src/test/client/de/relics/testmixin/WorldLoadClientChecks.java').read_text()
     if mc=='1.21.1':text=legacy_client(text)
+    elif mc in ('1.21.11','26.3'):text=port_java('WorldLoadClientChecks.java',text,mc)
     (sources/'WorldLoadClientChecks.java').write_text(text,encoding='utf-8')
-    shutil.copy2(ROOT/'src/test/client/de/relics/testmixin/WorldLoadCancelProbe.java',sources/'WorldLoadCancelProbe.java')
     hidden=(ROOT/'compat/alpha5-fabric-1.21.1/src/test/adapters/de/relics/testmixin/HiddenFingerprintWindow.java').read_text()
     if mc=='1.21.1':
         hidden=hidden.replace('Lorg/lwjgl/glfw/GLFW;glfwCreateWindow(IILjava/lang/CharSequence;JJ)J','Lnet/neoforged/fml/loading/ImmediateWindowHandler;setupMinecraftWindow(Ljava/util/function/IntSupplier;Ljava/util/function/IntSupplier;Ljava/util/function/Supplier;Ljava/util/function/LongSupplier;)J')
@@ -47,7 +49,10 @@ def main():
         hidden=hidden.replace('import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;', 'import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;')
         hidden=hidden.replace('@Inject(method="<init>",at=@At(value="INVOKE",target="Lorg/lwjgl/glfw/GLFW;glfwCreateWindow(IILjava/lang/CharSequence;JJ)J"))','@Inject(method="createGlfwWindow",at=@At("HEAD"))')
         hidden=hidden.replace('private void relics$hidden(CallbackInfo ci)','private static void relics$hidden(CallbackInfoReturnable<Long> ci)')
-    (sources/'HiddenFingerprintWindow.java').write_text(hidden,encoding='utf-8')
+    client_mixins=['WorldLoadClientChecks']
+    if mc!='26.3':
+        (sources/'HiddenFingerprintWindow.java').write_text(hidden,encoding='utf-8')
+        client_mixins.append('HiddenFingerprintWindow')
     (sources/'LoadTestBootstrap.java').write_text('package de.relics.loadprobe; @net.neoforged.fml.common.Mod("relics_load_checks") public final class LoadTestBootstrap { public LoadTestBootstrap() {} }',encoding='utf-8')
     cp=(ROOT/f'compat/alpha5-neoforge-{mc}/build/runtime-classpath.txt').read_text().strip()
     with (run/'compile.log').open('wb') as log:
@@ -64,17 +69,21 @@ displayName="Isolated load checks"
 [[mixins]]
 config="load-checks.mixins.json"
 ''')
-        archive.writestr('load-checks.mixins.json',json.dumps({'required':True,'package':'de.relics.testmixin','compatibilityLevel':'JAVA_'+str(target['java']),'client':['WorldLoadClientChecks','HiddenFingerprintWindow','WorldLoadCancelProbe'],'injectors':dict(defaultRequire=1)}))
+        archive.writestr('load-checks.mixins.json',json.dumps({'required':True,'package':'de.relics.testmixin','compatibilityLevel':'JAVA_'+str(target['java']),'client':client_mixins,'injectors':dict(defaultRequire=1)}))
     artifact=args.artifact.resolve();shutil.copy2(artifact,run/'mods'/artifact.name)
-    dependency=ROOT/f'build/neoforge/dependencies/lithostitched-1.8.0-neoforge-{target["litho"]}.jar'
-    shutil.copy2(dependency,run/'mods'/dependency.name)
+    if mc in ('1.21.11','26.3'):
+        from additional_port_runtime import dependency
+        lithostitched=dependency(mc,'neoforge:lithostitched')
+    else:
+        lithostitched=ROOT/f'build/neoforge/dependencies/lithostitched-1.8.0-neoforge-{target["litho"]}.jar'
+    shutil.copy2(lithostitched,run/'mods'/lithostitched.name)
     (run/'options.txt').write_text('lang:de_de\nguiScale:2\nonboardAccessibility:false\nstartedCleanly:true\nrenderDistance:2\nsimulationDistance:2\nsoundCategory_master:0.0\n',encoding='utf-8')
     (run/'config').mkdir();(run/'config/fml.toml').write_text('earlyWindowControl = false\nversionCheck = false\n',encoding='utf-8')
     if mc=='1.21.1':
         version=mc+'-'+target['neo'];metadata=json.loads((meta/'versions'/version/(version+'.json')).read_text());libraries=meta/'libraries'
         clientjar=meta/'versions'/version/(version+'.jar')
     else:
-        if not args.client_install:parser.error('--client-install is required for 26.2')
+        if not args.client_install:parser.error('--client-install is required for versions after 1.21.1')
         install=args.client_install.resolve();version='neoforge-'+target['neo'];libraries=install/'libraries'
         metadata=json.loads((install/'versions'/mc/(mc+'.json')).read_text());child=json.loads((install/'versions'/version/(version+'.json')).read_text())
         for kind in ('jvm','game'):metadata['arguments'][kind]+=child['arguments'][kind]
@@ -116,7 +125,7 @@ config="load-checks.mixins.json"
     argfile=run/'client-args.txt';argfile.write_text('\n'.join('"'+v.replace('\\','/')+'"' for v in command),encoding='utf-8')
     print('NEO_LOAD_CLIENT',run,flush=True)
     with (run/'console.log').open('wb') as log:
-        process=subprocess.Popen([str(find_javac(args.java_home).with_name('java.exe')),'@'+str(argfile)],cwd=run,stdout=log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        process=subprocess.Popen([str(find_javac(args.java_home).with_name('java.exe' if os.name=='nt' else 'java')),'@'+str(argfile)],cwd=run,stdout=log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         try:code=process.wait(timeout=300)
         finally:
             if process.poll() is None:process.terminate();process.wait(timeout=20)

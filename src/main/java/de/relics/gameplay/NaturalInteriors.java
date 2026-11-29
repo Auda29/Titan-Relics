@@ -35,6 +35,7 @@ import java.util.*;
 
 /** Native chunk placement and server-thread, once-per-chunk gameplay initialization. */
 public final class NaturalInteriors {
+    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("relics/interiors");
     public static final String REVISION="interiors-20261111-v6", TREE_SKULL="interiors-20261028-v5", SHORT_ENTRY="interiors-20261028-v4", SMALL_LANDMARKS="interiors-20261028-v3", LANDMARKS="interiors-20261028-v2", PREVIOUS="interiors-20261027-v1", LEGACY="legacy";
     public static boolean supports(String revision){return REVISION.equals(revision) || TREE_SKULL.equals(revision) || SHORT_ENTRY.equals(revision) || SMALL_LANDMARKS.equals(revision) || LANDMARKS.equals(revision) || PREVIOUS.equals(revision);}
     private static final Gson JSON=new Gson();
@@ -44,9 +45,7 @@ public final class NaturalInteriors {
         public Map<String,Certificate> sites=new LinkedHashMap<>();
         public Set<String> completed=new HashSet<>();
     }
-    private static final AttachmentType<ChunkData> DATA=AttachmentRegistry.create(
-            Identifier.fromNamespaceAndPath("relics","natural_interiors"),b->b.initializer(ChunkData::new)
-                    .persistent(Codec.STRING.xmap(s->JSON.fromJson(s,ChunkData.class),JSON::toJson)));
+    private static AttachmentType<ChunkData> DATA;
     private static final class Catalog {
         static final Map<String,JsonObject> MANIFESTS=Map.of(REVISION,loadManifest(REVISION),TREE_SKULL,loadManifest(TREE_SKULL),SHORT_ENTRY,loadManifest(SHORT_ENTRY),SMALL_LANDMARKS,loadManifest(SMALL_LANDMARKS),LANDMARKS,loadManifest(LANDMARKS),PREVIOUS,loadManifest(PREVIOUS));
         static final Map<String,Map<String,JsonObject>> ASSETS=new HashMap<>();
@@ -83,6 +82,9 @@ public final class NaturalInteriors {
     public static boolean hasAsset(String asset){return hasAsset(REVISION,asset);}
     public static boolean hasAsset(String revision,String asset){return supports(revision) && Catalog.ASSETS.get(revision).containsKey(asset);}
     public static void initialize(){
+        DATA=AttachmentRegistry.create(
+                Identifier.fromNamespaceAndPath("relics","natural_interiors"),b->b.initializer(ChunkData::new)
+                        .persistent(Codec.STRING.xmap(s->JSON.fromJson(s,ChunkData.class),JSON::toJson)));
         ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{
             if(((AttachmentTarget)chunk).getAttached(DATA)!=null)PENDING.computeIfAbsent(level,key->new LinkedHashSet<>()).add(chunk.getPos());
         });
@@ -102,10 +104,28 @@ public final class NaturalInteriors {
         PlayerBlockBreakEvents.BEFORE.register((level,player,pos,state,entity)->!(level instanceof ServerLevel serverLevel) || !pending(serverLevel,pos));
     }
     private static boolean pending(ServerLevel level,BlockPos pos) {
-        var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);if(chunk==null)return false;
-        var data=((AttachmentTarget)chunk).getAttached(DATA);if(data==null)return false;
-        for(var cert:data.sites.values())for(var entry:contract(cert).getAsJsonArray("markers")) {
-            var marker=entry.getAsJsonObject();if(marker(cert,marker).equals(pos) && !data.completed.contains(cert.site()+"/"+marker.get("id").getAsString()))return true;
+        return hasMarker(loadedData(level,pos),pos,null);
+    }
+    public static boolean isManagedBlock(ServerLevel level,BlockPos pos,String role) {
+        return hasMarker(loadedData(level,pos),pos,role);
+    }
+    private static ChunkData loadedData(ServerLevel level,BlockPos pos) {
+        var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
+        return chunk==null?null:((AttachmentTarget)chunk).getAttached(DATA);
+    }
+    // A role lookup recognizes managed blocks even after marker initialization.
+    static boolean hasMarker(ChunkData data,BlockPos pos,String role) {
+        if(data==null || data.sites==null)return false;
+        for(var cert:data.sites.values()) {
+            var contract=validatedContract(cert);
+            if(contract==null)continue;
+            for(var entry:contract.getAsJsonArray("markers")) {
+                var marker=entry.getAsJsonObject();
+                boolean matches=role==null
+                        ?(data.completed==null || !data.completed.contains(cert.site()+"/"+marker.get("id").getAsString()))
+                        :role.equals(marker.get("role").getAsString());
+                if(matches && marker(cert,contract,marker).equals(pos))return true;
+            }
         }
         return false;
     }
@@ -118,8 +138,13 @@ public final class NaturalInteriors {
                 site.candidate().cell().x()+":"+site.candidate().cell().z(),site.originX(),site.originY(),site.originZ(),site.candidate().rotation()));
     }
     private static JsonObject contract(Certificate c) {
-        if(!supports(c.revision()) || c.rotation()<0 || c.rotation()>3 || !hasAsset(c.revision(),c.asset()) || !c.site().startsWith("natural:"))
-            throw new IllegalStateException("Invalid frozen natural piece provenance");
+        var contract=validatedContract(c);
+        if(contract==null)throw new IllegalStateException("Invalid frozen natural piece provenance");
+        return contract;
+    }
+    private static JsonObject validatedContract(Certificate c) {
+        if(c==null || c.rotation()<0 || c.rotation()>3 || c.site()==null || !c.site().startsWith("natural:")
+                || !hasAsset(c.revision(),c.asset()))return null;
         return Catalog.ASSETS.get(c.revision()).get(c.asset()).getAsJsonObject("gameplay");
     }
     public static BlockPos transform(Certificate cert,int x,int y,int z) {
@@ -127,7 +152,10 @@ public final class NaturalInteriors {
                 .offset(cert.x(),cert.y(),cert.z());
     }
     public static BlockPos marker(Certificate cert,JsonObject marker) {
-        var offset=contract(cert).getAsJsonArray("offset");var pos=marker.getAsJsonArray("pos");
+        return marker(cert,contract(cert),marker);
+    }
+    private static BlockPos marker(Certificate cert,JsonObject contract,JsonObject marker) {
+        var offset=contract.getAsJsonArray("offset");var pos=marker.getAsJsonArray("pos");
         return transform(cert,pos.get(0).getAsInt()+offset.get(0).getAsInt(),pos.get(1).getAsInt()+offset.get(1).getAsInt(),pos.get(2).getAsInt()+offset.get(2).getAsInt());
     }
     private static Block block(String name) {
@@ -137,13 +165,52 @@ public final class NaturalInteriors {
     }
     public static void afterPlacement(WorldGenLevel level,StructureManager manager,BoundingBox box,ChunkPos chunk,
             PoolElementStructurePiece piece,String provenance) {
-        Certificate cert=JSON.fromJson(provenance,Certificate.class);var contract=contract(cert);
         var runtime=DistributionRuntime.get(level.getLevel());
-        if(runtime==null || !runtime.interiorRevision().equals(cert.revision()))throw new IllegalStateException("Natural interiors in a different world revision");
+        if(runtime==null || !runtime.hasJournal()) {
+            LOG.warn("Skipping natural interiors in chunk {} because the distribution journal is unavailable",chunk);
+            return;
+        }
+        try {
+            placeInteriors(level,manager,box,chunk,piece,provenance,runtime.interiorRevision());
+        }catch(RuntimeException error) {
+            if(!runtime.isSuspended())throw error;
+            LOG.warn("Skipping invalid natural interiors in chunk {} while relic planning is suspended",chunk,error);
+        }
+    }
+    private static void placeInteriors(WorldGenLevel level,StructureManager manager,BoundingBox box,ChunkPos chunk,
+            PoolElementStructurePiece piece,String provenance,String revision) {
+        Certificate cert=JSON.fromJson(provenance,Certificate.class);var contract=contract(cert);
+        if(!revision.equals(cert.revision()))throw new IllegalStateException("Natural interiors in a different world revision");
         String template=Catalog.ASSETS.get(cert.revision()).get(cert.asset()).getAsJsonObject("worldgen_template").get("path").getAsString();
         if(!(piece.getElement() instanceof SinglePoolElement element) || !element.getTemplateLocation().toString().equals("relics:"+template.substring(0,template.length()-4))
                 || !piece.getPosition().equals(new BlockPos(cert.x(),cert.y(),cert.z())) || piece.getRotation().ordinal()!=cert.rotation())
             throw new IllegalStateException("Natural piece and frozen provenance disagree");
+        var owning=level.getChunk(chunk.x(),chunk.z());
+        var attachment=((AttachmentTarget)owning);
+        var data=attachment.getAttached(DATA);
+        if(data!=null) {
+            if(data.sites==null || data.completed==null)throw new IllegalStateException("Incomplete natural chunk provenance");
+            Certificate previous=data.sites.get(cert.site());
+            if(previous!=null && !previous.equals(cert))throw new IllegalStateException("Conflicting natural chunk provenance");
+        }
+        var replacements=new LinkedHashMap<BlockPos,BlockState>();
+        for(var item:contract.getAsJsonArray("markers")) {
+            var m=item.getAsJsonObject();String role=m.get("role").getAsString();
+            BlockPos p=marker(cert,contract,m);if(!box.isInside(p) || (p.getX()>>4)!=chunk.x() || (p.getZ()>>4)!=chunk.z())continue;
+            BlockState replacement=null;
+            if(role.endsWith("_chest"))replacement=block("waxed_copper_chest").defaultBlockState();
+            else if(role.equals("colossus_trial_spawner"))replacement=Blocks.TRIAL_SPAWNER.defaultBlockState();
+            else if(role.equals("colossus_vault"))replacement=Blocks.VAULT.defaultBlockState();
+            else if(role.startsWith("archaeology_"))replacement=Blocks.SUSPICIOUS_SAND.defaultBlockState();
+            if(replacement!=null) {
+                String expected=m.get("expected_block").getAsString();
+                if(!BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).toString().equals(expected))
+                    throw new IllegalStateException("Natural placeholder mismatch at "+p);
+                if(replacement.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && m.has("facing"))
+                    replacement=replacement.setValue(BlockStateProperties.HORIZONTAL_FACING,Rotation.values()[cert.rotation()].rotate(Direction.valueOf(m.get("facing").getAsString().toUpperCase(Locale.ROOT))));
+                replacements.put(p,replacement);
+            }
+        }
         var otherBoxes=manager.startsForStructure(chunk,s->!manager.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
                 .getKey(s).toString().equals("relics:"+cert.asset())).stream().map(StructureStart::getBoundingBox).toList();
         Set<String> replaceable=new HashSet<>();contract.getAsJsonArray("replaceable_blocks").forEach(s->replaceable.add(s.getAsString()));
@@ -159,27 +226,12 @@ public final class NaturalInteriors {
                 }
             }
         }
-        var owning=level.getChunk(chunk.x(),chunk.z());var data=((AttachmentTarget)owning).getAttachedOrCreate(DATA);
-        Certificate previous=data.sites.putIfAbsent(cert.site(),cert);
-        if(previous!=null && !previous.equals(cert))throw new IllegalStateException("Conflicting natural chunk provenance");
-        for(var item:contract.getAsJsonArray("markers")) {
-            var m=item.getAsJsonObject();String role=m.get("role").getAsString();
-            BlockPos p=marker(cert,m);if(!box.isInside(p) || (p.getX()>>4)!=chunk.x() || (p.getZ()>>4)!=chunk.z())continue;
-            BlockState replacement=null;
-            if(role.endsWith("_chest"))replacement=block("waxed_copper_chest").defaultBlockState();
-            else if(role.equals("colossus_trial_spawner"))replacement=Blocks.TRIAL_SPAWNER.defaultBlockState();
-            else if(role.equals("colossus_vault"))replacement=Blocks.VAULT.defaultBlockState();
-            else if(role.startsWith("archaeology_"))replacement=Blocks.SUSPICIOUS_SAND.defaultBlockState();
-            if(replacement!=null) {
-                String expected=m.get("expected_block").getAsString();
-                if(!BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).toString().equals(expected))
-                    throw new IllegalStateException("Natural placeholder mismatch at "+p);
-                if(replacement.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && m.has("facing"))
-                    replacement=replacement.setValue(BlockStateProperties.HORIZONTAL_FACING,Rotation.values()[cert.rotation()].rotate(Direction.valueOf(m.get("facing").getAsString().toUpperCase(Locale.ROOT))));
-                int depth=RelicProtection.RELIC_PLACEMENT_DEPTH.get();RelicProtection.RELIC_PLACEMENT_DEPTH.set(depth+1);
-                try{level.setBlock(p,replacement,2);}finally{RelicProtection.RELIC_PLACEMENT_DEPTH.set(depth);}
-                RelicProtection.recordCell(level,p);
-            }
+        attachment.getAttachedOrCreate(DATA).sites.putIfAbsent(cert.site(),cert);
+        for(var entry:replacements.entrySet()) {
+            BlockPos p=entry.getKey();
+            int depth=RelicProtection.RELIC_PLACEMENT_DEPTH.get();RelicProtection.RELIC_PLACEMENT_DEPTH.set(depth+1);
+            try{level.setBlock(p,entry.getValue(),2);}finally{RelicProtection.RELIC_PLACEMENT_DEPTH.set(depth);}
+            RelicProtection.recordCell(level,p);
         }
         owning.markUnsaved();
     }
@@ -189,43 +241,55 @@ public final class NaturalInteriors {
     }
     private static void load(ServerLevel level,LevelChunk chunk) {
         var data=((AttachmentTarget)chunk).getAttached(DATA);if(data==null)return;
-        if(data.sites==null || data.completed==null)throw new IllegalStateException("Incomplete natural chunk action state");
+        if(RelicGameplay.ledger(level.getServer())==null)return;
+        if(data.sites==null || data.completed==null) {
+            LOG.warn("Holding incomplete natural relic action state in chunk {}",chunk.getPos());return;
+        }
         for(var cert:data.sites.values()) {
-            if(cert.asset().equals("colossus"))RelicGameplay.registerNatural(level,cert.site(),role(cert,"colossus_trial_spawner"),role(cert,"colossus_golem_spawn"),role(cert,"colossus_vault"));
-            if(cert.asset().equals("world_tree"))RelicGameplay.registerNaturalTree(level,cert.site(),role(cert,"tree_aura_anchor"));
-            for(var item:contract(cert).getAsJsonArray("markers")) {
-                var m=item.getAsJsonObject();BlockPos p=marker(cert,m);if(!new ChunkPos(p.getX()>>4,p.getZ()>>4).equals(chunk.getPos()))continue;
-                String action=cert.site()+"/"+m.get("id").getAsString();if(data.completed.contains(action))continue;
-                String role=m.get("role").getAsString();var random=new java.util.Random(seed(level.getSeed(),action));
-                BlockEntity be=chunk.getBlockEntity(p);
-                if(role.endsWith("_chest")) {
-                    if(!(be instanceof Container chest))throw new IllegalStateException("Natural chest unavailable at "+p);
-                    List<ItemStack> loot=chestLoot(level,cert.asset(),role,random);
-                    for(int i=0;i<loot.size();i++)chest.setItem(i,loot.get(i));be.setChanged();
-                } else if(role.startsWith("archaeology_")) {
-                    if(!(be instanceof BrushableBlockEntity brush))throw new IllegalStateException("Natural archaeology unavailable at "+p);
-                    ItemStack reward=switch(role) {
-                        case "archaeology_trim"->new ItemStack(RelicItems.MONOLITH_TEMPLATE);
-                        case "archaeology_map"->RelicGameplay.archaeologyMap(level,action);
-                        default->ordinaryFind(random);
-                    };
-                    ((NaturalBrushAccessor)brush).relics$setItem(reward);be.setChanged();
-                } else if(role.equals("colossus_vault") || role.equals("colossus_trial_spawner")) {
-                    RelicGameplay.configureNaturalBlock(level,p,role);
-                } else if(role.equals("tower_enderman_spawn")) {
-                    UUID uuid=UUID.nameUUIDFromBytes(action.getBytes(StandardCharsets.UTF_8));
-                    // Native creation rejects hostile mobs on Peaceful. Complete
-                    // this one-time action without forcing or later refilling it.
-                    if(level.getEntity(uuid)==null && EntityTypes.ENDERMAN.canSpawn(level)) {
-                        var mob=EntityTypes.ENDERMAN.create(level,EntitySpawnReason.STRUCTURE);
-                        if(mob==null)throw new IllegalStateException("Cannot create natural Enderman");
-                        mob.setUUID(uuid);mob.snapTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
-                        if(!level.addFreshEntity(mob))throw new IllegalStateException("Cannot add natural Enderman "+uuid);
-                    }
-                }
-                // Block entity contents and completed actions serialize together
-                // in this owning chunk. Loading a saved completed chunk never refills it.
+            try {loadSite(level,chunk,data,cert);}
+            catch(RuntimeException error){LOG.warn("Holding natural relic site {} in chunk {}",cert,chunk.getPos(),error);}
+        }
+    }
+
+    private static void loadSite(ServerLevel level,LevelChunk chunk,ChunkData data,Certificate cert) {
+        if(cert.asset().equals("colossus"))RelicGameplay.registerNatural(level,cert.site(),role(cert,"colossus_trial_spawner"),role(cert,"colossus_golem_spawn"),role(cert,"colossus_vault"));
+        if(cert.asset().equals("world_tree"))RelicGameplay.registerNaturalTree(level,cert.site(),role(cert,"tree_aura_anchor"));
+        for(var item:contract(cert).getAsJsonArray("markers")) {
+            var m=item.getAsJsonObject();BlockPos p=marker(cert,m);if(!new ChunkPos(p.getX()>>4,p.getZ()>>4).equals(chunk.getPos()))continue;
+            String action=cert.site()+"/"+m.get("id").getAsString();if(data.completed.contains(action))continue;
+            try {
+                initializeMarker(level,chunk,cert,m,p,action);
                 data.completed.add(action);chunk.markUnsaved();
+            }catch(RuntimeException error){LOG.warn("Holding natural relic marker {} at {}",action,p,error);}
+        }
+    }
+
+    private static void initializeMarker(ServerLevel level,LevelChunk chunk,Certificate cert,JsonObject m,BlockPos p,String action) {
+        String role=m.get("role").getAsString();var random=new java.util.Random(seed(level.getSeed(),action));
+        BlockEntity be=chunk.getBlockEntity(p);
+        if(role.endsWith("_chest")) {
+            if(!(be instanceof Container chest))throw new IllegalStateException("Natural chest unavailable at "+p);
+            List<ItemStack> loot=chestLoot(level,cert.asset(),role,random);
+            for(int i=0;i<loot.size();i++)chest.setItem(i,loot.get(i));be.setChanged();
+        } else if(role.startsWith("archaeology_")) {
+            if(!(be instanceof BrushableBlockEntity brush))throw new IllegalStateException("Natural archaeology unavailable at "+p);
+            ItemStack reward=switch(role) {
+                case "archaeology_trim"->new ItemStack(RelicItems.MONOLITH_TEMPLATE);
+                case "archaeology_map"->RelicGameplay.archaeologyMap(level,action);
+                default->ordinaryFind(random);
+            };
+            ((NaturalBrushAccessor)brush).relics$setItem(reward);be.setChanged();
+        } else if(role.equals("colossus_vault") || role.equals("colossus_trial_spawner")) {
+            RelicGameplay.configureNaturalBlock(level,p,role);
+        } else if(role.equals("tower_enderman_spawn")) {
+            UUID uuid=UUID.nameUUIDFromBytes(action.getBytes(StandardCharsets.UTF_8));
+            // Native creation rejects hostile mobs on Peaceful. Complete
+            // this one-time action without forcing or later refilling it.
+            if(level.getEntity(uuid)==null && EntityTypes.ENDERMAN.canSpawn(level)) {
+                var mob=EntityTypes.ENDERMAN.create(level,EntitySpawnReason.STRUCTURE);
+                if(mob==null)throw new IllegalStateException("Cannot create natural Enderman");
+                mob.setUUID(uuid);mob.snapTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
+                if(!level.addFreshEntity(mob))throw new IllegalStateException("Cannot add natural Enderman "+uuid);
             }
         }
     }

@@ -32,17 +32,30 @@ public final class SurfaceStructureFilter {
     public static CompletableFuture<ChunkAccess> around(ServerLevel level,ChunkAccess chunk,
             Supplier<CompletableFuture<ChunkAccess>> original,Executor nativeLane) {
         var runtime=DistributionRuntime.get(level);
-        if(runtime==null || runtime.surfacePolicy()==null)return original.get();
+        if(runtime==null || runtime.isInactive() || runtime.surfacePolicy()==null)return original.get();
         // Loading already persisted starts uses loadStructureStarts, never this wrapper.
         var publication=new StructurePublication();Frame previous=ACTIVE.get();
         CompletableFuture<ChunkAccess> generated;
         ACTIVE.set(new Frame(level,chunk,publication));
         try{generated=original.get();}finally{if(previous==null)ACTIVE.remove();else ACTIVE.set(previous);}
-        return publication.finish(generated,value->filter(level,value,runtime),nativeLane);
+        return publication.finish(generated,value->filterSafely(level,value,runtime),nativeLane);
     }
     public static boolean capture(ServerLevel level,ChunkAccess chunk,Runnable publish) {
         Frame frame=ACTIVE.get();if(frame==null || frame.level!=level || frame.chunk!=chunk)return false;
         frame.publication.capture(publish);return true;
+    }
+    private static CompletableFuture<Runnable> filterSafely(ServerLevel level,ChunkAccess chunk,DistributionRuntime runtime) {
+        Runnable preserve=()->{};
+        if(runtime.isInactive())return CompletableFuture.completedFuture(preserve);
+        try {
+            return filter(level,chunk,runtime).handle((apply,error)->{
+                if(error!=null){runtime.fail(error);return preserve;}
+                return apply;
+            });
+        }catch(RuntimeException error){
+            runtime.fail(error);
+            return CompletableFuture.completedFuture(preserve);
+        }
     }
     private record Removal(Structure structure,StructureStart start,CompletableFuture<Boolean> decision) { }
     private static CompletableFuture<Runnable> filter(ServerLevel level,ChunkAccess chunk,DistributionRuntime runtime) {
@@ -58,8 +71,12 @@ public final class SurfaceStructureFilter {
             removals.add(new Removal(entry.getKey(),start,runtime.surfaceCollision(pieces)));
         }
         return CompletableFuture.allOf(removals.stream().map(Removal::decision).toArray(CompletableFuture[]::new)).thenApply(ignored->()->{
+            if(runtime.isInactive())return;
+            for(Removal r:removals)if(chunk.getStartForStructure(r.structure)!=r.start) {
+                runtime.fail(new IllegalStateException("Foreign structure changed during filtered publication"));
+                return;
+            }
             for(Removal r:removals)if(r.decision.getNow(false)) {
-                if(chunk.getStartForStructure(r.structure)!=r.start)throw new IllegalStateException("Foreign structure changed during filtered publication");
                 chunk.setStartForStructure(r.structure,StructureStart.INVALID_START);runtime.surfaceSuppressed.increment();
             }
         });

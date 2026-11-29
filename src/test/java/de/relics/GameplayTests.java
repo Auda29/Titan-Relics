@@ -294,11 +294,20 @@ public final class GameplayTests {
         journal=new GameplayLedger(file);paid=journal.state.deliveries.get("paid-before-ejection");
         check(paid.keyPaid && paid.phase==DeliveryPhase.QUEUED,"Consumed key remains paid while the core is still queued");
         check(!journal.reconcile(paid,Set.of()) && paid.phase==DeliveryPhase.QUEUED,"A paid key does not falsely complete core pickup");
-        Files.writeString(file,Files.readString(file).replace("fixture:tree","fixture:corruption"));
+        String validLedger=Files.readString(file);
+        var futureEnvelope=com.google.gson.JsonParser.parseString(validLedger).getAsJsonObject();
+        futureEnvelope.addProperty("version",2);
+        Files.writeString(file,futureEnvelope.toString());
+        rejected(() -> new GameplayLedger(file), "Planning fingerprint format 2 does not change gameplay ledger schema");
+        check(Files.readString(file).equals(futureEnvelope.toString()),"Unknown ledger version is preserved verbatim");
+        String corruptLedger=validLedger.replace("fixture:tree","fixture:corruption");
+        Files.writeString(file,corruptLedger);
         rejected(() -> new GameplayLedger(file), "Tampered ledger fails closed rather than refilling rewards");
+        check(Files.readString(file).equals(corruptLedger),"Unreadable ledger is preserved for recovery");
     }
     public static void main(String[] args) throws Exception {
         itemsAndRecipes(Path.of(args[0])); ledgerTests(Path.of(args[1]));
+        NaturalInteriorMarkerTests.verify();
         GameplayMixinTargets.verify(Path.of(args[0]));
         System.out.println("PASS: " + assertions + " headless gameplay assertions (no Fabric/mixin/server runtime)");
     }

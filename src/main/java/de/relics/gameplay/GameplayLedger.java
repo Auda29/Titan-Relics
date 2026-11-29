@@ -5,7 +5,9 @@ import com.google.gson.GsonBuilder;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
@@ -73,7 +75,7 @@ public final class GameplayLedger {
     public GameplayLedger(Path file) {
         this.file = file;
         try {
-            if (Files.exists(file)) {
+            if (!Files.notExists(file,LinkOption.NOFOLLOW_LINKS)) {
                 Envelope envelope = GSON.fromJson(Files.readString(file), Envelope.class);
                 if (envelope == null || envelope.version != 1 || !hash(envelope.payload).equals(envelope.sha256))
                     throw new IllegalStateException("Invalid gameplay journal envelope");
@@ -125,8 +127,14 @@ public final class GameplayLedger {
                     while (buffer.hasRemaining()) channel.write(buffer);
                     channel.force(true);
                 }
-                // No non-atomic or backup fallback: a stale claim file is worse than stopping.
-                Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                for(int attempt=0;;attempt++) {
+                    try {Files.move(temporary,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);break;}
+                    catch(AccessDeniedException busy) {
+                        if(attempt>=6)throw busy;
+                        java.util.concurrent.locks.LockSupport.parkNanos(1000000L<<attempt);
+                        if(Thread.currentThread().isInterrupted())throw busy;
+                    }
+                }
             } finally { Files.deleteIfExists(temporary); }
         } catch (Exception e) { throw new IllegalStateException("Cannot commit gameplay ledger " + file, e); }
     }

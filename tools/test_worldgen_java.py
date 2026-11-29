@@ -1,4 +1,5 @@
 """Run headless tests against Minecraft's actual block/processor APIs, without a server."""
+import argparse
 import os
 from pathlib import Path
 import subprocess
@@ -7,8 +8,11 @@ from compile_worldgen import ROOT, compile_worldgen, compile_libraries, find_jav
 
 
 def main():
-    classes = compile_worldgen()
-    compiler = find_javac()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--java-home', type=Path)
+    args = parser.parse_args()
+    classes = compile_worldgen(args.java_home)
+    compiler = find_javac(args.java_home)
     libraries = [*compile_libraries(), classes]
     output = ROOT / "build/worldgen-test-classes"
     output.mkdir(parents=True, exist_ok=True)

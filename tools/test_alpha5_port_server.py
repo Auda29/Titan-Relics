@@ -34,7 +34,7 @@ class PortConsole(Console):
                 for line in self.lines[start:]:
                     if game_error(line):raise RuntimeError(line+'; see '+str(self.log_path))
                     if expression.search(line):return line
-                if self.process.poll() is not None:raise RuntimeError('Server exited; see '+str(self.log_path))
+                if self.process.poll() is not None:raise RuntimeError(f'Server exited {self.process.returncode}; see {self.log_path}')
                 remaining=deadline-time.monotonic()
                 if remaining<=0:raise TimeoutError('No response matching '+repr(pattern)+'; see '+str(self.log_path))
                 self.condition.wait(min(.25,remaining))
@@ -54,11 +54,12 @@ def main():
     parser.add_argument('--biome-mode',choices=('standard','landscapes','empty-colossus'),default='landscapes')
     parser.add_argument('--reload-preset',choices=('expedition','balanced','discovery','invalid'),help='Change installation defaults before reopening the same world')
     parser.add_argument('--historical-journal',action='store_true',help='Reopen an Expedition fixture as a pre-menu v2 world')
-    parser.add_argument('--world-load-checks',action='store_true',help='Reject isolated invalid planning fixtures before any world file changes')
+    parser.add_argument('--output-dir',type=Path,default=ROOT/'build/alpha5-ports-20261028')
+    parser.add_argument('--world-load-checks',action='store_true',help='Verify incompatible snapshots open with Relic planning suspended')
     args=parser.parse_args()
     if args.historical_journal and args.distribution_preset!='expedition':parser.error('Historical journal fixture requires Expedition')
     if not args.accept_eula:parser.error('Accept the Minecraft EULA for this isolated server')
-    base=ROOT/'build/alpha5-ports-20261028'
+    base=args.output_dir.resolve()
     run=base/datetime.now().strftime(f'{args.loader}-{args.minecraft}-%H%M%S-%f')
     (run/'mods').mkdir(parents=True)
     artifact=args.artifact.resolve();shutil.copy2(artifact,run/'mods'/artifact.name)
@@ -162,7 +163,7 @@ def main():
                     reply=console.command('relicstreeanimalstest',r'TREE_ANIMALS_PASS|TREE_ANIMALS_FAIL',timeout=240)
                     assert 'TREE_ANIMALS_PASS' in reply,reply
                     results.append(reply)
-                if args.distribution_preset and iteration==0:
+                if (args.distribution_preset or args.world_load_checks) and iteration==0:
                     # The destination is selected asynchronously. Freeze a resolved
                     # baseline before testing that a restart preserves that choice.
                     deadline=time.monotonic()+600
@@ -221,58 +222,88 @@ def main():
             import copy
             world=run/'world';journal=world/'data/relics_distribution_v1.json';original=journal.read_bytes()
             original_envelope=json.loads(original);original_state=json.loads(original_envelope['payload'])
-            def hashes():
-                return {p.relative_to(world).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
-                        for p in world.rglob('*') if p.is_file() and p.name!='session.lock'}
             report['world_load_checks']=[]
-            border_file=world/('data/world_border.dat' if args.minecraft=='1.21.11' else 'dimensions/minecraft/overworld/data/minecraft/world_border.dat')
-            border_original=border_file.read_bytes() if args.minecraft in ('1.21.11','26.3') else None
+            properties=run/'server.properties';original_properties=properties.read_bytes()
+            ledger=world/'data/relics_gameplay_v1.json'
+            original_ledger=ledger.read_bytes() if ledger.exists() else None
+            evidence=world/'data/relics_planning_environment_v1.json'
+            original_evidence=evidence.read_bytes() if evidence.exists() else None
+
+            def check_start(name,suspended):
+                before=journal.read_bytes()
+                process=subprocess.Popen([str(args.java.resolve()),'@'+str(argfile)],cwd=run,stdin=subprocess.PIPE,
+                                         stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',
+                                         errors='replace',bufsize=1,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                console=Console(process,run/f'world-load-{name}.log',echo=False)
+                try:
+                    console.wait(r'Done \(',timeout=600)
+                    status=console.command('relicsdistribution status',r'\{"policy":',timeout=60)
+                    status=json.loads(status[status.index('{"policy":'):])
+                    assert status['suspended']==suspended,status
+                    assert bool(status['suspendedReason'])==suspended,status
+                    if name=='max-world-size':
+                        assert 'using frozen bounds' in '\n'.join(console.lines),status
+                    # Check a fresh chunk far from spawn reaches FULL with the incompatible plan still on disk.
+                    offset=50000+4096*len(report['world_load_checks'])
+                    console.command(f'forceload add {offset} {offset}',r'Marked|already',timeout=60)
+                    deadline=time.monotonic()+120
+                    while 'Test passed' not in console.command(f'execute if loaded {offset} 64 {offset}',r'Test passed|Test failed',timeout=30):
+                        if time.monotonic()>deadline:raise TimeoutError('Fresh chunk never reached FULL: '+name)
+                        time.sleep(.25)
+                    console.command(f'forceload remove {offset} {offset}',r'Unmarked|not marked',timeout=30)
+                    console.command('stop',r'Stopping the server',timeout=60)
+                    process.wait(timeout=180);console.thread.join(timeout=5)
+                    expected_errors={
+                        'corrupt-ledger':'Relic gameplay paused',
+                        'conflicting-target':'Holding relic destination updates',
+                    }
+                    expected_error='Relic planning suspended:' if suspended else expected_errors.get(name)
+                    errors=[line for line in console.lines if game_error(line)]
+                    assert sum(expected_error is not None and expected_error in line for line in errors)==int(expected_error is not None),errors
+                    errors=[line for line in errors if expected_error is None or expected_error not in line]
+                    assert process.returncode==0 and not errors,errors
+                    assert journal.read_bytes()==before,'Frozen plan was rewritten: '+name
+                    return dict(case=name,started=True,suspended=suspended,reason=status['suspendedReason'],
+                                journal_byte_identical=True,fresh_chunk_generated=True,exit_code=process.returncode)
+                finally:
+                    if process.poll() is None:process.terminate();process.wait(timeout=15)
+
             try:
-                for name,reason in [('fingerprint','unknown'),('seed','seed'),('border','border'),('enabled','structures'),('unfinished','unfinished'),('checksum','unknown')]+([('saved-border','border')] if border_original is not None else []):
+                for name in ['fingerprint','seed','enabled','unfinished','checksum','max-world-size','corrupt-evidence','conflicting-target','corrupt-ledger']:
                     state=copy.deepcopy(original_state)
                     if name=='fingerprint':state['fingerprint']='0'*64
                     elif name=='seed':state['seed']+=1
-                    elif name=='border':state['minX']+=1
                     elif name=='enabled':state['enabled']=state['enabled'][1:]
                     elif name=='unfinished':state['frozen']=False;state['unique']=None
                     payload=json.dumps(state,separators=(',',':'))
-                    envelope=dict(version=original_envelope['version'],payload=payload,sha256='0'*64 if name=='checksum' else hashlib.sha256(payload.encode()).hexdigest())
-                    if name=='saved-border':
-                        import gzip,struct
-                        raw=gzip.decompress(border_original);key=b'\x06\x00\x08center_x'
-                        if raw.count(key)!=1:raise ValueError('Unexpected saved border codec')
-                        offset=raw.index(key)+len(key)
-                        raw=raw[:offset]+struct.pack('>d',1024.0)+raw[offset+8:]
-                        border_file.write_bytes(gzip.compress(raw,mtime=0))
-                    journal.write_text(json.dumps(envelope),encoding='utf-8');before=hashes()
-                    process=subprocess.Popen([str(args.java.resolve()),'@'+str(argfile)],cwd=run,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',bufsize=1,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-                    console=Console(process,run/f'reject-{name}.log',echo=False)
-                    try:
-                        deadline=time.monotonic()+(300 if args.minecraft in ('1.21.11','26.3') else 180)
-                        while process.poll() is None:
-                            assert not any('Done (' in line for line in console.lines),'Rejected fixture started the server'
-                            if time.monotonic()>deadline:raise TimeoutError('Rejected load did not return: '+name)
-                            time.sleep(.1)
-                        console.thread.join(timeout=5);text=''.join(console.lines)
-                        assert 'Relic world load rejected before saving' in text and 'Reason='+reason in text,text[-3000:]
-                        after=hashes();assert before==after,('Rejected load changed world files',name,[p for p in set(before)|set(after) if before.get(p)!=after.get(p)])
-                        report['world_load_checks'].append(dict(case=name,reason=reason,world_file_count=len(before),all_world_files_unchanged=True,exit_code=process.returncode))
-                    finally:
-                        if process.poll() is None:process.terminate();process.wait(timeout=15)
-                    journal.write_bytes(original)
-                    if border_original is not None:border_file.write_bytes(border_original)
+                    envelope=dict(version=original_envelope['version'],payload=payload,
+                                  sha256='0'*64 if name=='checksum' else hashlib.sha256(payload.encode()).hexdigest())
+                    suspended=name in ('fingerprint','seed','enabled','unfinished','checksum')
+                    if suspended:journal.write_text(json.dumps(envelope),encoding='utf-8')
+                    if name=='max-world-size':
+                        settings=re.sub(rb'(?m)^max-world-size=.*\n',b'',original_properties)
+                        properties.write_bytes(settings.rstrip()+b'\nmax-world-size=1000000\n')
+                    if name=='corrupt-evidence':evidence.write_bytes(b'{"version":')
+                    if name=='conflicting-target':
+                        ledger_envelope=json.loads(original_ledger) if original_ledger else dict(version=1,payload='{}')
+                        ledger_state=json.loads(ledger_envelope['payload'])
+                        ledger_state['committedTarget']=dict(dimension='minecraft:overworld',x=100,y=80,z=100)
+                        ledger_payload=json.dumps(ledger_state,separators=(',',':'))
+                        ledger_envelope.update(payload=ledger_payload,sha256=hashlib.sha256(ledger_payload.encode()).hexdigest())
+                        ledger.write_text(json.dumps(ledger_envelope),encoding='utf-8')
+                    if name=='corrupt-ledger':ledger.write_bytes(b'{"version":')
+                    ledger_before=ledger.read_bytes() if name in ('corrupt-ledger','conflicting-target') else None
+                    report['world_load_checks'].append(check_start(name,suspended))
+                    if ledger_before is not None:assert ledger.read_bytes()==ledger_before
+                    if name=='corrupt-evidence':assert evidence.read_bytes()==b'{"version":'
+                    journal.write_bytes(original);properties.write_bytes(original_properties)
             finally:
-                journal.write_bytes(original)
-                if border_original is not None:border_file.write_bytes(border_original)
-            process=subprocess.Popen([str(args.java.resolve()),'@'+str(argfile)],cwd=run,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',bufsize=1,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-            console=PortConsole(process,run/'restored-world.log',echo=False)
-            try:
-                console.wait(r'Done \(',timeout=600 if args.minecraft in ('1.21.11','26.3') else 180);console.command('stop',r'Stopping the server',timeout=60)
-                process.wait(timeout=300 if args.minecraft in ('1.21.11','26.3') else 120);console.thread.join(timeout=5)
-                assert process.returncode==0 and journal.read_bytes()==original,'Restored world changed the frozen plan'
-                report['world_load_restored']=dict(started=True,journal_byte_identical=True,exit_code=process.returncode)
-            finally:
-                if process.poll() is None:process.terminate();process.wait(timeout=15)
+                journal.write_bytes(original);properties.write_bytes(original_properties)
+                if original_ledger is not None:ledger.write_bytes(original_ledger)
+                else:ledger.unlink(missing_ok=True)
+                if original_evidence is not None:evidence.write_bytes(original_evidence)
+                else:evidence.unlink(missing_ok=True)
+            report['world_load_restored']=check_start('restored',False)
         report['passed']=True
         report['proofs']={p.name:p.read_text(encoding='utf-8') for p in run.glob('*proof.txt')}
     finally:(run/'evidence.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')

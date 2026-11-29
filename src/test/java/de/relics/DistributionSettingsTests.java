@@ -35,6 +35,12 @@ public final class DistributionSettingsTests {
         check(BiomeRules.STANDARD.profile(Family.OBELISK,"example:new_dunes",Set.of("c:is_desert"),List.of())==null,"standard does not silently expand");
         var skulls=BiomeRules.STANDARD.with(Family.SKULL,new BiomeRules.Rule(BiomeRules.Mode.LANDSCAPES,Set.of()));
         check(skulls.profile(Family.SKULL,"example:overlap",Set.of("c:is_desert","c:is_dry"),List.of()).equals("titan_skull_sand"),"landscape overlap chooses one deterministic palette");
+        check(BiomeRules.STANDARD.profile(Family.SKULL,"example:overlap",Set.of(),List.of("titan_skull_sand","titan_skull_rock")).equals("titan_skull_rock")
+                && BiomeRules.STANDARD.profile(Family.SKULL,"example:overlap",Set.of(),List.of("titan_skull_rock","titan_skull_sand")).equals("titan_skull_rock"),
+                "ambiguous skull tags select one palette independently of modifier ordering");
+        check(BiomeRules.isRelevantTag("forge:is_stony_shores") && BiomeRules.isRelevantTag("c:is_mountain/peak")
+                && BiomeRules.isRelevantTag("c:is_deep_ocean") && !BiomeRules.isRelevantTag("other:is_forest"),
+                "signature uses the same landscape and water tags as biome routing");
         rejected(()->new BiomeRules(Map.of("typo",new BiomeRules.Rule(BiomeRules.Mode.STANDARD,Set.of()))),"unknown family rejected");
         rejected(()->new BiomeRules.Rule(BiomeRules.Mode.CUSTOM,Set.of("broken biome")),"invalid biome identifier rejected");
         var biomeSettings=new DistributionSettings(2000,800,6000,2400,DistributionSettings.OUTSIDE,DistributionSettings.INSIDE,custom);
