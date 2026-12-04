@@ -28,7 +28,7 @@ public record AllGridPlacementCondition(int radius, int distance, int allowedCou
     @Override
     public boolean test(Context context, BlockPos pos) {
         boolean debug = ((pos.getX() >> 4) + "," + (pos.getZ() >> 4))
-                .equals(System.getProperty("relics.debugTerrainChunk"));
+                .equals(System.getProperty("titan_relics.debugTerrainChunk"));
         for (int x = pos.getX() - radius; x <= pos.getX() + radius; x += distance) {
             for (int z = pos.getZ() - radius; z <= pos.getZ() + radius; z += distance) {
                 BlockPos sample = new BlockPos(x, pos.getY(), z);

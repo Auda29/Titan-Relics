@@ -41,7 +41,7 @@ class CurrentIntegrationTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(data).hexdigest(), ASSETS[a["id"]]["sha256"])
             self.assertEqual(decode_nbt(data)["DataVersion"], 3105)
 
-    def test_alpha49_selects_cave_candidates_and_keeps_eight_other_natural_templates(self):
+    def test_alpha49_selects_cave_candidates_and_keeps_pinned_natural_geometry(self):
         unchanged_hashes = {
             "colossus": "a355b20349513cb27e6feb6fc171ca413d71da2cdb5717f7995afb4128d879b8",
             "obelisk": "ed116dcbca2a41fe403695a816e419a32a647d325c1d907d8dc1797f551cda3e",
@@ -81,17 +81,16 @@ class CurrentIntegrationTests(unittest.TestCase):
         self.assertEqual({a['id'] for a in cave['structures']}, {'titan_skull_2', 'world_tree'})
         for record in cave['structures']:
             self.assertEqual(ASSETS[record['id']], {k: v for k, v in record.items() if k != 'id'})
-        # Pinned Alpha 4.8 natural hashes; this regression also runs in fresh
-        # checkouts without local JARs, smoke worlds or build artifacts.
+        # Pinned natural templates with the Titan Relics jigsaw namespace.
         unchanged_natural = {
-            'colossus': 'b5cd823a55ca9008b146d35aa98d1766195b3debaad56abbf7daebee212e0311',
-            'obelisk': 'bf62468045e160c992297250faa00dc021c1e21672be6c6033df81f043987486',
-            'titan_skull': '43f1e442cc080fcddb14b187cffb8863d299ebb74da90219d54aba8f128402b4',
-            'titan_skull_dry': 'ef6fb103bdfad1a2d75ddd5509f6ff1e434f9d0b7091a236b7963250b663c626',
-            'titan_skull_sand': 'a4077f3951709e090dc3f27ca4e46d8f995fac2176cac8157f16460fbd981648',
-            'titan_skull_rock': '39a15f133729293e9d4819a32ccbbaa06503e4caca1b42abb862b104d4882e90',
-            'small_colossus': 'd98db6baf095236669ed6069a54bd86aa274df3efbcbafd673ec969999768906',
-            'ruined_tower': 'df160837cd20d1481fa420dbcdf976856aa6b937cfa2979a9ed0aea118fd1d0f',
+            'colossus': '6bc807ca43ccebf14e34a006b73974a351b1fec0971e1030c561fcbd4d9d9526',
+            'obelisk': '688bad622551596d6d9664d041347ff5189aca51ea1d33a45aeeea3cfb057eb6',
+            'titan_skull': '469bf6d4468421b30b3c76c4175fb706a607acc3aa2c0e5930fa08e9b47bcf33',
+            'titan_skull_dry': '5f8822c27411bbfb8e7004f8e80a39222b8dd5e423d05b889da1fe699facc08c',
+            'titan_skull_sand': '49579790440220fa7cc5662feb0dc518359d130284c76f55f00bd557d9c7afe3',
+            'titan_skull_rock': 'd338d42ac13cbc39d783ef80d6dacea64151d3918ce6dbde0dd0abfbab2be1f3',
+            'small_colossus': '44c1924ce9fde0f14cd42d5a64bb98a40b526db0407f39bc5ade3919bacdb1f3',
+            'ruined_tower': 'b3ac7557434ad2e05f78357abe8b6b3b8714485be5866d666d7a220a2ca81527',
         }
         for name, digest in unchanged_natural.items():
             current = next(a for a in self.manifest['structures'] if a['id'] == name)
@@ -255,7 +254,7 @@ class CurrentIntegrationTests(unittest.TestCase):
             anchor = tuple(a["worldgen_template"]["anchor"])
             markers = [b for b in natural["blocks"] if "nbt" in b]
             self.assertEqual(len(markers), 1)
-            self.assertEqual(markers[0]["nbt"]["name"], "relics:center")
+            self.assertEqual(markers[0]["nbt"]["name"], "titan_relics:center")
             final_state = markers[0]["nbt"]["final_state"]
             self.assertEqual(natural["DataVersion"], raw["DataVersion"])
             if final_state == "minecraft:structure_void":
@@ -313,15 +312,15 @@ class CurrentIntegrationTests(unittest.TestCase):
             self.assertFalse(seen & biomes)
             seen.update(biomes)
             conditions = resources[f"worldgen/structure/{name}.json"]["spawn_condition"]["terrain_condition"]["condition"]["condition"]["conditions"]
-            biome_condition = {"type": "lithostitched:in_biome", "biomes": f"#relics:has_structure/{name}"}
+            biome_condition = {"type": "lithostitched:in_biome", "biomes": f"#titan_relics:has_structure/{name}"}
             if name == "titan_skull_rock":
                 self.assertNotIn(biome_condition, conditions)
                 self.assertEqual(resources[f"worldgen/structure/{name}.json"]["delegate"]["biomes"],
-                                 f"#relics:has_structure/{name}")
+                                 f"#titan_relics:has_structure/{name}")
             else:
                 self.assertIn(biome_condition, conditions)
         entries = resources["worldgen/structure_set/titan_skull.json"]["structures"]
-        self.assertEqual({e["structure"] for e in entries}, {"relics:" + n for n in members("titan_skull")})
+        self.assertEqual({e["structure"] for e in entries}, {"titan_relics:" + n for n in members("titan_skull")})
 
     def test_stale_or_modified_assets_are_not_packaged_with_skip_generation(self):
         # Copy resource text and the already generated templates into an isolated
@@ -333,7 +332,7 @@ class CurrentIntegrationTests(unittest.TestCase):
                 shutil.copyfile(ROOT / "src/main/resources" / filename, resources / filename)
             integrate(resources)
             check_resources(resources)
-            manifest_path = resources / 'relics.integration.json'
+            manifest_path = resources / 'titan_relics.integration.json'
             original = manifest_path.read_text()
             stale = json.loads(original)
             stale.pop('runtime_contact_policy')
@@ -346,7 +345,7 @@ class CurrentIntegrationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Stale surface anchor'):
                 check_resources(resources)
             manifest_path.write_text(original)
-            template = resources / "data/relics/structure/colossus.nbt"
+            template = resources / "data/titan_relics/structure/colossus.nbt"
             template.write_bytes(b"stale model")
             with self.assertRaisesRegex(ValueError, "stale template"):
                 check_resources(resources)
@@ -363,7 +362,7 @@ class CurrentIntegrationTests(unittest.TestCase):
 
     def test_terrain_preview_excludes_only_recorded_manual_regions(self):
         report = {"asset_selection": {"structures": [{"id": "test", "size": [33, 20, 33]}]},
-                  "manual_placements": [{"structure": "relics:test", "requested_position": [-16, 50, 500]}]}
+                  "manual_placements": [{"structure": "titan_relics:test", "requested_position": [-16, 50, 500]}]}
         self.assertEqual(placement_regions(report), {"r.-1.0.mca", "r.0.0.mca", "r.-1.1.mca", "r.0.1.mca"})
 
     def test_terrain_view_supports_every_natural_rotation(self):

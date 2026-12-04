@@ -48,7 +48,7 @@ def export_relics(output: Path, manifest_path: Path) -> dict:
         final_state = blocks.get(anchor, "minecraft:structure_void")
         blocks[anchor] = "minecraft:jigsaw[orientation=north_up]"
         entity = {k: (8, v) for k, v in {
-            "id": "minecraft:jigsaw", "name": "relics:center", "target": "minecraft:empty",
+            "id": "minecraft:jigsaw", "name": "titan_relics:center", "target": "minecraft:empty",
             "pool": "minecraft:empty", "joint": "rollable", "final_state": final_state,
         }.items()}
         entity.update(selection_priority=(3, 0), placement_priority=(3, 0))
@@ -71,9 +71,9 @@ def export_relics(output: Path, manifest_path: Path) -> dict:
 
 
 def integrate(resources: Path = ROOT / "src/main/resources") -> dict:
-    result = export_relics(resources / "data/relics/structure", resources / "relics.integration.json")
+    result = export_relics(resources / "data/titan_relics/structure", resources / "titan_relics.integration.json")
     for relative, data in worldgen_resources().items():
-        path = resources / "data/relics" / relative
+        path = resources / "data/titan_relics" / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
     return result

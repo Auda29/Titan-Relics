@@ -19,6 +19,8 @@ import time
 import zipfile
 
 from compile_worldgen import ROOT, compile_libraries
+from release_ci import artifact_name
+from release_version import release_version
 from smoke_server import Console, inspect_world
 from verify_world import verify_world
 
@@ -35,7 +37,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--accept-eula', action='store_true')
     parser.add_argument('--java-home', type=Path, required=True)
-    parser.add_argument('--artifact', type=Path, default=ROOT / 'dist/relics-0.1.0-alpha.5.0.3+mc26.2.jar')
+    parser.add_argument('--artifact', type=Path, default=ROOT / 'dist' / artifact_name(release_version(), 'fabric', '26.2'))
     parser.add_argument('--seeds', nargs='+', type=int)
     parser.add_argument('--jobs', type=int, choices=(1, 2), default=2)
     parser.add_argument('--no-natural-checks', action='store_true')
@@ -59,9 +61,9 @@ def main():
     with zipfile.ZipFile(audit_jar, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
         for path in classes.rglob('*.class'):
             archive.write(path, path.relative_to(classes).as_posix())
-        archive.writestr('fabric.mod.json', json.dumps({'schemaVersion': 1, 'id': 'relics-distribution-audit',
+        archive.writestr('fabric.mod.json', json.dumps({'schemaVersion': 1, 'id': 'titan-relics-distribution-audit',
                         'version': '1', 'environment': 'server', 'entrypoints': {'main': ['de.relics.DistributionAuditMod']},
-                        'depends': {'relics': '*', 'fabric-lifecycle-events-v1': '*'}}))
+                        'depends': {'titan_relics': '*', 'fabric-lifecycle-events-v1': '*'}}))
     metadata = {'seeds': seeds, 'artifact_sha256': hashlib.sha256(artifact.read_bytes()).hexdigest(),
                 'audit_source_sha256': hashlib.sha256((ROOT / 'src/test/java/de/relics/DistributionAuditMod.java').read_bytes()).hexdigest(),
                 'audit_jar_sha256': hashlib.sha256(audit_jar.read_bytes()).hexdigest(), 'jobs': args.jobs,
@@ -145,14 +147,14 @@ def main():
             assert not inspection['read_errors'], inspection
             for site in selected:
                 matching = [s for s in inspection['natural_structure_starts']
-                            if s['structure'] == 'relics:' + site['asset']
+                            if s['structure'] == 'titan_relics:' + site['asset']
                             and s['chunk'] == [site['candidate']['x'] // 16, site['candidate']['z'] // 16]]
                 assert len(matching) == 1, (site, inspection)
                 box = matching[0]['bounding_boxes'][0]
                 assert [box[0], box[2], box[3], box[5]] == [site['minX'], site['minZ'], site['maxX'], site['maxZ']]
             proof = {'seed': seed, 'selected_sites': selected, 'saved_world': inspection, 'commands': commands}
             if selected:
-                verification = verify_world(run / 'world', artifact, {'relics:' + site['asset'] for site in selected})
+                verification = verify_world(run / 'world', artifact, {'titan_relics:' + site['asset'] for site in selected})
                 proof['block_verification'] = verification
                 # Keep actual failures as evidence; never label incomplete or
                 # mismatching geometry a successful block-level verification.

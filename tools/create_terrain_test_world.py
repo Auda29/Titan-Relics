@@ -59,7 +59,7 @@ def main() -> int:
     if source_report.get("showcase") or source_report.get("failure") or source_report.get("exit_code") != 0:
         raise ValueError("A completed normal-terrain server run is required")
     instances = source_report["world_blocks"]["instances"]
-    expected = set(source_report.get("expected_natural_structures", ["relics:colossus", "relics:obelisk", "relics:titan_skull"]))
+    expected = set(source_report.get("expected_natural_structures", ["titan_relics:colossus", "titan_relics:obelisk", "titan_relics:titan_skull"]))
     if not expected:
         raise ValueError("Source report must declare natural structures")
     validate_natural(source_report, expected, args.allow_feature_overwrites)
@@ -76,7 +76,7 @@ def main() -> int:
     if not (args.profile / "saves").is_dir():
         raise ValueError("The selected test profile's saves directory must exist")
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    relic_artifact = next(a["file"] for a in source_report["artifacts"] if a["file"].startswith("relics-"))
+    relic_artifact = next(a["file"] for a in source_report["artifacts"] if a["file"].startswith("titan-relics-"))
     label = ("Alpha " + relic_artifact.split("-alpha.", 1)[1].split("+", 1)[0]
              if "-alpha.4" in relic_artifact else "V3")
     title = f"Relic {label} Terrain {stamp}"
@@ -109,7 +109,7 @@ def main() -> int:
     world_path = run / "world"
     shutil.copytree(source_world, world_path, ignore=ignore)
     (world_path / "level.dat").write_bytes(prepare_level((world_path / "level.dat").read_bytes(), title))
-    colossus = next(i for i in instances if i["structure"] == "relics:colossus")
+    colossus = next(i for i in instances if i["structure"] == "titan_relics:colossus")
     view_x, view_z, yaw = front_view(colossus)
     classpath = prepare_classpath(DEFAULT_CACHE, DEFAULT_SERVER, ROOT / "build/smoke/runtime")
     with socket.socket() as sock:
@@ -160,9 +160,9 @@ def main() -> int:
         # isolated copy only, and the exact original state is restored immediately.
         if colossus.get("feature_protection", {}).get("passed"):
             from terrain_foundations import SOILS
-            artifact = next(run / "mods" / a["file"] for a in source_report["artifacts"] if a["file"].startswith("relics-"))
+            artifact = next(run / "mods" / a["file"] for a in source_report["artifacts"] if a["file"].startswith("titan-relics-"))
             with zipfile.ZipFile(artifact) as archive:
-                template = decode_nbt(archive.read("data/relics/structure/colossus_worldgen.nbt"))
+                template = decode_nbt(archive.read("data/titan_relics/structure/colossus_worldgen.nbt"))
             art = [b for b in template["blocks"] if template["palette"][b["state"]]["Name"] not in
                    SOILS | AIR_NAMES | {"minecraft:jigsaw"}]
             cell = max(art, key=lambda b: b["pos"][1])
@@ -210,7 +210,7 @@ def main() -> int:
     loaded = decode_nbt((world_path / "level.dat").read_bytes())["Data"]
     if loaded["LevelName"] != title or loaded["GameType"] != 1 or loaded["allowCommands"] != 1:
         raise ValueError("New save must retain its unique title, creative mode and cheats")
-    artifact = next(run / "mods" / a["file"] for a in source_report["artifacts"] if a["file"].startswith("relics-"))
+    artifact = next(run / "mods" / a["file"] for a in source_report["artifacts"] if a["file"].startswith("titan-relics-"))
     verification = verify_world(world_path, artifact, expected_structures=expected)
     preview_report = dict(source_report, world_blocks=verification, passed=verification["passed"])
     validate_natural(preview_report, expected, args.allow_feature_overwrites)

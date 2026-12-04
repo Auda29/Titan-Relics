@@ -82,8 +82,8 @@ jobs:
         env:
           RELICS_RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          python tools/build_fabric26_checks.py --java-home "$JAVA_HOME" --artifact "dist/relics-${RELICS_RELEASE_VERSION}+mc26.2.jar"
-          python tools/test_alpha5_port_server.py --loader fabric --minecraft 26.2 --accept-eula --java "$JAVA_HOME/bin/java" --artifact "dist/relics-${RELICS_RELEASE_VERSION}+mc26.2.jar" --test-mod build/fabric26-checks/relics-alpha5-port-checks+mc26.2.jar --suite
+          python tools/build_fabric26_checks.py --java-home "$JAVA_HOME" --artifact "dist/titan-relics-${RELICS_RELEASE_VERSION}+mc26.2.jar"
+          python tools/test_alpha5_port_server.py --loader fabric --minecraft 26.2 --accept-eula --java "$JAVA_HOME/bin/java" --artifact "dist/titan-relics-${RELICS_RELEASE_VERSION}+mc26.2.jar" --test-mod build/fabric26-checks/titan-relics-alpha5-port-checks+mc26.2.jar --suite
       - name: Assemble all eight verified player JARs and checksums
         env:
           RELICS_RELEASE_VERSION: ${{ steps.version.outputs.version }}
@@ -100,10 +100,10 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: relics-${{ steps.version.outputs.version }}-all-targets
+          name: titan-relics-${{ steps.version.outputs.version }}-all-targets
           retention-days: 3
           path: |
-            dist/release/*.jar
+            dist/release/titan-relics-*.jar
             dist/release/SHA256SUMS.txt
 
   platforms:

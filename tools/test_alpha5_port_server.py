@@ -110,7 +110,7 @@ def main():
                     outside=[0,0,0,10000,0,0] if preset=='tower-only' else ([3000,250,250,200,200,200] if args.historical_journal else [3000,1500,1500,400,400,400]),
                     inside=[0,0,0,10000,0,0] if preset=='tower-only' else ([3000,1500,1500,200,200,200] if args.historical_journal else [3000,2500,2500,400,400,400]))
     def defaults(preset):
-        config=run/'config/relics-distribution.json';config.parent.mkdir(exist_ok=True)
+        config=run/'config/titan_relics-distribution.json';config.parent.mkdir(exist_ok=True)
         config.write_text('invalid-for-new-worlds' if preset=='invalid' else json.dumps({'format':1,'settings':settings(preset)}),encoding='utf-8')
     if args.distribution_preset:defaults(args.distribution_preset)
     frozen=None
@@ -129,7 +129,7 @@ def main():
                 if args.distribution_preset=='tower-only':
                     if custom_site is None:
                         for x,z in ((-4000,-4000),(-2000,0),(0,-2000),(0,0),(2000,0),(0,2000)):
-                            reply=console.command(f'relicsdistribution plan {x} {z}',r'Relic plan .*:',timeout=180)
+                            reply=console.command(f'titanrelicsdistribution plan {x} {z}',r'Relic plan .*:',timeout=180)
                             custom_site=json.loads(re.search(r'Relic plan .*?: (null|\{.*\})',reply).group(1))
                             if custom_site is not None:break
                         assert custom_site is not None and custom_site['asset']=='ruined_tower','Custom family ticket yielded no test site'
@@ -168,7 +168,7 @@ def main():
                     # baseline before testing that a restart preserves that choice.
                     deadline=time.monotonic()+600
                     while True:
-                        path=run/'world/data/relics_distribution_v1.json'
+                        path=run/'world/data/titan_relics_distribution_v1.json'
                         if path.exists():
                             state=json.loads(json.loads(path.read_text())['payload'])
                             if state.get('unique') is not None or state.get('unavailable'):break
@@ -185,11 +185,11 @@ def main():
                 if custom_site is not None:
                     from verify_world import AnvilWorld
                     candidate=custom_site['candidate'];chunk=AnvilWorld(run/'world').chunk(candidate['x']//16,candidate['z']//16)
-                    start=chunk['structures']['starts'].get('relics:ruined_tower')
+                    start=chunk['structures']['starts'].get('titan_relics:ruined_tower')
                     assert start and start.get('id')!='INVALID' and start.get('Children'),'Custom planned chunk has no natural structure start'
                     report['iterations'][-1]['custom_natural_start']={'site':custom_site,'start_id':start['id'],'pieces':len(start['Children'])}
                 if args.distribution_preset:
-                    envelope=json.loads((run/'world/data/relics_distribution_v1.json').read_text())
+                    envelope=json.loads((run/'world/data/titan_relics_distribution_v1.json').read_text())
                     assert hashlib.sha256(envelope['payload'].encode()).hexdigest()==envelope['sha256']
                     snapshot=json.loads(envelope['payload'])
                     if args.biome_mode=='empty-colossus':assert snapshot['unavailable'] and snapshot.get('unique') is None,'Empty Colossus selection must resolve unavailable, never search forever'
@@ -204,7 +204,7 @@ def main():
                         snapshot['policy']='relics-distribution-v2-local64-r3072';snapshot.pop('settings')
                         snapshot.pop('surfaceStructures',None)  # Deliberately construct a historical v1 fixture.
                         payload=json.dumps(snapshot,separators=(',',':'))
-                        (run/'world/data/relics_distribution_v1.json').write_text(json.dumps(dict(version=1,payload=payload,sha256=hashlib.sha256(payload.encode()).hexdigest())),encoding='utf-8')
+                        (run/'world/data/titan_relics_distribution_v1.json').write_text(json.dumps(dict(version=1,payload=payload,sha256=hashlib.sha256(payload.encode()).hexdigest())),encoding='utf-8')
                         frozen={**invariant,'policy':snapshot['policy'],'settings':None}
             finally:
                 if process.poll() is None:
@@ -220,13 +220,13 @@ def main():
                         except subprocess.TimeoutExpired:process.kill();process.wait(timeout=15)
         if args.world_load_checks:
             import copy
-            world=run/'world';journal=world/'data/relics_distribution_v1.json';original=journal.read_bytes()
+            world=run/'world';journal=world/'data/titan_relics_distribution_v1.json';original=journal.read_bytes()
             original_envelope=json.loads(original);original_state=json.loads(original_envelope['payload'])
             report['world_load_checks']=[]
             properties=run/'server.properties';original_properties=properties.read_bytes()
-            ledger=world/'data/relics_gameplay_v1.json'
+            ledger=world/'data/titan_relics_gameplay_v1.json'
             original_ledger=ledger.read_bytes() if ledger.exists() else None
-            evidence=world/'data/relics_planning_environment_v1.json'
+            evidence=world/'data/titan_relics_planning_environment_v1.json'
             original_evidence=evidence.read_bytes() if evidence.exists() else None
 
             def check_start(name,suspended):
@@ -237,7 +237,7 @@ def main():
                 console=Console(process,run/f'world-load-{name}.log',echo=False)
                 try:
                     console.wait(r'Done \(',timeout=600)
-                    status=console.command('relicsdistribution status',r'\{"policy":',timeout=60)
+                    status=console.command('titanrelicsdistribution status',r'\{"policy":',timeout=60)
                     status=json.loads(status[status.index('{"policy":'):])
                     assert status['suspended']==suspended,status
                     assert bool(status['suspendedReason'])==suspended,status

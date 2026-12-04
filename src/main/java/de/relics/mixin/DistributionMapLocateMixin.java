@@ -17,7 +17,7 @@ public abstract class DistributionMapLocateMixin {
     private void relics$mapTarget(ServerLevel level,HolderSet<Structure> requested,BlockPos origin,int radius,boolean skipKnown,
             CallbackInfoReturnable<Pair<BlockPos,Holder<Structure>>> ci) {
         var runtime=DistributionRuntime.get(level);if(runtime==null)return;
-        if(requested.stream().noneMatch(h->h.unwrapKey().map(k->k.identifier().getNamespace().equals("relics")).orElse(false)))return;
+        if(requested.stream().noneMatch(h->h.unwrapKey().map(k->k.identifier().getNamespace().equals("titan_relics")).orElse(false)))return;
         // No independent random-spread scan and no chunk generation. Persistent
         // expedition maps retain their explicit pending state through MAP_ORIGIN.
         ci.setReturnValue(runtime.mapTarget(requested));

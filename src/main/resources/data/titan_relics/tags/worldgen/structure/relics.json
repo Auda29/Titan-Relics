@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "titan_relics:colossus",
+    "titan_relics:obelisk",
+    "titan_relics:titan_skull",
+    "titan_relics:titan_skull_dry",
+    "titan_relics:titan_skull_sand",
+    "titan_relics:titan_skull_rock",
+    "titan_relics:small_colossus",
+    "titan_relics:world_tree",
+    "titan_relics:ruined_tower",
+    "titan_relics:titan_skull_2"
+  ]
+}

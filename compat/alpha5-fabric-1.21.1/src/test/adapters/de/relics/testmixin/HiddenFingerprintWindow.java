@@ -8,6 +8,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class HiddenFingerprintWindow {
     @Inject(method="<init>",at=@At(value="INVOKE",target="Lorg/lwjgl/glfw/GLFW;glfwCreateWindow(IILjava/lang/CharSequence;JJ)J"))
     private void relics$hidden(CallbackInfo ci) {
-        if(Boolean.getBoolean("relics.capturePlanningFingerprint"))GLFW.glfwWindowHint(GLFW.GLFW_VISIBLE,GLFW.GLFW_FALSE);
+        if(Boolean.getBoolean("titan_relics.capturePlanningFingerprint"))GLFW.glfwWindowHint(GLFW.GLFW_VISIBLE,GLFW.GLFW_FALSE);
     }
 }

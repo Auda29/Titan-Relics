@@ -27,15 +27,15 @@ def main():
     print('LOCATE_SERVER',run,flush=True)
     try:
         console.wait(r'Done \(',timeout=180);console.wait(r'Relic destination ',timeout=300)
-        status=console.command('relicsdistribution status',r'"snapshot"');snapshot=json.loads(status[status.index('{'):])['snapshot']
+        status=console.command('titanrelicsdistribution status',r'"snapshot"');snapshot=json.loads(status[status.index('{'):])['snapshot']
         assert snapshot['fingerprint']=='1065c923e12c1ea34e951a9bfee90bdbea46f3d977573aad572b8a75b3969097'
         report['fingerprint_matches_player_world']=True
         for name in ['small_colossus','ruined_tower','world_tree','titan_skull','titan_skull_2']:
-            cmd=f'execute positioned -68776 80 -12600 run locate structure #relics:{name}'
+            cmd=f'execute positioned -68776 80 -12600 run locate structure #titan_relics:{name}'
             start=time.monotonic();response=console.command(cmd,r'The nearest|Kein gültiges Ziel|Relikt-Suche angehalten',timeout=600)
             found=re.search(r'is at \[(-?\d+), ~, (-?\d+)\]',response)
             assert found,response
-            x,z=map(int,found.groups());result=console.command(f'relicsdistribution plan {x} {z}',r'Relic plan Cell')
+            x,z=map(int,found.groups());result=console.command(f'titanrelicsdistribution plan {x} {z}',r'Relic plan Cell')
             site=json.loads(result[result.index('{'):]);assert site and site['x2']//2==x and site['z2']//2==z
             if name=='titan_skull':assert site['asset'].startswith('titan_skull') and site['asset']!='titan_skull_2'
             else:assert site['asset']==name

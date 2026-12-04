@@ -120,7 +120,7 @@ public final class GameplayLedger {
             Files.createDirectories(file.getParent());
             String payload = GSON.toJson(state);
             byte[] bytes = GSON.toJson(new Envelope(1, hash(payload), payload)).getBytes(StandardCharsets.UTF_8);
-            Path temporary = Files.createTempFile(file.getParent(), "relics-ledger-", ".pending");
+            Path temporary = Files.createTempFile(file.getParent(), "titan_relics-ledger-", ".pending");
             try {
                 try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.WRITE)) {
                     ByteBuffer buffer = ByteBuffer.wrap(bytes);

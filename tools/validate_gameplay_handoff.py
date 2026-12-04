@@ -39,8 +39,9 @@ def valid_state(s,registry):
 
 def validate(sidecar,blocks,size,registry):
     require(sidecar['schema_version']==1,'Unknown schema')
-    name=sidecar['structure_id'].removeprefix('relics:')
-    require(name in REQUIRED and sidecar['structure_id']=='relics:'+name,'Unknown structure')
+    namespace, separator, name = sidecar['structure_id'].partition(':')
+    # Approved design sidecars retain their original authoring IDs and checksums.
+    require(separator and namespace in ('relics', 'titan_relics') and name in REQUIRED, 'Unknown structure')
     require(sidecar['coordinate_space']=='raw_template' and sidecar['source_facing']=='north','Invalid coordinate space')
     require(sidecar['size']==list(size),'Size mismatch')
     require(sidecar['ground_y']==ASSETS[name]['ground_y'],'Ground mismatch')

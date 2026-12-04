@@ -13,9 +13,9 @@ public final class DistributionConfig {
     private static Path directory=Path.of("config");
     private DistributionConfig() { }
     public static void directory(Path path){directory=path;}
-    public static Path file(){return directory.resolve("relics-distribution.json");}
+    public static Path file(){return directory.resolve("titan_relics-distribution.json");}
     public static DistributionSettings load(){return read(file());}
-    public static final String WORLD_FILE="data/relics_creation_settings.json";
+    public static final String WORLD_FILE="data/titan_relics_creation_settings.json";
     public static DistributionSettings forNewWorld(Path root){Path path=root.resolve(WORLD_FILE);return Files.exists(path)?read(path):load();}
     public static DistributionSettings read(Path path) {
         if(!Files.exists(path))return DistributionSettings.DISCOVERY;
@@ -49,7 +49,7 @@ public final class DistributionConfig {
             Files.createDirectories(path.toAbsolutePath().getParent());
             if(Files.exists(path))Files.copy(path,path.resolveSibling(path.getFileName()+".bak"),StandardCopyOption.REPLACE_EXISTING);
             JsonObject root=new JsonObject();root.addProperty("format",1);root.add("settings",JSON.toJsonTree(settings));
-            Path temp=Files.createTempFile(path.toAbsolutePath().getParent(),"relics-settings-",".pending");
+            Path temp=Files.createTempFile(path.toAbsolutePath().getParent(),"titan_relics-settings-",".pending");
             try {
                 try(var channel=FileChannel.open(temp,StandardOpenOption.WRITE)) {
                     var bytes=ByteBuffer.wrap((JSON.toJson(root)+"\n").getBytes(StandardCharsets.UTF_8));

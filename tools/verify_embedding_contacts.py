@@ -83,11 +83,11 @@ def audit(report_path, preview_path=None):
         cells = boundary_art_cells(blocks, terrain, provenance['low_moss_pads_reworked'])
         if len(cells) != count:
             raise ValueError('Boundary category differs from derivative verification')
-        required.add('relics:' + contract['id'])
+        required.add('titan_relics:' + contract['id'])
         sources.append({'id': contract['id'], 'source_nbt_sha256': contract['sha256'],
                         'verification_sha256': hashlib.sha256(provenance_data).hexdigest()})
         for instance in verification['instances']:
-            if instance['structure'] == 'relics:' + contract['id']:
+            if instance['structure'] == 'titan_relics:' + contract['id']:
                 checks.append(buried_contacts(world, cells, contract, instance))
     result.update(world=str(world_path), sources=sources, instances=checks, read_errors=world.read_errors,
                   passed=bool(required) and required <= {c['structure'] for c in checks}

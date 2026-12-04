@@ -57,7 +57,7 @@ def root_contacts(world, blocks, contract, instance):
         clearance_details = {'intentional_cave_clearances':clearances,
                              'unexpected_ground_level_gap_columns':len(unexpected),
                              'contact_policy':'bounded surface contacts; deep/long cave clearances remain open'}
-    return {"structure": "relics:world_tree", "low_root_columns": contacts + len(gaps),
+    return {"structure": "titan_relics:world_tree", "low_root_columns": contacts + len(gaps),
             "direct_contacts": contacts, "missing_expected_wood": missing,
             "low_root_gap_columns": len(gaps), "ground_level_gap_columns": len(at_ground),
             "gaps_by_root_height_above_nominal_ground": dict(sorted(Counter(
@@ -98,7 +98,7 @@ def main():
     world = AnvilWorld(world_path)
     checks = [root_contacts(world, blocks, contract, instance)
               for instance in verification["instances"]
-              if instance["structure"] == "relics:world_tree"]
+              if instance["structure"] == "titan_relics:world_tree"]
     result = {"source_report": str(args.report), "source_report_sha256": hashlib.sha256(args.report.read_bytes()).hexdigest(),
                **preview_evidence,
               "source_nbt_sha256": contract["sha256"], "instances": checks,

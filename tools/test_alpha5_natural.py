@@ -51,7 +51,7 @@ def main():
             logger,logging_evidence=logging_arguments(native_root,a.minecraft,root)
             launch=[*logger,*native,'nogui']
             (root/'native-launch.json').write_text(json.dumps({**native_evidence,**logging_evidence},indent=2),encoding='utf-8')
-        argv=['-Xms256M','-Xmx3G','-XX:ActiveProcessorCount=4','-Djava.awt.headless=true','-Drelics.interior.testConfig='+str(root/'sites.json'),*launch]
+        argv=['-Xms256M','-Xmx3G','-XX:ActiveProcessorCount=4','-Djava.awt.headless=true','-Dtitan_relics.interior.testConfig='+str(root/'sites.json'),*launch]
         argfile=root/'args.txt';argfile.write_text('\n'.join('"'+v.replace('\\','/')+'"' for v in argv),encoding='utf-8')
         record={'seed':seed,'asset':asset,'world_directory':root.relative_to(ROOT).as_posix(),'sites':[],'iterations':[]};sites=[]
         candidates=[s for row in baseline['seed_results'] if row['seed']==seed for s in row['sites'] if s['asset']==asset]
@@ -64,13 +64,13 @@ def main():
                 command('gamerule '+('randomTickSpeed' if a.minecraft=='1.21.1' else 'minecraft:random_tick_speed')+' 0',r'Gamerule|Unknown|Incorrect')
                 if iteration==0:
                     console.wait(r'Relic destination ',timeout=300)
-                    status=command('relicsdistribution status',r'"snapshot"')
+                    status=command('titanrelicsdistribution status',r'"snapshot"')
                     unique=json.loads(status[status.index('{'):])['snapshot']['unique']
                     if asset=='obelisk':
                         assert unique and unique['asset']=='colossus';sites.append(unique)
                     for old in candidates[:2]:
                         candidate=old['candidate']
-                        response=command(f'relicsdistribution plan {candidate["x"]} {candidate["z"]}',r'Relic plan Cell',timeout=300)
+                        response=command(f'titanrelicsdistribution plan {candidate["x"]} {candidate["z"]}',r'Relic plan Cell',timeout=300)
                         planned=json.loads(re.search(r'Relic plan Cell\[.*?\]: (.*)',response).group(1))
                         if planned is not None and planned['asset']==asset and planned not in sites:sites.append(planned)
                     assert any(s['asset']==asset for s in sites),('No valid target at candidate nominations',seed,asset)

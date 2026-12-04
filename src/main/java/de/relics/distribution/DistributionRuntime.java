@@ -33,7 +33,7 @@ import static de.relics.distribution.DistributionPlanner.*;
 public final class DistributionRuntime implements AutoCloseable {
     public static final int LOCATE_RADIUS=500000;
     private static final int SPAWN_UNCERTAINTY=512;
-    private static final org.slf4j.Logger LOG=LoggerFactory.getLogger("relics/distribution");
+    private static final org.slf4j.Logger LOG=LoggerFactory.getLogger("titan_relics/distribution");
     private static final Map<ServerLevel,DistributionRuntime> LEVELS=new ConcurrentHashMap<>();
     private static final Map<ChunkGeneratorStructureState,DistributionRuntime> STATES=new ConcurrentHashMap<>();
     private static final Map<RandomState,DistributionRuntime> RANDOM_STATES=new ConcurrentHashMap<>();
@@ -78,7 +78,7 @@ public final class DistributionRuntime implements AutoCloseable {
         // a datapack changes a Relic structure or placement contract.
         for(var entry:registry.entrySet()) {
             var id=entry.getKey().identifier();
-            if(id.getNamespace().equals("relics"))structures.put(entry.getValue(),id.getPath());
+            if(id.getNamespace().equals("titan_relics"))structures.put(entry.getValue(),id.getPath());
         }
     }
 
@@ -169,11 +169,11 @@ public final class DistributionRuntime implements AutoCloseable {
             if(runtime!=null && runtime.isSuspended()
                     && (!server.isDedicatedServer() || OPERATOR.test(handler.player.createCommandSourceStack()))
                     && runtime.warnedPlayers.add(handler.player.getUUID()))
-                handler.player.sendSystemMessage(Component.translatable("message.relics.planning_suspended"));
+                handler.player.sendSystemMessage(Component.translatable("message.titan_relics.planning_suspended"));
         });
         ServerTickEvents.START_SERVER_TICK.register(DistributionRuntime::publishTarget);
         CommandRegistrationCallback.EVENT.register((dispatcher,registries,environment)->dispatcher.register(
-            Commands.literal("relicsdistribution").requires(OPERATOR)
+            Commands.literal("titanrelicsdistribution").requires(OPERATOR)
                 .then(Commands.literal("status").executes(context->{
                     DistributionRuntime runtime=get(context.getSource().getServer().overworld());
                     if(runtime==null){context.getSource().sendSuccess(()->Component.literal("Legacy world: Alpha 4.9 placement retained. Gameplay distribution requires a fresh world."),false);return 0;}
@@ -211,9 +211,9 @@ public final class DistributionRuntime implements AutoCloseable {
     public static void attach(ServerLevel level,boolean fresh) {
         if(level.dimension()!=Level.OVERWORLD || LEVELS.containsKey(level))return;
         Path root=level.getServer().getWorldPath(LevelResource.ROOT);
-        Path file=root.resolve("data/relics_distribution_v1.json");
+        Path file=root.resolve("data/titan_relics_distribution_v1.json");
         boolean missing=Files.notExists(file,LinkOption.NOFOLLOW_LINKS);
-        Path failedEnrollment=file.resolveSibling("relics_distribution_failed_v1.marker");
+        Path failedEnrollment=file.resolveSibling("titan_relics_distribution_failed_v1.marker");
         boolean previouslyFailed=!Files.notExists(failedEnrollment,LinkOption.NOFOLLOW_LINKS);
         if(!fresh && missing && !previouslyFailed) {
             LOG.info("Existing world has no gameplay distribution snapshot; preserving legacy relic placement");return;

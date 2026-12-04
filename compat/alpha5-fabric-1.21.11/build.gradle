@@ -1,7 +1,7 @@
 plugins { id 'fabric-loom' version '1.17.21' }
 version = providers.gradleProperty('relicVersion').orElse(new groovy.json.JsonSlurper().parse(file('../../src/main/resources/fabric.mod.json')).version as String).get()
 group = 'de.relics'
-base { archivesName = 'relics' }
+base { archivesName = 'titan-relics' }
 repositories { maven { url = 'https://api.modrinth.com/maven' } }
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'
@@ -28,7 +28,7 @@ tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
 }
-remapJar { archiveFileName = "relics-${project.version}+mc1.21.11.jar" }
+remapJar { archiveFileName = "titan-relics-${project.version}+mc1.21.11.jar" }
 tasks.register('relicClasspath') {
     doLast { file('build/runtime-classpath.txt').text = sourceSets.main.runtimeClasspath.asPath }
 }
@@ -41,7 +41,7 @@ tasks.register('portTestJar', Jar) {
 tasks.register('remapPortTestJar', net.fabricmc.loom.task.RemapJarTask) {
     dependsOn portTestJar
     inputFile = portTestJar.archiveFile
-    archiveFileName = 'relics-alpha5-port-checks+mc1.21.11.jar'
+    archiveFileName = 'titan-relics-alpha5-port-checks+mc1.21.11.jar'
     addNestedDependencies = false
     classpath.from(sourceSets.test.compileClasspath)
 }

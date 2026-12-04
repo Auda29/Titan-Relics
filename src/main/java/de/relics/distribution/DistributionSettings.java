@@ -38,23 +38,23 @@ public record DistributionSettings(int cellSize,int minDistance,int obeliskDista
         colossusMinDistance=colossusMinDistance==null?DistributionPlanner.UNIQUE_MIN:colossusMinDistance;
         biomes=biomes==null?BiomeRules.STANDARD:biomes;
         generationRevision=generationRevision==null?1:generationRevision;
-        if(generationRevision<1 || generationRevision>TERRAIN_REVISION)throw new IllegalArgumentException("relics.settings.error.revision");
+        if(generationRevision<1 || generationRevision>TERRAIN_REVISION)throw new IllegalArgumentException("titan_relics.settings.error.revision");
         outside=List.copyOf(outside);inside=List.copyOf(inside);
-        if(cellSize<1500 || cellSize>10000)throw new IllegalArgumentException("relics.settings.error.cell");
-        if(minDistance<512 || minDistance>Math.min(4000,cellSize))throw new IllegalArgumentException("relics.settings.error.distance");
-        if(regionRadius<500 || regionRadius>12000)throw new IllegalArgumentException("relics.settings.error.region");
+        if(cellSize<1500 || cellSize>10000)throw new IllegalArgumentException("titan_relics.settings.error.cell");
+        if(minDistance<512 || minDistance>Math.min(4000,cellSize))throw new IllegalArgumentException("titan_relics.settings.error.distance");
+        if(regionRadius<500 || regionRadius>12000)throw new IllegalArgumentException("titan_relics.settings.error.region");
         if(obeliskDistance<minDistance || obeliskDistance<=2*regionRadius || obeliskDistance>4*cellSize)
-            throw new IllegalArgumentException("relics.settings.error.obelisks");
+            throw new IllegalArgumentException("titan_relics.settings.error.obelisks");
         if(colossusMinDistance<Math.max(4000,2*minDistance) || colossusMinDistance>100000)
-            throw new IllegalArgumentException("relics.settings.error.colossus");
+            throw new IllegalArgumentException("titan_relics.settings.error.colossus");
         validateShares(outside);validateShares(inside);
-        if(!outside.getFirst().equals(inside.getFirst()))throw new IllegalArgumentException("relics.settings.error.anchor");
+        if(!outside.getFirst().equals(inside.getFirst()))throw new IllegalArgumentException("titan_relics.settings.error.anchor");
     }
     public boolean fineColossusSearch(){return generationRevision>=3;}
     private static void validateShares(List<Integer> values) {
         if(values.size()!=6 || values.stream().anyMatch(v->v<0 || v>10000)
                 || values.stream().mapToInt(Integer::intValue).sum()>10000)
-            throw new IllegalArgumentException("relics.settings.error.chances");
+            throw new IllegalArgumentException("titan_relics.settings.error.chances");
     }
     public Family ticket(int value,boolean regional) {
         if(value<0 || value>=10000)throw new IllegalArgumentException("Ticket outside 0..9999");

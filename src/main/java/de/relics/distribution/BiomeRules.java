@@ -60,7 +60,7 @@ public record BiomeRules(Map<String,Rule> families) {
     }
     static boolean waterTag(String tag) {return WATER_TAGS.contains(tag);}
     public static boolean isRelevantTag(String tag) {
-        return tag.startsWith("relics:") || LANDSCAPE_TAGS.containsKey(tag)
+        return tag.startsWith("titan_relics:") || LANDSCAPE_TAGS.containsKey(tag)
                 || REVISED_LANDSCAPE_TAGS.containsKey(tag) || waterTag(tag);
     }
     public String profile(Family family,String biome,Set<String> tags,List<String> standard) {

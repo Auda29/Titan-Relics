@@ -25,7 +25,7 @@ own plan, even in unexplored chunks, and ignore subsequent changes to the
 installation defaults. This includes pre-menu v1/v2 worlds. No retroactive
 placement or world migration is performed. In-world editing is disabled.
 
-Dedicated servers use their own `config/relics-distribution.json`; a client's
+Dedicated servers use their own `config/titan_relics-distribution.json`; a client's
 menu cannot change a server. Set the file before creating the server world.
 An absent file uses Discoveries / Entdeckungen, the highest-frequency preset,
 without writing a file automatically. This factory default was selected on
@@ -35,7 +35,7 @@ the previous file as `.bak` and replaces the config atomically. Invalid files
 are preserved and rejected; the menu offers an explicit save of replacement
 defaults, with the same backup behavior.
 
-Creation writes a validated, world-scoped `data/relics_creation_settings.json`
+Creation writes a validated, world-scoped `data/titan_relics_creation_settings.json`
 inside the actual newly created save directory before its server starts. Fresh
 world initialization consumes that selection ahead of installation defaults;
 the normal frozen journal then becomes authoritative. Existing worlds ignore
@@ -72,7 +72,7 @@ The final settings page shows rejected biome probes, unsuitable-terrain probes,
 world-bounds rejections and spacing rejections since the current server load.
 These are diagnostic attempts (including unique-site resolution), not distinct
 sites or lifetime totals. New-world/default editors have no measurements yet.
-The same counters appear under `diagnostics` in `/relicsdistribution status`.
+The same counters appear under `diagnostics` in `/titanrelicsdistribution status`.
 
 ## Presets
 
@@ -126,7 +126,7 @@ Revision 3 and 4 journals include `colossusSearch`: the coarse/refinement pass,
 refinement-cell set, checked-position totals, completed bands and first-failure
 counts for `BIOME_CENTER`, `BIOME_FOOTPRINT`, `BOUNDS`, `TERRAIN` and `DISTANCE`.
 The state is committed with the cursor and is exposed by
-`/relicsdistribution status`; the final totals also appear in the server log.
+`/titanrelicsdistribution status`; the final totals also appear in the server log.
 `TERRAIN` groups the existing native slope, height, dry-land and river/ocean
 conditions. The counters do not claim a separate reason for every condition
 that a rejected position might fail.

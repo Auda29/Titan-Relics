@@ -10,7 +10,7 @@ world or a backed-up save already native to 1.21.1.
 - Minecraft **1.21.1**, Java **21+**, Fabric Loader **0.19.5+**.
 - Fabric API **0.116.17+1.21.1**.
 - Lithostitched **1.8.0 for Fabric 1.21/1.21.1**, which includes Apollib 1.2.0.
-- Only one Relic Mod JAR: `relics-0.1.0-alpha.4.9+mc1.21.1.jar`.
+- Only one Relic Mod JAR: `titan-relics-0.1.0-alpha.4.9+mc1.21.1.jar`.
 
 Fabric dependencies and Minecraft classes are not bundled in the Relic JAR.
 This is a Fabric build, not Forge/NeoForge. Gameplay remains visual-alpha scope.
@@ -36,8 +36,9 @@ Dependencies can be downloaded by Gradle; Minecraft's mapping/EULA terms apply.
 
 ## Compatibility adaptations
 
-- Keep all **20 raw/natural NBT payloads byte-identical** to Alpha 4.9. Legacy
-  DataVersion 3105 remains unchanged; Minecraft migrates on load.
+- Keep the ten raw Alpha 4.9 exports byte-identical and regenerate the ten
+  natural templates with `titan_relics:center` anchors. All twenty templates
+  retain DataVersion 3105. Minecraft migrates that format on load.
 - Use data pack format **48**, older resource-loader module and Java 21 mixins.
 - Bridge ResourceLocation, registry lookup, chunk positions/dirty marking,
   height-accessor and write-zone API names.

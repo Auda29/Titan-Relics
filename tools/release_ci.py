@@ -26,7 +26,7 @@ def release_targets(version):
 
 
 def artifact_name(version, loader, minecraft):
-    return f"relics-{version}+mc{minecraft}{'-neoforge' if loader == 'neoforge' else ''}.jar"
+    return f"titan-relics-{version}+mc{minecraft}{'-neoforge' if loader == 'neoforge' else ''}.jar"
 
 
 def sha256(path):
@@ -41,15 +41,15 @@ def check_artifact(path, version, loader, minecraft):
         if loader == 'fabric':
             metadata = json.loads(archive.read('fabric.mod.json'))
             expected_game = '~26.2' if minecraft == '26.2' else minecraft
-            if (metadata['id'], metadata['version'], metadata['depends']['minecraft']) != ('relics', version, expected_game):
+            if (metadata['id'], metadata['version'], metadata['depends']['minecraft']) != ('titan_relics', version, expected_game):
                 raise ValueError(f'Wrong Fabric version/target: {path.name}')
             if 'META-INF/neoforge.mods.toml' in names:
                 raise ValueError('Mixed loader metadata')
         else:
             metadata = tomllib.loads(archive.read('META-INF/neoforge.mods.toml').decode())
             mods = metadata['mods']
-            games = [item for item in metadata['dependencies']['relics'] if item['modId'] == 'minecraft']
-            if (len(mods) != 1 or mods[0]['modId'] != 'relics' or mods[0]['version'] != version
+            games = [item for item in metadata['dependencies']['titan_relics'] if item['modId'] == 'minecraft']
+            if (len(mods) != 1 or mods[0]['modId'] != 'titan_relics' or mods[0]['version'] != version
                     or len(games) != 1 or games[0]['versionRange'] != f'[{minecraft}]'):
                 raise ValueError(f'Wrong NeoForge version/target: {path.name}')
             if 'fabric.mod.json' in names:

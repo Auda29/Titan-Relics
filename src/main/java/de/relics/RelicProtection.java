@@ -17,7 +17,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 /** Only world-generation writes are guarded. Normal mining/building is untouched. */
 public final class RelicProtection {
     private static final AttachmentType<ProtectedCells> CELLS = AttachmentRegistry.create(
-            Identifier.fromNamespaceAndPath("relics", "placed_cells"),
+            Identifier.fromNamespaceAndPath("titan_relics", "placed_cells"),
             builder -> builder.initializer(ProtectedCells::new).persistent(ProtectedCells.CODEC));
     public static final ThreadLocal<Integer> RELIC_PLACEMENT_DEPTH = ThreadLocal.withInitial(() -> 0);
     public static final ThreadLocal<WorldGenLevel> ORE_LEVEL = new ThreadLocal<>();

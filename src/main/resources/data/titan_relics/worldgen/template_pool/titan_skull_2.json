@@ -1,0 +1,15 @@
+{
+  "name": "titan_relics:titan_skull_2",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "titan_relics:titan_skull_2_worldgen",
+        "processors": "titan_relics:titan_skull_2_terrain",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

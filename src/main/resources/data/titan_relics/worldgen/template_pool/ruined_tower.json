@@ -1,0 +1,15 @@
+{
+  "name": "titan_relics:ruined_tower",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "titan_relics:ruined_tower_worldgen",
+        "processors": "titan_relics:ruined_tower_terrain",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

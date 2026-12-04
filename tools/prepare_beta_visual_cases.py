@@ -27,7 +27,7 @@ def main():
         from integrate_gameplay_interiors import MANIFESTS,REVISION
         manifest=json.loads(z.read(MANIFESTS[REVISION]))
         for n,asset in enumerate(x for x in manifest['structures'] if x['id'] in ['colossus','obelisk','small_colossus','world_tree','ruined_tower','titan_skull','titan_skull_2']):
-            name=asset['worldgen_template']['path'];d=read_nbt(gzip.decompress(z.read('data/relics/structure/'+name)));sx,sy,sz=d['size'];x=n*1024;y=80
+            name=asset['worldgen_template']['path'];d=read_nbt(gzip.decompress(z.read('data/titan_relics/structure/'+name)));sx,sy,sz=d['size'];x=n*1024;y=80
             cx=x+sx/2;cy=y+sy/2;cz=sz/2;distance=max(sx,sy,sz)*0.65
             blocks={tuple(v['pos']):d['palette'][v['state']]['Name'] for v in d['blocks']}
             commands=['gamemode spectator @a','time set day','weather clear','effect give @a minecraft:night_vision infinite 0 true','forceload remove all',f'forceload add {x} 0 {x+sx} {sz}',f'tp @a {cx} {max(195,cy+sy*.1)} {-distance} facing {cx} {cy} {cz}']
@@ -38,7 +38,7 @@ def main():
             for ax in range(0,sx+1,16):
                 for az in range(0,sz+1,16):
                     commands.append(f'fill {x+ax} {y} {az} {x+min(sx,ax+15)} {min(200,y+sy)} {min(sz,az+15)} minecraft:air')
-            commands.append(f'place template relics:{name[:-4]} {x} {y} 0')
+            commands.append(f'place template titan_relics:{name[:-4]} {x} {y} 0')
             gameplay=asset.get('gameplay',{});off=gameplay.get('offset',[0,0,0]);markers=gameplay.get('markers',[])
             for m in markers:
                 role=m['role'];block=None

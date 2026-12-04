@@ -65,7 +65,7 @@ def main():
         source_evidence = json.loads((args.audit_input.parent.parent/'evidence.json').read_text())
         if source_evidence['artifact_sha256'] != digest(artifact):
             ap.error('Cached counts were produced by a different player artifact')
-        source_state = json.loads(json.loads((args.audit_input.parent/'world/data/relics_distribution_v1.json').read_text())['payload'])
+        source_state = json.loads(json.loads((args.audit_input.parent/'world/data/titan_relics_distribution_v1.json').read_text())['payload'])
     elif args.placement_preset != 'discoveries':
         ap.error('A separate placement preset requires a completed native count report')
     if args.world_input and (cached_audit is None or not args.world_input.resolve().is_relative_to(ROOT/'build')):
@@ -78,9 +78,9 @@ def main():
             ap.error('Checks JAR does not contain the remapped DiscoveryBalanceChecks class')
         for name in classes:
             target.writestr(name, original.read(name))
-        metadata = {'schemaVersion': 1, 'id': 'relics-discovery-audit',
+        metadata = {'schemaVersion': 1, 'id': 'titan-relics-discovery-audit',
             'version': '1', 'environment': 'server', 'entrypoints': {'main': ['de.relics.DiscoveryBalanceChecks']},
-            'depends': {'relics': '*'}}
+            'depends': {'titan_relics': '*'}}
         target.writestr('fabric.mod.json', json.dumps(metadata))
     evidence = {'artifact_sha256': digest(artifact), 'checks_sha256': digest(diagnostic),
                 'diagnostic_loaded': cached_audit is None, 'runs': []}
@@ -92,11 +92,12 @@ def main():
         shutil.copytree(fixture/'mods', run/'mods')
         for path in (run/'mods').glob('*.jar'):
             with zipfile.ZipFile(path) as jar:
-                if json.loads(jar.read('fabric.mod.json'))['id'] == 'relics':
-                    path.unlink()
+                old_titan_relics = 'de/relics/RelicWorldgen.class' in jar.namelist()
+            if old_titan_relics:
+                path.unlink()
         shutil.copy2(artifact, run/'mods'/artifact.name)
         shutil.copytree(fixture/'config', run/'config')
-        defaults = run/'config/relics-distribution.json'
+        defaults = run/'config/titan_relics-distribution.json'
         if defaults.exists():
             defaults.rename(defaults.with_suffix('.source.json'))
         if preserve:
@@ -106,7 +107,7 @@ def main():
         if not preserve and cached_audit is None:
             shutil.copy2(diagnostic, run/'mods'/diagnostic.name)
         if cached_audit is not None:
-            creation = run/'world/data/relics_creation_settings.json'
+            creation = run/'world/data/titan_relics_creation_settings.json'
             creation.parent.mkdir(parents=True, exist_ok=True)
             write(creation, {'format': 1, 'settings': cached_audit['cases'][args.placement_preset]['settings']})
         (run/'eula.txt').write_text('eula=true\n')
@@ -123,9 +124,9 @@ def main():
         unit = f'relics-balance-audit-{os.getpid()}-{index}'
         command = ['systemd-run', '--user', '--scope', '--quiet', '--unit='+unit, '-p', 'MemoryMax=5G',
             '-p', 'CPUQuota=100%', '-p', 'IOWeight=10', 'nice', '-n', '15', 'ionice', '-c', '3',
-            str(args.java.resolve()), '-Drelics.balanceHalfWindow='+str(args.half_window),
-            '-Drelics.balanceBaseline='+str(fixture/'world/data/relics_distribution_v1.json'), '@'+str(fixture/'args.txt')]
-        protected = {n: (run/'world/data'/n).read_bytes() for n in ('relics_distribution_v1.json', 'relics_gameplay_v1.json')} if preserve else {}
+            str(args.java.resolve()), '-Dtitan_relics.balanceHalfWindow='+str(args.half_window),
+            '-Dtitan_relics.balanceBaseline='+str(fixture/'world/data/titan_relics_distribution_v1.json'), '@'+str(fixture/'args.txt')]
+        protected = {n: (run/'world/data'/n).read_bytes() for n in ('titan_relics_distribution_v1.json', 'titan_relics_gameplay_v1.json')} if preserve else {}
         record = {'label': label, 'seed': seed, 'passed': False}
         print('START', label, flush=True)
         p = subprocess.Popen(command, cwd=run, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -136,10 +137,10 @@ def main():
             if preserve:
                 known = fixture/'locate-results.json'
                 expected = [q for q in json.loads(known.read_text())['queries'] if q['origin']=='spawn' and q['type'] in ('obelisk','titan_skull')] if known.exists() else []
-                snapshot = json.loads(json.loads(protected['relics_distribution_v1.json'])['payload'])
+                snapshot = json.loads(json.loads(protected['titan_relics_distribution_v1.json'])['payload'])
                 origin_x, origin_z = snapshot['spawnX'], snapshot['spawnZ']
                 for point in expected:
-                    line = console.command(f'execute positioned {origin_x} 80 {origin_z} run locate structure #relics:'+point['type'], r'The nearest .* is at|Relikt-Suche angehalten', timeout=360)
+                    line = console.command(f'execute positioned {origin_x} 80 {origin_z} run locate structure #titan_relics:'+point['type'], r'The nearest .* is at|Relikt-Suche angehalten', timeout=360)
                     match = re.search(r'is at \[(-?\d+), ~, (-?\d+)\]', line)
                     assert match and tuple(map(int, match.groups())) == (point['x'], point['z']), line
                 record['known_locates_reproduced'] = len(expected)
@@ -168,7 +169,7 @@ def main():
                     # A cached plan is only a test input. The fresh production runtime
                     # must independently resolve the same destination and settings.
                     while True:
-                        frozen = json.loads(json.loads((run/'world/data/relics_distribution_v1.json').read_text())['payload'])
+                        frozen = json.loads(json.loads((run/'world/data/titan_relics_distribution_v1.json').read_text())['payload'])
                         if frozen.get('unique') is not None:
                             break
                         if time.monotonic() > deadline:
@@ -222,7 +223,7 @@ def main():
             if preserve:
                 record['plan_and_reward_ledger_byte_identical'] = True
             if record.get('naturally_generated_assets'):
-                verification = verify_world(run/'world', artifact, {'relics:'+name for name in record['naturally_generated_assets']})
+                verification = verify_world(run/'world', artifact, {'titan_relics:'+name for name in record['naturally_generated_assets']})
                 write(run/'natural-block-verification.json', verification)
                 if not verification['passed']:
                     raise AssertionError('Natural block/contact verification failed; see '+str(run/'natural-block-verification.json'))
@@ -236,7 +237,7 @@ def main():
                     '-classpath', cp, '-d', str(classes), str(ROOT/'src/test/java/de/relics/ReleasedWorldGuardTests.java')], check=True)
                 subprocess.run([str(args.java.resolve()), '-Xmx128M', '-XX:ActiveProcessorCount=1',
                     '-classpath', os.pathsep.join([str(classes), cp]), 'de.relics.ReleasedWorldGuardTests',
-                    str(run/'world/data/relics_distribution_v1.json')], check=True)
+                    str(run/'world/data/titan_relics_distribution_v1.json')], check=True)
                 record['released_binary_rejects_v4_without_writes'] = True
                 record['released_binary_sha256'] = digest(args.released_artifact)
             record['passed'] = True

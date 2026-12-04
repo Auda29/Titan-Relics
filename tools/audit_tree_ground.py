@@ -18,7 +18,7 @@ OUT=ROOT/'build/screenshot-review/20261006-alpha4-3/ground-audit'
 def main():
     from PIL import Image,ImageDraw,ImageFont
     report=json.loads((RUN/'report.json').read_text())
-    instance=next(i for i in report['world_blocks']['instances'] if i['structure']=='relics:world_tree')
+    instance=next(i for i in report['world_blocks']['instances'] if i['structure']=='titan_relics:world_tree')
     contract=next(c for c in report['asset_selection']['structures'] if c['id']=='world_tree')
     source=ROOT/contract['source']
     if hashlib.sha256(source.read_bytes()).hexdigest()!=contract['sha256']:

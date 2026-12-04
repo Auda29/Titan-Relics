@@ -15,6 +15,8 @@ __pycache__/
 .pytest_cache/
 
 # Build artifacts and local pipeline dependencies
+src/main/resources/data/titan_relics/structure/
+# Existing checkouts can retain local templates generated before the namespace change.
 src/main/resources/data/relics/structure/
 structures-src/generated/
 # Publish asset reviews, editable sources, usable exports and provenance.

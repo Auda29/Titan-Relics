@@ -100,10 +100,10 @@ def reservations(family):
     """
     radii = {f: max((max(natural_size(ASSETS[n])[0::2]) + 1) // 2 for n in members(f))
              for f in FAMILIES}
-    result = [{"set": f"relics:{other}",
+    result = [{"set": f"titan_relics:{other}",
              "clearance_chunks": (radii[family] + radii[other] + 31) // 16}
             for other in FAMILIES[:FAMILIES.index(family)]]
-    result.append({"set": f"relics:{family}", "clearance_chunks": (2 * radii[family] + 31) // 16,
+    result.append({"set": f"titan_relics:{family}", "clearance_chunks": (2 * radii[family] + 31) // 16,
                    "earlier_only": True})
     return result
 
@@ -124,7 +124,7 @@ def worldgen_resources():
              "range_type": "heightmap_relative"},
             {"type": "lithostitched:height_filter", "heightmap": "OCEAN_FLOOR_WG",
               "permitted_range": {"min_inclusive": 63, "max_inclusive": ceiling}, "range_type": "absolute"},
-            {"type": "relics:dry_land"},
+            {"type": "titan_relics:dry_land"},
             {"type": "lithostitched:not", "condition": {"type": "lithostitched:any_of", "conditions": [
                 {"type": "lithostitched:in_biome", "biomes": "#minecraft:is_ocean"},
                 {"type": "lithostitched:in_biome", "biomes": "#minecraft:is_river"}]}},
@@ -135,26 +135,26 @@ def worldgen_resources():
         # The delegate's center biome and all-site land/slope/height checks still
         # apply to the rock variant, without painting grass across a desert edge.
         if a["family"] == "titan_skull" and name != "titan_skull_rock":
-            conditions.append({"type": "lithostitched:in_biome", "biomes": f"#relics:has_structure/{name}"})
+            conditions.append({"type": "lithostitched:in_biome", "biomes": f"#titan_relics:has_structure/{name}"})
         resources[f"worldgen/structure/{name}.json"] = {
             "type": "lithostitched:delegating", "delegate": {
-                "type": "minecraft:jigsaw", "biomes": f"#relics:has_structure/{name}",
+                "type": "minecraft:jigsaw", "biomes": f"#titan_relics:has_structure/{name}",
                 "step": "top_layer_modification", "spawn_overrides": {}, "terrain_adaptation": "none",
-                "start_pool": f"relics:{name}", "start_jigsaw_name": "relics:center", "size": 1,
+                "start_pool": f"titan_relics:{name}", "start_jigsaw_name": "titan_relics:center", "size": 1,
                 "start_height": {"absolute": 1 - ground},
                 "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 128,
                 "use_expansion_hack": False, "dimension_padding": 8, "liquid_settings": "ignore_waterlogging"},
-            "spawn_condition": {"type": "relics:separated", "reservations": reservations(a["family"]),
+            "spawn_condition": {"type": "titan_relics:separated", "reservations": reservations(a["family"]),
                 "terrain_condition": {"type": "lithostitched:offset", "offset": [0, 0, 0],
-                "condition": {"type": "relics:all_grid", "radius": radius,
+                "condition": {"type": "titan_relics:all_grid", "radius": radius,
                     "distance_between_points": distance, "allowed_count": 25,
                     "condition": {"type": "lithostitched:all_of", "conditions": conditions}}}}}
         resources[f"worldgen/template_pool/{name}.json"] = {
-            "name": f"relics:{name}", "fallback": "minecraft:empty", "elements": [{"weight": 1, "element": {
-                "element_type": "minecraft:single_pool_element", "location": f"relics:{name}_worldgen",
-                "processors": f"relics:{name}_terrain", "projection": "rigid"}}]}
+            "name": f"titan_relics:{name}", "fallback": "minecraft:empty", "elements": [{"weight": 1, "element": {
+                "element_type": "minecraft:single_pool_element", "location": f"titan_relics:{name}_worldgen",
+                "processors": f"titan_relics:{name}_terrain", "projection": "rigid"}}]}
         resources[f"worldgen/processor_list/{name}_terrain.json"] = {
-            "processors": [{"processor_type": "relics:terrain_support", "ground_y": ground,
+            "processors": [{"processor_type": "titan_relics:terrain_support", "ground_y": ground,
                             "support_art": True, "art_fill": {"Name":
                                 "minecraft:sandstone" if name in ("obelisk", "titan_skull_sand") else
                                 "minecraft:stone" if name == "titan_skull_rock" else "minecraft:dirt"}}]}
@@ -167,10 +167,10 @@ def worldgen_resources():
     for family in FAMILIES:
         spacing, separation = NORMAL_DENSITY[family]
         resources[f"worldgen/structure_set/{family}.json"] = {
-            "structures": [{"structure": f"relics:{name}", "weight": 1} for name in members(family)],
+            "structures": [{"structure": f"titan_relics:{name}", "weight": 1} for name in members(family)],
             "placement": {"type": "minecraft:random_spread", "spacing": spacing,
                           "separation": separation, "salt": SALTS[family]}}
         resources[f"tags/worldgen/structure/{family}.json"] = {
-            "replace": False, "values": [f"relics:{name}" for name in members(family)]}
-    resources["tags/worldgen/structure/relics.json"] = {"replace": False, "values": [f"relics:{name}" for name in ASSETS]}
+            "replace": False, "values": [f"titan_relics:{name}" for name in members(family)]}
+    resources["tags/worldgen/structure/relics.json"] = {"replace": False, "values": [f"titan_relics:{name}" for name in ASSETS]}
     return resources

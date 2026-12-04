@@ -20,8 +20,8 @@ class PlacementSafetyTests(unittest.TestCase):
     def test_each_pair_has_exactly_one_reservation_and_a_safe_radius(self):
         for index, family in enumerate(FAMILIES):
             entries = reservations(family)
-            self.assertEqual([r["set"] for r in entries[:-1]], ["relics:" + f for f in FAMILIES[:index]])
-            self.assertEqual(entries[-1]["set"], "relics:" + family)
+            self.assertEqual([r["set"] for r in entries[:-1]], ["titan_relics:" + f for f in FAMILIES[:index]])
+            self.assertEqual(entries[-1]["set"], "titan_relics:" + family)
             self.assertTrue(entries[-1]["earlier_only"])
             for entry in entries:
                 other = entry["set"].split(":")[1]
@@ -36,8 +36,8 @@ class PlacementSafetyTests(unittest.TestCase):
         resources = worldgen_resources()
         for name, contract in ASSETS.items():
             self.assertEqual(resources[f"worldgen/template_pool/{name}.json"]["elements"][0]["element"]["processors"],
-                             f"relics:{name}_terrain")
-            expected = {"processors": [{"processor_type": "relics:terrain_support", "ground_y": natural_ground(contract),
+                             f"titan_relics:{name}_terrain")
+            expected = {"processors": [{"processor_type": "titan_relics:terrain_support", "ground_y": natural_ground(contract),
                                  "support_art": True, "art_fill": {"Name":
                                      "minecraft:sandstone" if name in ('obelisk','titan_skull_sand') else
                                      "minecraft:stone" if name=='titan_skull_rock' else "minecraft:dirt"}}]}
@@ -53,10 +53,10 @@ class PlacementSafetyTests(unittest.TestCase):
             if data.get("type") != "lithostitched:delegating":
                 continue
             grid = data["spawn_condition"]["terrain_condition"]["condition"]
-            self.assertEqual(grid["type"], "relics:all_grid")
+            self.assertEqual(grid["type"], "titan_relics:all_grid")
             conditions = grid["condition"]["conditions"]
             self.assertEqual(conditions[1]["permitted_range"]["min_inclusive"], 63)
-            self.assertIn({"type": "relics:dry_land"}, conditions)
+            self.assertIn({"type": "titan_relics:dry_land"}, conditions)
 
     def test_horizontal_overlap_including_edges_and_negative_coordinates_is_reported(self):
         a = {"structure": "a", "bounding_box": [-100, 0, -100, 0, 100, 0]}
@@ -95,7 +95,7 @@ class PlacementSafetyTests(unittest.TestCase):
     def test_terrain_preview_cannot_bypass_installation_gate(self):
         fixture = profile_tests.InstallationGateTests()
         fixture.setUp()
-        expected = {"relics:" + name for name in ASSETS}
+        expected = {"titan_relics:" + name for name in ASSETS}
         first = fixture.natural["world_blocks"]["instances"][0]
         first["mismatch_count"] = 1
         with self.assertRaisesRegex(ValueError, "acknowledgement"):

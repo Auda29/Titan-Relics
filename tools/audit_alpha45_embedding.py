@@ -24,7 +24,7 @@ def main():
     draw.text((20,50),'Brown: authored soil | orange: added support | dark: art | green: unmasked terrain | blue: water',font=font(18),fill='#293934')
     for row,name in enumerate(NAMES):
         contract=next(c for c in report['asset_selection']['structures'] if c['id']==name)
-        instance=next(i for i in report['world_blocks']['instances'] if i['structure']=='relics:'+name)
+        instance=next(i for i in report['world_blocks']['instances'] if i['structure']=='titan_relics:'+name)
         path=ROOT/contract['source'];assert hashlib.sha256(path.read_bytes()).hexdigest()==contract['sha256']
         _,blocks=read_structure(path);ground=contract['ground_y'];pad=padding(contract)
         config=json.loads((path.parents[2]/(path.stem+'.json')).read_text())

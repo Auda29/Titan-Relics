@@ -20,9 +20,9 @@ public final class BudgetItem extends Item {
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                           Consumer<Component> tooltip, TooltipFlag flag) {
         int remaining = RelicItems.remaining(stack, core);
-        tooltip.accept(Component.translatable(core ? "tooltip.relics.core_charge" : "tooltip.relics.magnet_wear",
+        tooltip.accept(Component.translatable(core ? "tooltip.titan_relics.core_charge" : "tooltip.titan_relics.magnet_wear",
                 remaining, core ? RelicItems.CORE_CAPACITY : RelicItems.MAGNET_CAPACITY));
-        if (remaining == 0) tooltip.accept(Component.translatable(core ? "tooltip.relics.core_empty" : "tooltip.relics.magnet_broken"));
-        if (!core) tooltip.accept(Component.translatable("tooltip.relics.magnet_offhand"));
+        if (remaining == 0) tooltip.accept(Component.translatable(core ? "tooltip.titan_relics.core_empty" : "tooltip.titan_relics.magnet_broken"));
+        if (!core) tooltip.accept(Component.translatable("tooltip.titan_relics.magnet_offhand"));
     }
 }

@@ -130,11 +130,11 @@ public final class DistributionSettingsTests {
         }
         check(DistributionSettings.DISCOVERY.generationRevision()==4 && DistributionSettings.LEGACY_EXPEDITION.generationRevision()==1,"new and released generation contracts remain distinct");
         for(Family f:Family.values())if(f!=Family.EMPTY)check(DistributionSettings.DISCOVERY.biomes().rule(f).mode()==BiomeRules.Mode.LANDSCAPES,"presets include matching landscapes for every family");
-        var predicate=JsonParser.parseString("{\"type\":\"lithostitched:all_of\",\"conditions\":[{\"type\":\"lithostitched:in_biome\",\"biomes\":\"#relics:has_structure/titan_skull\"},{\"type\":\"relics:dry_land\"},{\"type\":\"lithostitched:not\",\"condition\":{\"type\":\"lithostitched:in_biome\",\"biomes\":\"#minecraft:is_ocean\"}}]}").getAsJsonObject();
+        var predicate=JsonParser.parseString("{\"type\":\"lithostitched:all_of\",\"conditions\":[{\"type\":\"lithostitched:in_biome\",\"biomes\":\"#titan_relics:has_structure/titan_skull\"},{\"type\":\"titan_relics:dry_land\"},{\"type\":\"lithostitched:not\",\"condition\":{\"type\":\"lithostitched:in_biome\",\"biomes\":\"#minecraft:is_ocean\"}}]}").getAsJsonObject();
         check(GenerationRules.terrain(predicate,Family.SKULL,BiomeRules.Mode.LANDSCAPES,1).equals(predicate),"old landscape worlds keep their original footprint predicates");
         check(GenerationRules.terrain(predicate,Family.SKULL,BiomeRules.Mode.STANDARD,2).equals(predicate),"explicit Standard biome mode keeps original palette gates");
         var expanded=GenerationRules.terrain(predicate,Family.SKULL,BiomeRules.Mode.LANDSCAPES,2);
-        check(expanded.getAsJsonArray("conditions").size()==2 && expanded.toString().contains("#minecraft:is_ocean") && expanded.toString().contains("relics:dry_land"),"expanded footprints retain ocean and dry-land protections");
+        check(expanded.getAsJsonArray("conditions").size()==2 && expanded.toString().contains("#minecraft:is_ocean") && expanded.toString().contains("titan_relics:dry_land"),"expanded footprints retain ocean and dry-land protections");
         check(predicate.getAsJsonArray("conditions").size()==3,"effective rules never mutate pinned historical assets");
         var slope=JsonParser.parseString("{\"type\":\"lithostitched:height_filter\",\"heightmap\":\"WORLD_SURFACE_WG\",\"range_type\":\"heightmap_relative\",\"permitted_range\":{\"min_inclusive\":-4,\"max_inclusive\":4}}").getAsJsonObject();
         check(GenerationRules.terrain(slope,Family.SKULL_2,BiomeRules.Mode.LANDSCAPES,1).equals(slope),"old Sword Skull slope preserved");

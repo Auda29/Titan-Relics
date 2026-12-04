@@ -31,7 +31,7 @@ public abstract class BetaDhGenerationProbe {
         var server=(MinecraftServer)(Object)this;
         try{
             if(relics$stage==0){
-                var file=server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data/relics_distribution_v1.json");
+                var file=server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data/titan_relics_distribution_v1.json");
                 if(!Files.exists(file))return;
                 var envelope=JsonParser.parseString(Files.readString(file)).getAsJsonObject();
                 var state=JsonParser.parseString(envelope.get("payload").getAsString()).getAsJsonObject();

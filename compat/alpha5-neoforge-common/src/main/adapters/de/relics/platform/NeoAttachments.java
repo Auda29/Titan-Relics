@@ -11,7 +11,7 @@ import java.util.function.*;
 /** Persistent native attachments with non-allocating absent reads. No Fabric storage is used. */
 public final class NeoAttachments {
     private static final DeferredRegister<net.neoforged.neoforge.attachment.AttachmentType<?>> TYPES=
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES,"relics");
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES,"titan_relics");
     private NeoAttachments() { }
     public static void initialize(IEventBus bus){TYPES.register(bus);}
     public record AttachmentType<T>(Supplier<net.neoforged.neoforge.attachment.AttachmentType<T>> nativeType) { }
@@ -25,7 +25,7 @@ public final class NeoAttachments {
     }
     public static final class AttachmentRegistry {
         public static <T> AttachmentType<T> create(ResourceLocation id,UnaryOperator<Builder<T>> configure) {
-            if(!id.getNamespace().equals("relics"))throw new IllegalArgumentException("Foreign attachment");
+            if(!id.getNamespace().equals("titan_relics"))throw new IllegalArgumentException("Foreign attachment");
             var value=configure.apply(new Builder<T>());
             var type=TYPES.register(id.getPath(),()->{
                 var builder=net.neoforged.neoforge.attachment.AttachmentType.builder(value.initializer);

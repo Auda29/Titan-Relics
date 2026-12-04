@@ -22,8 +22,8 @@
         "resin": "minecraft:trims/color_palettes/resin"
       },
       "textures": [
-        "relics:trims/entity/humanoid/monolith",
-        "relics:trims/entity/humanoid_leggings/monolith"
+        "titan_relics:trims/entity/humanoid/monolith",
+        "titan_relics:trims/entity/humanoid_leggings/monolith"
       ]
     }
   ]

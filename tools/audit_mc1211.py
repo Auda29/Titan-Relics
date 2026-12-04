@@ -25,7 +25,7 @@ def main():
     world = AnvilWorld(Path(report['run_directory']) / 'world')
     checks = support_checks(report, world)
     contract = next(a for a in report['asset_selection']['structures'] if a['id'] == 'titan_skull_2')
-    instance = next(i for i in report['world_blocks']['instances'] if i['structure'] == 'relics:titan_skull_2')
+    instance = next(i for i in report['world_blocks']['instances'] if i['structure'] == 'titan_relics:titan_skull_2')
     probes = json.loads((ROOT / contract['source']).with_name('verification.json').read_bytes())['void_probes_local']
     blocked = []
     for x, y, z in probes:

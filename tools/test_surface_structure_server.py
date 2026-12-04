@@ -19,7 +19,7 @@ def stop(process,console):
     console.thread.join(timeout=5)
 
 def journal(world):
-    raw=(world/'data/relics_distribution_v1.json').read_bytes();e=json.loads(raw)
+    raw=(world/'data/titan_relics_distribution_v1.json').read_bytes();e=json.loads(raw)
     assert hashlib.sha256(e['payload'].encode()).hexdigest()==e['sha256']
     return raw,json.loads(e['payload'])
 
@@ -43,7 +43,8 @@ def main():
         with zipfile.ZipFile(file) as z:
             try:mid=json.loads(z.read('fabric.mod.json'))['id']
             except KeyError:continue
-        if mid=='relics' or 'checks' in mid or 'probe' in mid:continue
+            bundled_titan_relics = 'de/relics/RelicWorldgen.class' in z.namelist()
+        if bundled_titan_relics or 'checks' in mid or 'probe' in mid:continue
         dest=mods/file.name
         if not dest.exists():os.link(file,dest)
     for name in ['config','defaultconfigs','moonlight-global-datapacks']:
@@ -52,7 +53,7 @@ def main():
     with zipfile.ZipFile(args.probe) as z,zipfile.ZipFile(mods/'surface-checks.jar','w') as out:
         for n in z.namelist():
             if n.endswith('.class'):out.writestr(n,z.read(n))
-        out.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'relics_surface_checks','version':'1','environment':'server','entrypoints':{'main':['de.relics.SurfaceStructureBootChecks']},'depends':{'relics':'*'}}))
+        out.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'relics_surface_checks','version':'1','environment':'server','entrypoints':{'main':['de.relics.SurfaceStructureBootChecks']},'depends':{'titan_relics':'*'}}))
     runtime=args.fixture/'runtime';cp=[runtime/'versions/1.21.1/server-1.21.1.jar',*sorted((runtime/'libraries').rglob('*.jar')),*sorted((runtime/'loader').rglob('*.jar'))]
     assert all(x.is_file() for x in cp)
     (run/'eula.txt').write_text('eula=true\n');shutil.copy2(args.input,run/'surface-audit-input.json')
@@ -69,7 +70,7 @@ def main():
     for name,artifact,worldname in passes:
         world=run/worldname
         if not world.exists():
-            (world/'data').mkdir(parents=True);(world/'data/relics_creation_settings.json').write_text(json.dumps(settings))
+            (world/'data').mkdir(parents=True);(world/'data/titan_relics_creation_settings.json').write_text(json.dumps(settings))
         test_input=json.loads(args.input.read_text())
         if name=='reverse':test_input['starts'].reverse()
         if name=='bootstrap':
@@ -79,13 +80,13 @@ def main():
             (pack/'pack.mcmeta').write_text(json.dumps({'pack':{'pack_format':48,'description':'Isolated dense-village bootstrap test'}}))
             with zipfile.ZipFile(runtime/'versions/1.21.1/server-1.21.1.jar') as vanilla:
                 village=json.loads(vanilla.read('data/minecraft/worldgen/structure/village_plains.json'))
-            env=json.loads((run/'world-baseline/data/relics_planning_environment_v1.json').read_text())
+            env=json.loads((run/'world-baseline/data/titan_relics_planning_environment_v1.json').read_text())
             village['biomes']=[b['id'] for b in env['signature']['biomes']];village['size']=0
             (pack/'data/minecraft/worldgen/structure/village_plains.json').write_text(json.dumps(village))
             (pack/'data/minecraft/worldgen/structure_set/villages.json').write_text(json.dumps({'placement':{'type':'minecraft:random_spread','spacing':2,'separation':1,'salt':10387312},'structures':[{'structure':'minecraft:village_plains','weight':1}]}))
         (run/'surface-audit-input.json').write_text(json.dumps(test_input))
-        before=journal(world)[0] if (world/'data/relics_distribution_v1.json').exists() else None
-        shutil.copy2(artifact,mods/'relics-current.jar')
+        before=journal(world)[0] if (world/'data/titan_relics_distribution_v1.json').exists() else None
+        shutil.copy2(artifact,mods/'titan-relics-current.jar')
         with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
         properties={'server-ip':'127.0.0.1','server-port':port,'online-mode':'true','white-list':'true','enforce-whitelist':'true','max-players':1,'enable-query':'false','enable-rcon':'false','level-name':worldname,'level-seed':args.seed,'generate-structures':'true','gamemode':'creative','difficulty':'peaceful','view-distance':2,'simulation-distance':2,'max-tick-time':120000,'pause-when-empty-seconds':0}
         (run/'server.properties').write_text(''.join(f'{k}={v}\n' for k,v in properties.items()))

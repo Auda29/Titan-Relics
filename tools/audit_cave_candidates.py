@@ -26,7 +26,7 @@ def masks(world,bb):
         for cz in range(bb[2]//16,bb[5]//16+1):
             chunk=world.chunk(cx,cz)
             if chunk is None: raise ValueError('Missing chunk in mask audit')
-            for cy,words in chunk.get('fabric:attachments',{}).get('relics:placed_cells',{}).items():
+            for cy,words in chunk.get('fabric:attachments',{}).get('titan_relics:placed_cells',{}).items():
                 assert len(words)==64
                 for wi,word in enumerate(words):
                     bits=word & ((1<<64)-1)
@@ -44,7 +44,7 @@ def support_checks(report,world):
     checks=[]
     for name in NAMES:
         a=next(a for a in report['asset_selection']['structures'] if a['id']==name)
-        instance=next(i for i in report['world_blocks']['instances'] if i['structure']=='relics:'+name)
+        instance=next(i for i in report['world_blocks']['instances'] if i['structure']=='titan_relics:'+name)
         source=ROOT/a['source'];assert hashlib.sha256(source.read_bytes()).hexdigest()==a['sha256']
         _,raw=read_structure(source);natural,_,policy=supported_blocks(raw,a)
         authored={transform(p,instance['rotation'],instance['origin']) for p in natural}
@@ -106,7 +106,7 @@ def main():
     _,accepted_raw=read_structure(accepted_path)
     config=json.loads((accepted_path.parents[2]/(accepted_path.stem+'.json')).read_bytes())
     accepted_raw,_=remove_terrain(accepted_raw,config['materials'],tree=True,old_ground=8)
-    tree_instances=[next(i for i in r['world_blocks']['instances'] if i['structure']=='relics:world_tree') for r in reports]
+    tree_instances=[next(i for i in r['world_blocks']['instances'] if i['structure']=='titan_relics:world_tree') for r in reports]
     assert tree_instances[0]['origin']==tree_instances[1]['origin'] and tree_instances[0]['rotation']==tree_instances[1]['rotation']
     ti=tree_instances[0]
     accepted={transform((x+8,y+12,z+8),ti['rotation'],ti['origin']) for x,y,z in accepted_raw}
@@ -129,14 +129,14 @@ def main():
     for a in reports[0]['asset_selection']['structures']:
         if a['id'] in NAMES:continue
         for suffix in ('','_worldgen'):
-            path=f'data/relics/structure/{a["id"]}{suffix}.nbt'
+            path=f'data/titan_relics/structure/{a["id"]}{suffix}.nbt'
             assert archives[0].read(path)==archives[1].read(path),path
         unchanged.append(a['id'])
     for a in archives:a.close()
     face_cavities=[]
     for r,w in zip(reports,worlds):
         a=next(a for a in r['asset_selection']['structures'] if a['id']=='titan_skull_2')
-        instance=next(i for i in r['world_blocks']['instances'] if i['structure']=='relics:titan_skull_2')
+        instance=next(i for i in r['world_blocks']['instances'] if i['structure']=='titan_relics:titan_skull_2')
         probes=json.loads((ROOT/a['source']).with_name('verification.json').read_bytes())['void_probes_local']
         blocked=[]
         for x,y,z in probes:

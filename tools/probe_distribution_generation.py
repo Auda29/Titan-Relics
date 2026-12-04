@@ -15,6 +15,8 @@ import subprocess
 import time
 import zipfile
 from compile_worldgen import ROOT, compile_libraries
+from release_ci import artifact_name
+from release_version import release_version
 from smoke_server import Console
 
 
@@ -24,7 +26,7 @@ def main():
     p.add_argument('--accept-eula',action='store_true')
     p.add_argument('--vanilla',action='store_true')
     p.add_argument('--audit',type=Path,required=True)
-    p.add_argument('--artifact',type=Path,default=ROOT/'build/distribution-artifacts/relics-0.1.0-alpha.5.0+mc26.2.jar')
+    p.add_argument('--artifact',type=Path,default=ROOT/'dist'/artifact_name(release_version(),'fabric','26.2'))
     p.add_argument('--world-copy',type=Path,help='Copy an earlier isolated build/ test world; never open its source')
     args=p.parse_args()
     if not args.accept_eula:p.error('Read https://aka.ms/MinecraftEULA and accept for this isolated probe')
@@ -36,7 +38,7 @@ def main():
         source=args.world_copy.resolve()
         if not source.is_relative_to((ROOT/'build').resolve()) or source.name!='world':
             p.error('Only isolated worlds under this checkout build/ may be copied')
-        state=source/'data/relics_distribution_v1.json'
+        state=source/'data/titan_relics_distribution_v1.json'
         if state.exists():copied_state=json.loads(json.loads(state.read_text())['payload'])
         shutil.copytree(source,run/'world')
     artifact=args.artifact.resolve()
@@ -72,12 +74,12 @@ def main():
         console.wait(r'Done \(',timeout=180)
         if not args.vanilla and not args.world_copy:console.wait(r'Relic destination ',timeout=300)
         if copied_state:
-            loaded=json.loads(json.loads((run/'world/data/relics_distribution_v1.json').read_text())['payload'])
+            loaded=json.loads(json.loads((run/'world/data/titan_relics_distribution_v1.json').read_text())['payload'])
             for key in ['policy','unique','spawnX','spawnZ','fingerprint']:
                 assert loaded[key]==copied_state[key],key
             evidence['saved_policy_and_target_preserved']=True
         elif args.world_copy and not args.vanilla:
-            assert not (run/'world/data/relics_distribution_v1.json').exists()
+            assert not (run/'world/data/titan_relics_distribution_v1.json').exists()
             assert any('preserving legacy relic placement' in line for line in console.lines)
             evidence['legacy_without_snapshot_preserved']=True
         for column in range(site['minX']//16,site['maxX']//16+1,8):

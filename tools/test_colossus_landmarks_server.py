@@ -1,7 +1,7 @@
 """Natural large/small landmark generation in all rotations and old-save upgrade.
 
-Uses isolated local worlds only. The old player JAR bootstraps one V6 save;
-the current JAR must keep its fingerprint, templates, markers and non-refill state.
+Uses isolated local worlds only. An earlier build with the same mod ID can
+bootstrap a save for the upgrade checks.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor,as_completed
@@ -17,7 +17,7 @@ def main():
     parser.add_argument('--accept-eula',action='store_true')
     parser.add_argument('--java-home',type=Path,required=True)
     parser.add_argument('--artifact',type=Path,required=True)
-    parser.add_argument('--previous-artifact',type=Path,required=True)
+    parser.add_argument('--previous-artifact',type=Path,help='Earlier titan_relics build for same-namespace upgrade checks')
     parser.add_argument('--upgrade-only',action='store_true')
     parser.add_argument('--partial-upgrade',action='store_true',help='Bootstrap V6 with only its central chunk, then finish the piece on the new JAR')
     parser.add_argument('--small-only',action='store_true',help='Use four known naturally accepted Small Colossus sites and their old-save upgrade')
@@ -27,7 +27,13 @@ def main():
     parser.add_argument('--no-upgrade',action='store_true')
     args=parser.parse_args()
     if not args.accept_eula:parser.error('Accept Minecraft EULA for isolated server tests with --accept-eula')
-    current=args.artifact.resolve();previous=args.previous_artifact.resolve();java=args.java_home.resolve()/'bin'
+    if not args.no_upgrade:
+        if args.previous_artifact is None:parser.error('Pass --previous-artifact or --no-upgrade')
+        previous=args.previous_artifact.resolve()
+        with zipfile.ZipFile(previous) as jar:
+            if json.loads(jar.read('fabric.mod.json'))['id'] != 'titan_relics':
+                parser.error('Upgrade checks need a previous titan_relics build. Use --no-upgrade for fresh worlds.')
+    current=args.artifact.resolve();java=args.java_home.resolve()/'bin'
     run=ROOT/'build/colossus-landmarks-20261028'/datetime.now().strftime('native-%H%M%S-%f');run.mkdir(parents=True)
     deps=compile_libraries();cp=[p for p in deps if p.name=='fabric-loader-0.19.5.jar' or any(v in {'libraries','loader-libraries','versions'} for v in p.parts)]
     def test_mod(artifact,old):
@@ -47,12 +53,13 @@ def main():
         with zipfile.ZipFile(mod,'w') as z:
             for p in classes.rglob('*.class'):z.write(p,p.relative_to(classes).as_posix())
             z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'colossus-landmark-checks','version':'1','environment':'server',
-                'entrypoints':{'main':['de.relics.NaturalInteriorChecks']+([] if old else ['de.relics.NaturalEncounterChecks'])},'depends':{'relics':'*'}}))
+                'entrypoints':{'main':['de.relics.NaturalInteriorChecks']+([] if old else ['de.relics.NaturalEncounterChecks'])},'depends':{'titan_relics':'*'}}))
         return mod
-    mods={False:test_mod(current,False),True:test_mod(previous,True)}
+    mods={False:test_mod(current,False)}
+    if not args.no_upgrade:mods[True]=test_mod(previous,True)
     report={'artifact_sha256':hashlib.sha256(current.read_bytes()).hexdigest(),'runs':[],'failures':[]}
     def snapshot(world):
-        e=json.loads((world/'data/relics_distribution_v1.json').read_text());assert hashlib.sha256(e['payload'].encode()).hexdigest()==e['sha256']
+        e=json.loads((world/'data/titan_relics_distribution_v1.json').read_text());assert hashlib.sha256(e['payload'].encode()).hexdigest()==e['sha256']
         s=json.loads(e['payload']);return {k:s[k] for k in ('fingerprint','interiors','unique')}
     def check(seed,rotation,upgrade=False,planned_site=None):
         root=run/(str(seed)+'-r'+str(rotation)+('-upgrade' if upgrade else ''));(root/'mods').mkdir(parents=True)
@@ -61,12 +68,12 @@ def main():
         props={'server-ip':'127.0.0.1','server-port':port,'online-mode':'true','white-list':'true','enforce-whitelist':'true','level-name':'world','level-seed':seed,
             'generate-structures':'true','view-distance':2,'simulation-distance':2,'pause-when-empty-seconds':0,'max-tick-time':60000,'difficulty':'normal'}
         (root/'server.properties').write_text(''.join(f'{k}={v}\n' for k,v in props.items()));(root/'eula.txt').write_text('eula=true\n')
-        argv=['-Xms256M','-Xmx3G','-XX:ActiveProcessorCount=4','-Djava.awt.headless=true','-Drelics.interior.testConfig='+str(root/'sites.json'),'-cp',os.pathsep.join(map(str,cp)),'net.fabricmc.loader.impl.launch.knot.KnotServer','nogui']
+        argv=['-Xms256M','-Xmx3G','-XX:ActiveProcessorCount=4','-Djava.awt.headless=true','-Dtitan_relics.interior.testConfig='+str(root/'sites.json'),'-cp',os.pathsep.join(map(str,cp)),'net.fabricmc.loader.impl.launch.knot.KnotServer','nogui']
         af=root/'args.txt';af.write_text('\n'.join('"'+v.replace('\\','/')+'"' for v in argv))
         rec={'seed':seed,'rotation':rotation,'upgrade_from_v6':upgrade,'partial_upgrade':upgrade and args.partial_upgrade,'passed':False};sites=[];frozen=None
         for iteration in range(3 if upgrade else 2):
             old=upgrade and iteration==0
-            shutil.copy2(previous if old else current,root/'mods/relics.jar');shutil.copy2(mods[old],root/'mods/checks.jar')
+            shutil.copy2(previous if old else current,root/'mods/titan-relics.jar');shutil.copy2(mods[old],root/'mods/checks.jar')
             process=subprocess.Popen([str(java/'java.exe'),'@'+str(af)],cwd=root,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',bufsize=1,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             console=Console(process,root/f'console-{iteration}.log',echo=False)
             def command(cmd,pattern,timeout=180):return console.command(cmd,pattern,timeout)
@@ -76,9 +83,9 @@ def main():
                 if iteration==0:
                     console.wait(r'Relic destination ',timeout=300)
                     if planned_site is None:
-                        status=command('relicsdistribution status',r'"snapshot"');unique=json.loads(status[status.index('{'):])['snapshot']['unique']
+                        status=command('titanrelicsdistribution status',r'"snapshot"');unique=json.loads(status[status.index('{'):])['snapshot']['unique']
                     else:
-                        reply=command(f'relicsdistribution plan {planned_site["candidate"]["x"]} {planned_site["candidate"]["z"]}',r'Relic plan Cell')
+                        reply=command(f'titanrelicsdistribution plan {planned_site["candidate"]["x"]} {planned_site["candidate"]["z"]}',r'Relic plan Cell')
                         unique=json.loads(reply.split(': ',2)[-1]);assert unique==planned_site,(unique,planned_site)
                     assert unique['candidate']['rotation']==rotation,unique
                     sites=[unique];(root/'sites.json').write_text(json.dumps(sites));rec['site']=unique
@@ -94,9 +101,9 @@ def main():
                         from verify_world import AnvilWorld
                         pieces=[child for chunk in AnvilWorld(root/'world').chunks()
                                 for name,start in chunk.get('structures',{}).get('starts',{}).items()
-                                if name=='relics:'+unique['asset'] and start.get('id')!='INVALID' for child in start['Children']]
-                        assert len(pieces)==1 and json.loads(pieces[0]['relics_natural_site'])['revision']==frozen['interiors']
-                        rec['partial_saved_certificate']=pieces[0]['relics_natural_site'];continue
+                                if name=='titan_relics:'+unique['asset'] and start.get('id')!='INVALID' for child in start['Children']]
+                        assert len(pieces)==1 and json.loads(pieces[0]['titan_relics_natural_site'])['revision']==frozen['interiors']
+                        rec['partial_saved_certificate']=pieces[0]['titan_relics_natural_site'];continue
                 if iteration==0 or upgrade and args.partial_upgrade and iteration==1:
                     unique=sites[0]
                     for x in range(unique['minX']//16,unique['maxX']//16+1,8):

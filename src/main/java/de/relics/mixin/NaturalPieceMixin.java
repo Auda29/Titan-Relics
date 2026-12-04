@@ -21,11 +21,11 @@ public abstract class NaturalPieceMixin implements NaturalPiece {
     public String relics$site(){return relics$certificate;}
     @Inject(method="<init>(Lnet/minecraft/world/level/levelgen/structure/pieces/StructurePieceSerializationContext;Lnet/minecraft/nbt/CompoundTag;)V",at=@At("RETURN"))
     private void relics$load(StructurePieceSerializationContext context,CompoundTag tag,CallbackInfo ci){
-        relics$certificate=tag.getString("relics_natural_site").orElse(null);
+        relics$certificate=tag.getString("titan_relics_natural_site").orElse(null);
     }
     @Inject(method="addAdditionalSaveData",at=@At("TAIL"))
     private void relics$save(StructurePieceSerializationContext context,CompoundTag tag,CallbackInfo ci){
-        if(relics$certificate!=null)tag.putString("relics_natural_site",relics$certificate);
+        if(relics$certificate!=null)tag.putString("titan_relics_natural_site",relics$certificate);
     }
     @WrapMethod(method="postProcess")
     private void relics$place(WorldGenLevel level,StructureManager manager,ChunkGenerator generator,

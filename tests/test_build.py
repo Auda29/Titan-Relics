@@ -27,18 +27,18 @@ configure = module("configure")
 class ConfigurationTests(unittest.TestCase):
     def test_disabled_structure_preserves_salt_and_removes_candidates(self):
         generated = configure.settings_resources("frequent", ["colossus"])
-        colossus = json.loads(generated["data/relics/worldgen/structure_set/colossus.json"])
-        original = json.loads((ROOT / "src/main/resources/data/relics/worldgen/structure_set/colossus.json").read_text())
+        colossus = json.loads(generated["data/titan_relics/worldgen/structure_set/colossus.json"])
+        original = json.loads((ROOT / "src/main/resources/data/titan_relics/worldgen/structure_set/colossus.json").read_text())
         self.assertEqual(colossus["structures"], [])
         self.assertEqual(colossus["placement"]["salt"], original["placement"]["salt"])
-        obelisk = json.loads(generated["data/relics/worldgen/structure_set/obelisk.json"])
-        self.assertEqual(obelisk["structures"][0]["structure"], "relics:obelisk")
+        obelisk = json.loads(generated["data/titan_relics/worldgen/structure_set/obelisk.json"])
+        self.assertEqual(obelisk["structures"][0]["structure"], "titan_relics:obelisk")
 
     def test_preset_spacing_is_valid_and_ordered(self):
         for name in FAMILIES:
             spacings = []
             for preset in ("frequent", "normal", "rare"):
-                data = json.loads(configure.settings_resources(preset, [])[f"data/relics/worldgen/structure_set/{name}.json"])
+                data = json.loads(configure.settings_resources(preset, [])[f"data/titan_relics/worldgen/structure_set/{name}.json"])
                 p = data["placement"]
                 self.assertGreater(p["spacing"], p["separation"])
                 self.assertGreater(p["separation"], 0)
@@ -53,19 +53,19 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_titan_skull_can_be_disabled_independently(self):
         generated = configure.settings_resources("normal", ["titan_skull"])
-        skull = json.loads(generated["data/relics/worldgen/structure_set/titan_skull.json"])
+        skull = json.loads(generated["data/titan_relics/worldgen/structure_set/titan_skull.json"])
         self.assertEqual(skull["structures"], [])
         self.assertEqual(skull["placement"]["salt"], 206091303)
         for name in ("obelisk", "colossus"):
-            data = json.loads(generated[f"data/relics/worldgen/structure_set/{name}.json"])
+            data = json.loads(generated[f"data/titan_relics/worldgen/structure_set/{name}.json"])
             self.assertEqual(len(data["structures"]), 1)
 
     def test_every_family_can_be_disabled_without_disabling_other_families(self):
         for disabled in FAMILIES:
             generated = configure.settings_resources("normal", [disabled])
             for family in FAMILIES:
-                data = json.loads(generated[f"data/relics/worldgen/structure_set/{family}.json"])
-                expected = [] if family == disabled else ["relics:" + name for name in members(family)]
+                data = json.loads(generated[f"data/titan_relics/worldgen/structure_set/{family}.json"])
+                expected = [] if family == disabled else ["titan_relics:" + name for name in members(family)]
                 self.assertEqual([s["structure"] for s in data["structures"]], expected)
 
     def test_settings_archive_has_fixed_portable_metadata(self):
@@ -127,26 +127,32 @@ class PackagingTests(unittest.TestCase):
     def test_loaded_resource_graph_has_complete_fixed_templates(self):
         build.check_resources()
         for name in ASSETS:
-            pool = json.loads((build.RESOURCES / f"data/relics/worldgen/template_pool/{name}.json").read_text())
+            pool = json.loads((build.RESOURCES / f"data/titan_relics/worldgen/template_pool/{name}.json").read_text())
             self.assertEqual(len(pool["elements"]), 1)
-            self.assertEqual(pool["elements"][0]["element"]["location"], f"relics:{name}_worldgen")
-            structure = json.loads((build.RESOURCES / f"data/relics/worldgen/structure/{name}.json").read_text())
+            self.assertEqual(pool["elements"][0]["element"]["location"], f"titan_relics:{name}_worldgen")
+            structure = json.loads((build.RESOURCES / f"data/titan_relics/worldgen/structure/{name}.json").read_text())
             self.assertEqual(structure["delegate"]["size"], 1)
-            self.assertEqual(structure["delegate"]["start_pool"], f"relics:{name}")
+            self.assertEqual(structure["delegate"]["start_pool"], f"titan_relics:{name}")
 
-    def test_archive_excludes_stale_and_nested_debug_templates(self):
+    def test_archive_excludes_stale_namespaces_and_debug_templates(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             resources = root / "resources"
             for relative in ("colossus.nbt", "colossus_worldgen.nbt", "old_candidate.nbt",
                              "debug/colossus.nbt", "colossus/tile_0.nbt"):
-                path = resources / "data/relics/structure" / relative
+                path = resources / "data/titan_relics/structure" / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"fixture")
+            for relative in ("data/relics/structure/colossus.nbt",
+                             "assets/relics/lang/en_us.json",
+                             "relics.integration.json", "relics.mixins.json"):
+                path = resources / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"stale fixture")
             build.write_archive(root / "test.jar", resources)
             with zipfile.ZipFile(root / "test.jar") as archive:
-                self.assertEqual(set(archive.namelist()), {"LICENSE", "CREDITS.md", "data/relics/structure/colossus.nbt",
-                                                         "data/relics/structure/colossus_worldgen.nbt"})
+                self.assertEqual(set(archive.namelist()), {"LICENSE", "CREDITS.md", "data/titan_relics/structure/colossus.nbt",
+                                                         "data/titan_relics/structure/colossus_worldgen.nbt"})
 
 
 if __name__ == "__main__":

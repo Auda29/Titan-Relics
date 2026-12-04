@@ -31,7 +31,7 @@ public final class GameplayMixinTargets {
     @SuppressWarnings("unchecked")
     public static void verify(Path resources) throws Exception {
         int checked = 0;
-        var config = JsonParser.parseString(Files.readString(resources.resolve("relics.mixins.json"))).getAsJsonObject();
+        var config = JsonParser.parseString(Files.readString(resources.resolve("titan_relics.mixins.json"))).getAsJsonObject();
         for (var element : config.getAsJsonArray("mixins")) {
             String name = element.getAsString();
             if (List.of("StructureTemplateMixin", "WorldGenRegionMixin", "OreFeatureMixin").contains(name)) continue;

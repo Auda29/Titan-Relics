@@ -1,7 +1,7 @@
 # Alpha 5.0.3 for Minecraft 26.2 / NeoForge
 
 Native NeoForge port of the approved Alpha 5 gameplay and interior selection.
-Player JAR: `relics-0.1.0-alpha.5.0.3+mc26.2-neoforge.jar`.
+Player JAR: `titan-relics-1.0.0-beta.7+mc26.2-neoforge.jar`.
 
 Requires Minecraft 26.2, Java 25+, NeoForge 26.2.0.88+ and Lithostitched 1.8.0
 for NeoForge 26.2. Install dependencies separately. Use one Relic JAR for the
@@ -33,15 +33,15 @@ bindings, absence of Fabric references and validation classes, and model/texture
 references against the actual game client JAR. Output and target-specific
 checksum are written to `dist/`.
 
-The separate `build/validation/relics-alpha5-port-checks+mc26.2-neoforge.jar` is
+The separate `build/validation/titan-relics-alpha5-port-checks+mc26.2-neoforge.jar` is
 only for isolated server checks. The harness uses the official prepared native
 installation under `build/neoforge/runtime-26.2/` and records its library hashes.
 On Windows it replaces only the loader logger's two extended throwable
 renderers with ordinary full stack traces; levels, appenders and errors remain.
 
 ```shell
-python tools/test_alpha5_port_server.py --loader neoforge --minecraft 26.2 --accept-eula --java /path/to/java25 --artifact dist/relics-0.1.0-alpha.5.0.3+mc26.2-neoforge.jar --test-mod compat/alpha5-neoforge-26.2/build/validation/relics-alpha5-port-checks+mc26.2-neoforge.jar --suite
-python tools/test_alpha5_natural.py --loader neoforge --minecraft 26.2 --accept-eula --java /path/to/java25 --artifact dist/relics-0.1.0-alpha.5.0.3+mc26.2-neoforge.jar --test-mod compat/alpha5-neoforge-26.2/build/validation/relics-alpha5-port-checks+mc26.2-neoforge.jar
+python tools/test_alpha5_port_server.py --loader neoforge --minecraft 26.2 --accept-eula --java /path/to/java25 --artifact dist/titan-relics-1.0.0-beta.7+mc26.2-neoforge.jar --test-mod compat/alpha5-neoforge-26.2/build/validation/titan-relics-alpha5-port-checks+mc26.2-neoforge.jar --suite
+python tools/test_alpha5_natural.py --loader neoforge --minecraft 26.2 --accept-eula --java /path/to/java25 --artifact dist/titan-relics-1.0.0-beta.7+mc26.2-neoforge.jar --test-mod compat/alpha5-neoforge-26.2/build/validation/titan-relics-alpha5-port-checks+mc26.2-neoforge.jar
 ```
 
 Use a fresh native world for the full Alpha 5 selection. Cross-loader save

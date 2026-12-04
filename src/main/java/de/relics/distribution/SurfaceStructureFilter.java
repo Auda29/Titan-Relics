@@ -24,7 +24,7 @@ public final class SurfaceStructureFilter {
         List<String> targets=new ArrayList<>(),exempt=new ArrayList<>();
         registry.getTags().forEach(tag->{
             String name=tag.key().location().toString();
-            List<String> dest=name.equals("relics:surface_overlap_targets")?targets:name.equals("relics:surface_overlap_exempt")?exempt:null;
+            List<String> dest=name.equals("titan_relics:surface_overlap_targets")?targets:name.equals("titan_relics:surface_overlap_exempt")?exempt:null;
             if(dest!=null)tag.stream().map(h->h.unwrapKey().orElseThrow().identifier().toString()).forEach(dest::add);
         });
         return new State(REVISION,BOOTSTRAP_RADIUS,targets,exempt);

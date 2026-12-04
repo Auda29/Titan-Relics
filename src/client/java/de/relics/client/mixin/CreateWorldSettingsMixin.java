@@ -27,7 +27,7 @@ public abstract class CreateWorldSettingsMixin implements WorldDistributionDraft
         try {
             result.ifPresent(access->DistributionConfig.write(access.getLevelPath(LevelResource.ROOT).resolve(DistributionConfig.WORLD_FILE),relics$draft()));
         }catch(Exception error){
-            org.slf4j.LoggerFactory.getLogger("relics/distribution").error("Cannot write relic creation settings; using world defaults",error);
+            org.slf4j.LoggerFactory.getLogger("titan_relics/distribution").error("Cannot write relic creation settings; using world defaults",error);
         }
     }
     // WORLD_WRITE_BEGIN

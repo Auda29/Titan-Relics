@@ -1,9 +1,10 @@
 # Your first relic expedition
 
 The revision-4 generation settings apply to new worlds using the current
-presets. Existing worlds keep their saved rules and
-interior revisions. Start with the [installation guide](INSTALLATION.md) for
-files and dependencies.
+presets. Worlds keep their saved rules and interior revisions within the same
+namespace. Start a new world when moving from a published Beta 1–7 JAR to
+a `titan_relics` build. See the [installation guide](INSTALLATION.md) for files
+and dependencies.
 
 > **Looking for exact item locations, recipes, and Trial instructions (with spoilers)?**
 > Read the [full gameplay walkthrough and item reference](WALKTHROUGH.md) (also on the website in [English](https://auda29.github.io/Titan-Relics/guide-en.html) and [German](https://auda29.github.io/Titan-Relics/guide.html)).

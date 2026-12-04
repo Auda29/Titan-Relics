@@ -1,0 +1,12 @@
+{
+  "processors": [
+    {
+      "processor_type": "titan_relics:terrain_support",
+      "ground_y": 12,
+      "support_art": true,
+      "art_fill": {
+        "Name": "minecraft:dirt"
+      }
+    }
+  ]
+}

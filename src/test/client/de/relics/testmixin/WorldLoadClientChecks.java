@@ -17,7 +17,7 @@ public abstract class WorldLoadClientChecks {
 
     @Inject(method="tick",at=@At("TAIL"))
     private void relics$loadCheck(CallbackInfo ci) {
-        if(!Boolean.getBoolean("relics.worldLoadChecks"))return;
+        if(!Boolean.getBoolean("titan_relics.worldLoadChecks"))return;
         var client=(Minecraft)(Object)this;
         org.lwjgl.glfw.GLFW.glfwHideWindow(client.getWindow().handle());
         if(++relics$ticks<150 || relics$ticks%20!=0)return;
@@ -35,7 +35,7 @@ public abstract class WorldLoadClientChecks {
             if(client.level==null || client.player==null || server==null)return;
             var runtime=DistributionRuntime.get(server.overworld());
             if(runtime==null || !runtime.isSuspended())throw new AssertionError("Expected suspended Relic planning");
-            Path journal=Path.of("saves/guard-world/data/relics_distribution_v1.json");
+            Path journal=Path.of("saves/guard-world/data/titan_relics_distribution_v1.json");
             if(Files.mismatch(journal,Path.of("expected-journal.json"))!=-1)throw new AssertionError("Altered journal was rewritten");
             Files.writeString(Path.of("world-load-proof.txt"),"PASS integrated world joined with Relic planning suspended and journal byte-identical\n");
             client.stop();

@@ -23,7 +23,7 @@ def settings_resources(density: str, disabled: list[str]) -> dict[str, bytes]:
         raise ValueError(f"Only these relic families can be disabled: {', '.join(FAMILIES)}")
     result = {}
     for name, (spacing, separation) in PRESETS[density].items():
-        relative = f"data/relics/worldgen/structure_set/{name}.json"
+        relative = f"data/titan_relics/worldgen/structure_set/{name}.json"
         data = json.loads((ROOT / "src/main/resources" / relative).read_text(encoding="utf-8"))
         data["placement"].update(spacing=spacing, separation=separation)
         # Empty sets also remove locator candidates; frequency=0 still scans them.
@@ -41,7 +41,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--density", choices=PRESETS, default="normal")
     parser.add_argument("--disable", choices=tuple(PRESETS["normal"]), action="append", default=[])
-    parser.add_argument("--output", type=Path, default=ROOT / "dist/relics-settings.zip")
+    parser.add_argument("--output", type=Path, default=ROOT / "dist/titan-relics-settings.zip")
     args = parser.parse_args()
     resources = settings_resources(args.density, sorted(set(args.disable)))
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -14,7 +14,7 @@ class RuntimeEvidenceTests(unittest.TestCase):
     def test_summary_preserves_failure_counts_and_source_hash_portably(self):
         report = {"run_directory": r"C:\checkout\build\smoke\run-test", "seed": 42,
                   "passed": False, "exit_code": 0, "artifacts": [],
-                  "world_blocks": {"instances": [{"structure": "relics:colossus", "checked_blocks": 100,
+                  "world_blocks": {"instances": [{"structure": "titan_relics:colossus", "checked_blocks": 100,
                                                   "mismatch_count": 1, "passed": False}]}}
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "report.json"

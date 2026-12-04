@@ -33,7 +33,7 @@ public final class BetaEncounterDriver {
     }
     public static void tick(Minecraft c)throws Exception{
         var s=c.getSingleplayerServer();ticks++;
-        if(stage==0){s.setUsesAuthentication(false);s.getConnection().startTcpServerListener(java.net.InetAddress.getByName("127.0.0.1"),Integer.getInteger("relics.qa.port",25781));Files.writeString(Path.of("encounter-ready.txt"),"127.0.0.1");stage=1;return;}
+        if(stage==0){s.setUsesAuthentication(false);s.getConnection().startTcpServerListener(java.net.InetAddress.getByName("127.0.0.1"),Integer.getInteger("titan_relics.qa.port",25781));Files.writeString(Path.of("encounter-ready.txt"),"127.0.0.1");stage=1;return;}
         if(stage==3){if(System.currentTimeMillis()<nextArena)return;cycle++;SPAWNER=new BlockPos(cycle*32,120,0);VAULT=SPAWNER.offset(-2,0,0);stage=1;}
         if(stage==1){if(s.getPlayerList().getPlayerCount()<2)return;
             s.submit(()->{var w=s.overworld();for(int x=cycle*2-1;x<=cycle*2+1;x++)for(int z=-1;z<=1;z++)w.getChunk(x,z);

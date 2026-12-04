@@ -27,10 +27,10 @@ def check_resources(resources: Path = RESOURCES) -> dict:
     if pack["pack"]["min_format"] != [107, 1]:
         raise ValueError("Minecraft 26.2 pack format must be 107.1")
     for relative, expected in worldgen_resources().items():
-        path = resources / "data/relics" / relative
+        path = resources / "data/titan_relics" / relative
         if not path.is_file() or json.loads(path.read_text(encoding="utf-8")) != expected:
             raise ValueError(f"Missing/stale worldgen resource: {relative}; run the default build")
-    manifest_path = resources / "relics.integration.json"
+    manifest_path = resources / "titan_relics.integration.json"
     if not manifest_path.is_file():
         raise ValueError("Missing selection manifest; run the default build")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -51,12 +51,12 @@ def check_resources(resources: Path = RESOURCES) -> dict:
             suffix = "" if key == "single_template" else "_worldgen"
             if entry[key]["path"] != f"{entry['id']}{suffix}.nbt":
                 raise ValueError(f"Unexpected template path: {entry[key]['path']}")
-            template = resources / "data/relics/structure" / entry[key]["path"]
+            template = resources / "data/titan_relics/structure" / entry[key]["path"]
             if not template.is_file() or hashlib.sha256(template.read_bytes()).hexdigest() != entry[key]["sha256"]:
                 raise ValueError(f"Missing/stale template: {template}")
         if entry["single_template"]["sha256"] != ASSETS[entry["id"]]["sha256"]:
             raise ValueError(f"Wrong selected export: {entry['id']}")
-    if resources == RESOURCES or (resources / 'relics.gameplay.integration.json').exists():
+    if resources == RESOURCES or (resources / 'titan_relics.gameplay.integration.json').exists():
         from integrate_gameplay_interiors import integrate,MANIFESTS
         for revision in MANIFESTS:integrate(resources,verify=True,revision=revision)
     metadata['version'] = release_version(metadata['version'])
@@ -65,17 +65,17 @@ def check_resources(resources: Path = RESOURCES) -> dict:
 
 def write_archive(destination: Path, resources: Path = RESOURCES, classes: Path | None = None) -> str:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    selected_templates = {f"data/relics/structure/{name}{suffix}.nbt"
+    selected_templates = {f"data/titan_relics/structure/{name}{suffix}.nbt"
                           for name in ASSETS for suffix in ("", "_worldgen")}
     from integrate_gameplay_interiors import MANIFESTS
     for gameplay in (resources/name for name in MANIFESTS.values()):
         if not gameplay.exists():continue
         for entry in json.loads(gameplay.read_text())['structures']:
             for kind in ('single_template','worldgen_template'):
-                p=resources/'data/relics/structure'/entry[kind]['path']
+                p=resources/'data/titan_relics/structure'/entry[kind]['path']
                 if hashlib.sha256(p.read_bytes()).hexdigest()!=entry[kind]['sha256']:
                     raise ValueError('Stale gameplay template: '+str(p))
-                selected_templates.add('data/relics/structure/'+entry[kind]['path'])
+                selected_templates.add('data/titan_relics/structure/'+entry[kind]['path'])
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in sorted(resources.rglob("*")):
             if not path.is_file():
@@ -83,10 +83,12 @@ def write_archive(destination: Path, resources: Path = RESOURCES, classes: Path 
             relative = path.relative_to(resources).as_posix()
             if relative in ('LICENSE', 'CREDITS.md'):
                 continue  # Always use the current canonical project notices below.
+            if relative.startswith(('assets/relics/', 'data/relics/', 'relics.')):
+                continue  # Older worktrees can still contain locally generated resources.
             # Tile exports are editable source/debug assets; natural generation uses whole templates.
-            if relative.startswith("data/relics/structure/") and "/tile_" in relative:
+            if relative.startswith("data/titan_relics/structure/") and "/tile_" in relative:
                 continue
-            if relative.startswith("data/relics/structure/") and relative not in selected_templates:
+            if relative.startswith("data/titan_relics/structure/") and relative not in selected_templates:
                 continue  # Do not ship stale design/debug templates from a previous selection.
             info = zipfile.ZipInfo(relative, date_time=(2026, 1, 1, 0, 0, 0))
             info.create_system = 3  # Fixed Unix metadata, independent of the build host.
@@ -130,7 +132,7 @@ def main() -> int:
         subprocess.run([sys.executable, str(ROOT / "tools/integrate_gameplay_interiors.py")], check=True, cwd=ROOT)
     metadata = check_resources()
     classes = compile_worldgen(args.java_home)
-    artifact = args.output.resolve() / f"relics-{metadata['version']}+mc26.2.jar"
+    artifact = args.output.resolve() / f"titan-relics-{metadata['version']}+mc26.2.jar"
     checksum = write_archive(artifact, classes=classes)
     (artifact.parent / "SHA256SUMS.txt").write_text(f"{checksum}  {artifact.name}\n", encoding="utf-8")
     print(f"Built {artifact}\nSHA256 {checksum}")

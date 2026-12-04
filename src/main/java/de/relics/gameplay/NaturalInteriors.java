@@ -35,7 +35,7 @@ import java.util.*;
 
 /** Native chunk placement and server-thread, once-per-chunk gameplay initialization. */
 public final class NaturalInteriors {
-    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("relics/interiors");
+    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("titan_relics/interiors");
     public static final String REVISION="interiors-20261111-v6", TREE_SKULL="interiors-20261028-v5", SHORT_ENTRY="interiors-20261028-v4", SMALL_LANDMARKS="interiors-20261028-v3", LANDMARKS="interiors-20261028-v2", PREVIOUS="interiors-20261027-v1", LEGACY="legacy";
     public static boolean supports(String revision){return REVISION.equals(revision) || TREE_SKULL.equals(revision) || SHORT_ENTRY.equals(revision) || SMALL_LANDMARKS.equals(revision) || LANDMARKS.equals(revision) || PREVIOUS.equals(revision);}
     private static final Gson JSON=new Gson();
@@ -59,12 +59,12 @@ public final class NaturalInteriors {
     }
     private static JsonObject loadManifest(String revision) {
         String path=switch(revision){
-            case PREVIOUS->"/relics.gameplay.integration.json";
-            case LANDMARKS->"/relics.gameplay.landmarks.integration.json";
-            case SMALL_LANDMARKS->"/relics.gameplay.small_landmarks.integration.json";
-            case SHORT_ENTRY->"/relics.gameplay.short_entry_tower.integration.json";
-            case TREE_SKULL->"/relics.gameplay.tree_skull.integration.json";
-            case REVISION->"/relics.gameplay.tower_summit.integration.json";
+            case PREVIOUS->"/titan_relics.gameplay.integration.json";
+            case LANDMARKS->"/titan_relics.gameplay.landmarks.integration.json";
+            case SMALL_LANDMARKS->"/titan_relics.gameplay.small_landmarks.integration.json";
+            case SHORT_ENTRY->"/titan_relics.gameplay.short_entry_tower.integration.json";
+            case TREE_SKULL->"/titan_relics.gameplay.tree_skull.integration.json";
+            case REVISION->"/titan_relics.gameplay.tower_summit.integration.json";
             default->throw new IllegalStateException("Unknown interior revision");
         };
         try(var in=NaturalInteriors.class.getResourceAsStream(path)) {
@@ -83,7 +83,7 @@ public final class NaturalInteriors {
     public static boolean hasAsset(String revision,String asset){return supports(revision) && Catalog.ASSETS.get(revision).containsKey(asset);}
     public static void initialize(){
         DATA=AttachmentRegistry.create(
-                Identifier.fromNamespaceAndPath("relics","natural_interiors"),b->b.initializer(ChunkData::new)
+                Identifier.fromNamespaceAndPath("titan_relics","natural_interiors"),b->b.initializer(ChunkData::new)
                         .persistent(Codec.STRING.xmap(s->JSON.fromJson(s,ChunkData.class),JSON::toJson)));
         ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{
             if(((AttachmentTarget)chunk).getAttached(DATA)!=null)PENDING.computeIfAbsent(level,key->new LinkedHashSet<>()).add(chunk.getPos());
@@ -182,7 +182,7 @@ public final class NaturalInteriors {
         Certificate cert=JSON.fromJson(provenance,Certificate.class);var contract=contract(cert);
         if(!revision.equals(cert.revision()))throw new IllegalStateException("Natural interiors in a different world revision");
         String template=Catalog.ASSETS.get(cert.revision()).get(cert.asset()).getAsJsonObject("worldgen_template").get("path").getAsString();
-        if(!(piece.getElement() instanceof SinglePoolElement element) || !element.getTemplateLocation().toString().equals("relics:"+template.substring(0,template.length()-4))
+        if(!(piece.getElement() instanceof SinglePoolElement element) || !element.getTemplateLocation().toString().equals("titan_relics:"+template.substring(0,template.length()-4))
                 || !piece.getPosition().equals(new BlockPos(cert.x(),cert.y(),cert.z())) || piece.getRotation().ordinal()!=cert.rotation())
             throw new IllegalStateException("Natural piece and frozen provenance disagree");
         var owning=level.getChunk(chunk.x(),chunk.z());
@@ -212,7 +212,7 @@ public final class NaturalInteriors {
             }
         }
         var otherBoxes=manager.startsForStructure(chunk,s->!manager.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
-                .getKey(s).toString().equals("relics:"+cert.asset())).stream().map(StructureStart::getBoundingBox).toList();
+                .getKey(s).toString().equals("titan_relics:"+cert.asset())).stream().map(StructureStart::getBoundingBox).toList();
         Set<String> replaceable=new HashSet<>();contract.getAsJsonArray("replaceable_blocks").forEach(s->replaceable.add(s.getAsString()));
         for(var item:contract.getAsJsonArray("clearance_runs")) {
             var run=item.getAsJsonArray();int x=run.get(0).getAsInt(),y=run.get(1).getAsInt();

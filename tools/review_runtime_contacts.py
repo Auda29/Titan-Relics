@@ -29,9 +29,9 @@ def main():
     root = max((g for g in roots if g['height_above_nominal_ground'] <= 0),
                key=lambda g: g['height_above_nominal_ground'])
     buried = {i['structure']: i for i in json.loads(args.buried_gaps.read_bytes())['instances']}
-    small = buried['relics:small_colossus']['gaps']
+    small = buried['titan_relics:small_colossus']['gaps']
     selections = [('world_tree', 'Wurzel am Bodenniveau', root['raw_position']),
-                  ('ruined_tower', 'Vergrabene Mauerunterseite', buried['relics:ruined_tower']['gaps'][0]['raw_position']),
+                  ('ruined_tower', 'Vergrabene Mauerunterseite', buried['titan_relics:ruined_tower']['gaps'][0]['raw_position']),
                   ('small_colossus', 'Wasser unter dem kleinen Colossus',
                    next(g['raw_position'] for g in small if g['below'] == 'minecraft:water'))]
     canvas = Image.new('RGB', (1500, 1160), '#f1ede3')
@@ -48,7 +48,7 @@ def main():
         record = {'id': name, 'raw_position': target, 'world_positions': [], 'substrate': []}
         for column, (report, world) in enumerate(zip(reports, worlds)):
             contract = next(c for c in report['asset_selection']['structures'] if c['id'] == name)
-            instance = next(i for i in report['world_blocks']['instances'] if i['structure'] == 'relics:' + name)
+            instance = next(i for i in report['world_blocks']['instances'] if i['structure'] == 'titan_relics:' + name)
             data = (ROOT / contract['source']).read_bytes()
             assert hashlib.sha256(data).hexdigest() == contract['sha256']
             nbt = decode_nbt(data)

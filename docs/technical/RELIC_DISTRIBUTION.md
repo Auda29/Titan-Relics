@@ -77,7 +77,7 @@ the opportunity stays empty. Skull palettes use the compatible biome at each
 probe, within the same skull family. Terrain, biome, height, water and footprint
 predicates remain unchanged. The unique large-Colossus stream is unchanged.
 
-The journal container remains `relics_distribution_v1.json`; its explicit
+The journal container remains `titan_relics_distribution_v1.json`; its explicit
 `policy` field selects the algorithm. Loading `relics-distribution-v1` retains
 the single original position, previous decisions and saved large destination.
 Existing worlds without a journal retain their legacy independent placements.

@@ -1,5 +1,11 @@
 # Modkompatibilität und Leistung
 
+Aktuelle Builds verwenden die Mod-ID und den Ressourcennamensraum
+`titan_relics`. Damit entfällt die ID-Kollision mit SSKirillSS’ Mod Relics.
+Für Titan-Relics-Welten aus den veröffentlichten Betas 1–7 ist weiterhin die
+ursprüngliche Mod-Installation erforderlich. Für umbenannte Builds eine neue
+Welt anlegen.
+
 Stand 4. November 2026; geprüft am lokalen Beta-Kandidaten auf Basis von
 Alpha 5.0.5. Das ist keine Aussage über bereits installierte oder veröffentlichte
 JARs. Vollständiges Verfahren und Messwerte: [Prüfbericht](../testing/BETA_COMPATIBILITY_20261104.md).

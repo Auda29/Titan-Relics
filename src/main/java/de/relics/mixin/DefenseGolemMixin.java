@@ -32,8 +32,8 @@ public abstract class DefenseGolemMixin extends AbstractGolem implements Defense
     }
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void relics$save(ValueOutput output, CallbackInfo ci) {
-        if (relics$encounter != null) output.putString("relics_defense_encounter", relics$encounter);
+        if (relics$encounter != null) output.putString("titan_relics_defense_encounter", relics$encounter);
     }
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void relics$load(ValueInput input, CallbackInfo ci) { relics$mark(input.getStringOr("relics_defense_encounter", null)); }
+    private void relics$load(ValueInput input, CallbackInfo ci) { relics$mark(input.getStringOr("titan_relics_defense_encounter", null)); }
 }

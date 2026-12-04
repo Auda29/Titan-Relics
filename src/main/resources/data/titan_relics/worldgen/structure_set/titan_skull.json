@@ -1,0 +1,26 @@
+{
+  "structures": [
+    {
+      "structure": "titan_relics:titan_skull",
+      "weight": 1
+    },
+    {
+      "structure": "titan_relics:titan_skull_dry",
+      "weight": 1
+    },
+    {
+      "structure": "titan_relics:titan_skull_sand",
+      "weight": 1
+    },
+    {
+      "structure": "titan_relics:titan_skull_rock",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 24,
+    "salt": 206091303
+  }
+}

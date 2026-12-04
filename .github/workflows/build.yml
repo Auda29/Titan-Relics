@@ -39,25 +39,25 @@ jobs:
         run: python tools/build_alpha5_port.py --loader fabric --minecraft 1.21.1 --java-home "$JAVA_HOME" --gradle gradle
       - name: Check reproducible Fabric 1.21.1 package
         run: |
-          cp dist/SHA256SUMS-fabric-mc1.21.1.txt /tmp/relics-fabric1211-first.sha256
+          cp dist/SHA256SUMS-fabric-mc1.21.1.txt /tmp/titan-relics-fabric1211-first.sha256
           python tools/build_alpha5_port.py --loader fabric --minecraft 1.21.1 --java-home "$JAVA_HOME" --gradle gradle --rerun-tasks
-          cmp /tmp/relics-fabric1211-first.sha256 dist/SHA256SUMS-fabric-mc1.21.1.txt
+          cmp /tmp/titan-relics-fabric1211-first.sha256 dist/SHA256SUMS-fabric-mc1.21.1.txt
       - name: Test generators and resources
         run: python -m unittest discover -s tests -v
       - name: Build and verify NeoForge 1.21.1 Alpha 5
         run: python tools/build_alpha5_port.py --loader neoforge --minecraft 1.21.1 --java-home "$JAVA_HOME" --gradle gradle
       - name: Check reproducible NeoForge 1.21.1 package
         run: |
-          cp dist/SHA256SUMS-neoforge-mc1.21.1.txt /tmp/relics-neo1211-first.sha256
+          cp dist/SHA256SUMS-neoforge-mc1.21.1.txt /tmp/titan-relics-neo1211-first.sha256
           python tools/build_alpha5_port.py --loader neoforge --minecraft 1.21.1 --java-home "$JAVA_HOME" --gradle gradle --rerun-tasks
-          cmp /tmp/relics-neo1211-first.sha256 dist/SHA256SUMS-neoforge-mc1.21.1.txt
+          cmp /tmp/titan-relics-neo1211-first.sha256 dist/SHA256SUMS-neoforge-mc1.21.1.txt
       - name: Build and verify NeoForge 26.2 Alpha 5
         run: python tools/build_alpha5_port.py --loader neoforge --minecraft 26.2 --java-home "$JAVA_HOME" --gradle gradle
       - name: Check reproducible NeoForge 26.2 package
         run: |
-          cp dist/SHA256SUMS-neoforge-mc26.2.txt /tmp/relics-neo26-first.sha256
+          cp dist/SHA256SUMS-neoforge-mc26.2.txt /tmp/titan-relics-neo26-first.sha256
           python tools/build_alpha5_port.py --loader neoforge --minecraft 26.2 --java-home "$JAVA_HOME" --gradle gradle --rerun-tasks
-          cmp /tmp/relics-neo26-first.sha256 dist/SHA256SUMS-neoforge-mc26.2.txt
+          cmp /tmp/titan-relics-neo26-first.sha256 dist/SHA256SUMS-neoforge-mc26.2.txt
       - name: Build and test Minecraft 1.21.11 and 26.3 for both loaders
         run: python tools/check_additional_ports.py --java-home "$JAVA_HOME" --java21-home "$JAVA_HOME_21_X64" --gradle gradle
       - name: Test placement processor and reservations
@@ -68,14 +68,14 @@ jobs:
         run: python tools/test_distribution.py
       - name: Test native Fabric 26.2 recipe packets, gameplay and restart
         run: |
-          relic_artifact="dist/relics-$(python tools/release_version.py)+mc26.2.jar"
+          relic_artifact="dist/titan-relics-$(python tools/release_version.py)+mc26.2.jar"
           python tools/build_fabric26_checks.py --java-home "$JAVA_HOME" --artifact "$relic_artifact"
-          python tools/test_alpha5_port_server.py --loader fabric --minecraft 26.2 --accept-eula --java "$JAVA_HOME/bin/java" --artifact "$relic_artifact" --test-mod build/fabric26-checks/relics-alpha5-port-checks+mc26.2.jar --suite --distribution-preset discovery --reload-preset expedition
+          python tools/test_alpha5_port_server.py --loader fabric --minecraft 26.2 --accept-eula --java "$JAVA_HOME/bin/java" --artifact "$relic_artifact" --test-mod build/fabric26-checks/titan-relics-alpha5-port-checks+mc26.2.jar --suite --distribution-preset discovery --reload-preset expedition
       - name: Check reproducible package
         run: |
-          cp dist/SHA256SUMS.txt /tmp/relics-first-build.sha256
+          cp dist/SHA256SUMS.txt /tmp/titan-relics-first-build.sha256
           python tools/build.py
-          cmp /tmp/relics-first-build.sha256 dist/SHA256SUMS.txt
+          cmp /tmp/titan-relics-first-build.sha256 dist/SHA256SUMS.txt
       - name: Record package checksum
         run: cat dist/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
@@ -83,7 +83,7 @@ jobs:
         # quota must not hide the result of build/test/reproducibility checks.
         continue-on-error: true
         with:
-          name: relics-alpha5-builds
+          name: titan-relics-alpha5-builds
           path: |
-            dist/*.jar
+            dist/titan-relics-*.jar
             dist/SHA256SUMS*.txt

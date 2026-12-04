@@ -1,4 +1,4 @@
-"""Compare completed fixed-seed native audits, preserving failed baseline evidence."""
+"""Reproduce the October 2026 distribution report from its original Alpha artifacts."""
 import argparse
 from collections import Counter
 from datetime import date

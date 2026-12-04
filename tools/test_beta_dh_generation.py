@@ -10,6 +10,8 @@ import zipfile
 
 from beta_qa_runtime import compile_sources
 from test_beta_performance import SCRATCH, ROOT, ARTIFACTS, JAVA, cached_mods, sha, guard, write
+from release_ci import artifact_name
+from release_version import release_version
 from smoke_server import Console, inspect_world
 
 
@@ -21,7 +23,7 @@ def main():
     for p in cached_mods(mc,'fabric',None).glob('*.jar'):os.link(p,run/'mods'/p.name)
     dh=Path('E:/Roaming/ModrinthApp/profiles/TerraVista Living World/mods/DistantHorizons-3.3.3-1.21.1-fabric-neoforge.jar')
     shutil.copy2(dh,run/'mods'/dh.name)
-    artifact=ARTIFACTS/'relics-0.1.0-alpha.5.0.5+mc1.21.1.jar';shutil.copy2(artifact,run/'mods'/artifact.name)
+    artifact=ARTIFACTS/artifact_name(release_version(),'fabric','1.21.1');shutil.copy2(artifact,run/'mods'/artifact.name)
     source=(ROOT/'src/test/client/de/relics/testmixin/BetaDhGenerationProbe.java').read_text()
     entries=compile_sources(mc,run/'sources',{'BetaDhGenerationProbe.java':source})
     entries['fabric.mod.json']=json.dumps({'schemaVersion':1,'id':'relics_dh_probe','version':'1','environment':'*','mixins':['dh-probe.mixins.json']}).encode()
@@ -54,7 +56,7 @@ def main():
         result['passed']=p.returncode==0 and result['proof'].get('completed') is True
         result['world_inspection']=inspect_world(run/'world')
         print(json.dumps({name: {'seconds':row['seconds'],'chunks':len(row['chunks']),
-              'relic_start_chunks':sum(any(s.startswith('relics:') for s in c['validStructureStarts']) for c in row['chunks'])}
+              'relic_start_chunks':sum(any(s.startswith('titan_relics:') for s in c['validStructureStarts']) for c in row['chunks'])}
               for name,row in result['proof'].items() if name in ['FEATURES','INTERNAL_SERVER']}),flush=True)
     finally:
         if p.poll() is None:

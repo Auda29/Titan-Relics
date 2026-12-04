@@ -93,7 +93,7 @@ public final class DistributionJournal {
             Files.createDirectories(file.getParent());
             String payload=JSON.toJson(state);
             byte[] data=JSON.toJson(new Envelope(format(state),hash(payload),payload)).getBytes(StandardCharsets.UTF_8);
-            Path temporary=Files.createTempFile(file.getParent(),"relics-plan-",".pending");
+            Path temporary=Files.createTempFile(file.getParent(),"titan_relics-plan-",".pending");
             try {
                 try (FileChannel channel=FileChannel.open(temporary,StandardOpenOption.WRITE)) {
                     ByteBuffer buffer=ByteBuffer.wrap(data);

@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'relics-mc1.21.1'
+rootProject.name = 'titan-relics-mc1.21.1'

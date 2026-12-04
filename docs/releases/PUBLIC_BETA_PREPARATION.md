@@ -1,5 +1,8 @@
 # Vorbereitung der öffentlichen Beta
 
+Dieses Dokument hält den ursprünglichen Stand fest. Aktuelle Paketnamen und
+die Mod-ID stehen in der [Release-Anleitung](RELEASE_CI.md).
+
 Ursprüngliches Vorbereitungspaket vom 5. November 2026, ergänzt am 6. November.
 Der Nutzer hat inzwischen die öffentliche `1.0.0-beta.1` freigegeben und den
 vollständigen Survival-Test in die öffentliche Beta-Phase verlegt. Der aktuelle

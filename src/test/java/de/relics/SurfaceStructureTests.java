@@ -16,9 +16,9 @@ public final class SurfaceStructureTests {
     private static void rejects(Runnable r,String why){boolean rejected=false;try{r.run();}catch(RuntimeException expected){rejected=true;}check(rejected,why);}
     public static void main(String[] args)throws Exception {
         var policy=new State(1,1024,List.of("minecraft:village_plains","test:mine"),List.of("test:mine"));
-        check(policy.eligible("minecraft:village_plains") && !policy.eligible("test:mine") && !policy.eligible("relics:colossus") && !policy.eligible("other:unknown"),"explicit targets, exemptions and unknown preservation");
+        check(policy.eligible("minecraft:village_plains") && !policy.eligible("test:mine") && !policy.eligible("titan_relics:colossus") && !policy.eligible("other:unknown"),"explicit targets, exemptions and unknown preservation");
         rejects(()->new State(2,1024,List.of(),List.of()),"unknown revision refused");
-        rejects(()->new State(1,1024,List.of("relics:obelisk"),List.of()),"own relic cannot be filtered");
+        rejects(()->new State(1,1024,List.of("titan_relics:obelisk"),List.of()),"own relic cannot be filtered");
         rejects(()->new State(1,1024,List.of("test:one","test:one"),List.of()),"ambiguous duplicate IDs refused");
         Map<String,Boolean> order=new HashMap<>();int selected=0;
         for(int i=0;i<10000;i++){String id="test:start_"+i;boolean bit=selected(731204,"minecraft:overworld",id,-81,i);order.put(id,bit);if(bit)selected++;}

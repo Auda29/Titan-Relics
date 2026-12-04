@@ -122,16 +122,16 @@ chunks; existing structures remain. `tools/configure.py` produces overrides for
 With cheats or operator permissions:
 
 ```mcfunction
-/locate structure relics:obelisk
-/locate structure relics:colossus
+/locate structure titan_relics:obelisk
+/locate structure titan_relics:colossus
 ```
 
 Searches can be slow in rare biomes or rough terrain. Targeted template checks in
 a separate creative test world bypass site selection:
 
 ```mcfunction
-/place template relics:obelisk ~ ~ ~
-/place template relics:colossus ~ ~ ~
+/place template titan_relics:obelisk ~ ~ ~
+/place template titan_relics:colossus ~ ~ ~
 ```
 
 The supplied position is the lower template corner; the command ignores

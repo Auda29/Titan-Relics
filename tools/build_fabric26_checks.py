@@ -32,12 +32,12 @@ def main():
     command=[str(find_javac(args.java_home)),'--release','25','-encoding','UTF-8','-proc:none','-g:none',
              '-classpath',os.pathsep.join(map(str,[artifact,*compile_libraries()])),'-d',str(classes),*map(str,generated)]
     subprocess.run(command,check=True)
-    target=output/'relics-alpha5-port-checks+mc26.2.jar'
+    target=output/'titan-relics-alpha5-port-checks+mc26.2.jar'
     with zipfile.ZipFile(artifact) as player:version=json.loads(player.read('fabric.mod.json'))['version']
     entries={p.relative_to(classes).as_posix():p.read_bytes() for p in classes.rglob('*.class')}
-    entries['fabric.mod.json']=json.dumps({'schemaVersion':1,'id':'relics-fabric26-checks','version':'1','environment':'server',
+    entries['fabric.mod.json']=json.dumps({'schemaVersion':1,'id':'titan-relics-fabric26-checks','version':'1','environment':'server',
         'entrypoints':{'main':['de.relics.PortChecks','de.relics.GameplayPresentationChecks','de.relics.TreeAuraChecks','de.relics.TreeAnimalChecks']},
-        'mixins':['animal-probe.mixins.json'],'depends':{'relics':version}}).encode()
+        'mixins':['animal-probe.mixins.json'],'depends':{'titan_relics':version}}).encode()
     entries['animal-probe.mixins.json']=json.dumps({'required':True,'package':'de.relics.testmixin','compatibilityLevel':'JAVA_25',
         'mixins':['TreeAnimalProbeMixin'],'injectors':{'defaultRequire':1}}).encode()
     with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as archive:

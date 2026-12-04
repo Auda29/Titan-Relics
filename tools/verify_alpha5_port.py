@@ -18,7 +18,7 @@ def verify(path: Path,loader: str,minecraft: str) -> dict:
         if loader=='fabric':
             metadata=json.loads(archive.read('fabric.mod.json'))
             game_target='~26.2' if primary_fabric else minecraft
-            if metadata['id']!='relics' or metadata['version']!=VERSION or metadata['depends']['minecraft']!=game_target:
+            if metadata['id']!='titan_relics' or metadata['version']!=VERSION or metadata['depends']['minecraft']!=game_target:
                 raise ValueError('Wrong version/loader/game target')
             if metadata['depends']['java']!='>='+str(java):raise ValueError('Wrong minimum Java version')
             if minecraft=='1.21.1':
@@ -31,8 +31,8 @@ def verify(path: Path,loader: str,minecraft: str) -> dict:
             metadata=tomllib.loads(archive.read('META-INF/neoforge.mods.toml').decode())
             from prepare_alpha5_neoforge import TARGETS
             target=TARGETS[minecraft]
-            if len(metadata['mods'])!=1 or metadata['mods'][0]['modId']!='relics' or metadata['mods'][0]['version']!=VERSION:raise ValueError('Wrong native mod metadata')
-            dependencies={d['modId']:d for d in metadata['dependencies']['relics']}
+            if len(metadata['mods'])!=1 or metadata['mods'][0]['modId']!='titan_relics' or metadata['mods'][0]['version']!=VERSION:raise ValueError('Wrong native mod metadata')
+            dependencies={d['modId']:d for d in metadata['dependencies']['titan_relics']}
             if set(dependencies)!={'minecraft','neoforge','lithostitched'}:raise ValueError('Wrong native dependencies')
             litho_range=target.get('litho_range',f"[{target.get('litho_version','1.8.0')}]")
             for mod,version in (('minecraft',f'[{minecraft}]'),('neoforge',f"[{target['neo']},)"),('lithostitched',litho_range)):
@@ -40,7 +40,7 @@ def verify(path: Path,loader: str,minecraft: str) -> dict:
         else:raise ValueError('Unknown loader')
         templates=set();manifests=[]
         for name in names:
-            if not(name.startswith('relics.') and name.endswith('integration.json')):continue
+            if not(name.startswith('titan_relics.') and name.endswith('integration.json')):continue
             manifest=json.loads(archive.read(name));manifests.append(name)
             manifest_target=manifest.get('compatibility_target')
             # The primary Fabric build packages the frozen source manifests
@@ -50,7 +50,7 @@ def verify(path: Path,loader: str,minecraft: str) -> dict:
             if loader=='neoforge' and manifest.get('loader')!='neoforge':raise ValueError('Wrong manifest loader')
             for entry in manifest['structures']:
                 for field in ('single_template','worldgen_template'):
-                    template='data/relics/structure/'+entry[field]['path'];templates.add(template)
+                    template='data/titan_relics/structure/'+entry[field]['path'];templates.add(template)
                     if hashlib.sha256(archive.read(template)).hexdigest()!=entry[field]['sha256']:raise ValueError('Template binding mismatch: '+template)
         if len(manifests)!=7 or len(templates)!=42:raise ValueError('Missing frozen interior revision/template')
         if {n for n in names if n.endswith('.nbt')}!=templates:raise ValueError('Extra or missing templates')
@@ -63,11 +63,11 @@ def verify(path: Path,loader: str,minecraft: str) -> dict:
             if data[:4]!=bytes.fromhex('cafebabe') or int.from_bytes(data[6:8],'big')!=java+44:raise ValueError('Wrong Java class target: '+name)
             if loader=='neoforge' and b'net/fabricmc/' in data:raise ValueError('Fabric API in native class: '+name)
         if any(n.endswith('.jar') for n in names):raise ValueError('Bundled dependency JAR')
-        mixins=json.loads(archive.read('relics.mixins.json'))
+        mixins=json.loads(archive.read('titan_relics.mixins.json'))
         if not mixins['required'] or mixins['compatibilityLevel']!='JAVA_'+str(java):raise ValueError('Wrong mixin target')
         for name in mixins['mixins']:
             if mixins['package'].replace('.','/')+'/'+name+'.class' not in classes:raise ValueError('Missing required mixin: '+name)
-        client=json.loads(archive.read('relics.client.mixins.json'))
+        client=json.loads(archive.read('titan_relics.client.mixins.json'))
         if not client['required'] or client['compatibilityLevel']!='JAVA_'+str(java) or client.get('mixins'):
             raise ValueError('Client mixins must remain client-only with the matching Java target')
         if client['package']!='de.relics.client.mixin' or client['client']!=['CreateWorldSettingsMixin','WorldGenerationTabMixin']:
@@ -80,11 +80,11 @@ def verify(path: Path,loader: str,minecraft: str) -> dict:
         if ('de/relics/distribution/TerrainContacts.class' not in classes
                 or b'relics-distribution-v6-modded-terrain' not in archive.read('de/relics/distribution/DistributionSettings.class')):
             raise ValueError('Missing revision-4 distribution policy or terrain contacts')
-        if loader=='fabric' and {'config':'relics.client.mixins.json','environment':'client'} not in metadata['mixins']:
+        if loader=='fabric' and {'config':'titan_relics.client.mixins.json','environment':'client'} not in metadata['mixins']:
             raise ValueError('Fabric menu mixins are not client-scoped')
-        if loader=='neoforge' and {'config':'relics.client.mixins.json'} not in metadata['mixins']:
+        if loader=='neoforge' and {'config':'titan_relics.client.mixins.json'} not in metadata['mixins']:
             raise ValueError('NeoForge menu mixins are not registered')
-        substitutions=json.loads(archive.read('relics.gameplay.tower_summit.integration.json')).get('block_substitutions',{})
+        substitutions=json.loads(archive.read('titan_relics.gameplay.tower_summit.integration.json')).get('block_substitutions',{})
     return {'file':path.name,'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'loader':loader,'minecraft':minecraft,
             'version':VERSION,'java_class_major':java+44,'templates':len(templates),'frozen_manifests':len(manifests),'runtime_classes':len(classes),'block_substitutions':substitutions,'passed':True}
 

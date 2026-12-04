@@ -10,7 +10,7 @@ class WorldReaderTests(unittest.TestCase):
     def test_saved_protection_mask_has_exact_signed_bit_and_section_layout(self):
         words = [0] * 64
         words[3] = -(1 << 63)
-        chunk = {"fabric:attachments": {"relics:placed_cells": {"-4": words}}}
+        chunk = {"fabric:attachments": {"titan_relics:placed_cells": {"-4": words}}}
         self.assertTrue(protected_cell(chunk, (-1, -64, -1)))
         self.assertFalse(protected_cell(chunk, (-2, -64, -1)))
         self.assertFalse(protected_cell(chunk, (-1, -63, -1)))
@@ -55,13 +55,13 @@ class WorldReaderTests(unittest.TestCase):
         template = {"size": [17, 1, 1], "palette": [{"Name": "minecraft:stone"}],
                     "blocks": [{"pos": [0, 0, 0], "state": 0}, {"pos": [16, 0, 0], "state": 0}]}
         child = {"rotation": "NONE", "PosX": 0, "PosY": 60, "PosZ": 0, "BB": [0, 60, 0, 16, 60, 0]}
-        self.assertTrue(verify_piece(world, "relics:test", child, template)["passed"])
+        self.assertTrue(verify_piece(world, "titan_relics:test", child, template)["passed"])
         world.missing = True
-        result = verify_piece(world, "relics:test", child, template)
+        result = verify_piece(world, "titan_relics:test", child, template)
         self.assertFalse(result["passed"])
         self.assertEqual(result["missing_chunks"], [[1, 0]])
         world.missing = False; world.wrong = True
-        self.assertEqual(verify_piece(world, "relics:test", child, template)["mismatch_count"], 1)
+        self.assertEqual(verify_piece(world, "titan_relics:test", child, template)["mismatch_count"], 1)
 
     def test_showcase_verification_can_check_natural_materials(self):
         class FakeWorld:
@@ -70,7 +70,7 @@ class WorldReaderTests(unittest.TestCase):
         template = {"size": [17, 1, 1], "palette": [{"Name": "minecraft:dirt"}],
                     "blocks": [{"pos": [0, 0, 0], "state": 0}, {"pos": [16, 0, 0], "state": 0}]}
         child = {"rotation": "NONE", "PosX": 0, "PosY": 60, "PosZ": 0, "BB": [0, 60, 0, 16, 60, 0]}
-        result = verify_piece(FakeWorld(), "relics:test", child, template, skip_nature=False)
+        result = verify_piece(FakeWorld(), "titan_relics:test", child, template, skip_nature=False)
         self.assertTrue(result["passed"])
         self.assertEqual(result["checked_blocks"], 2)
         self.assertEqual(result["nature_cells_skipped"], 0)

@@ -12,10 +12,10 @@ public final class WorldLoadCheckTests {
     private static JsonObject signature() {
         return JsonParser.parseString("""
                 {"templates":{"revision":6},
-                 "generator":{"type":"minecraft:noise","biomes":"#relics:colossus"},
+                 "generator":{"type":"minecraft:noise","biomes":"#titan_relics:colossus"},
                  "biomes":[{"id":"minecraft:plains","value":{"temperature":0.8,"features":[],"spawners":[],"effects":0}}],
                  "biomeTags":{"sereneseasons:tropical_biomes":["minecraft:plains"],
-                   "relics:colossus":["minecraft:plains"],"c:is_forest":["minecraft:plains"],"c:is_river":["minecraft:plains"],
+                   "titan_relics:colossus":["minecraft:plains"],"c:is_forest":["minecraft:plains"],"c:is_river":["minecraft:plains"],
                    "other:unknown":["minecraft:plains"],"other:structure":["minecraft:plains"]},
                  "structure/colossus":{"biomes":"#other:structure"}}
                 """).getAsJsonObject();
@@ -52,7 +52,7 @@ public final class WorldLoadCheckTests {
         PlanningProvenance.remember(root,state,baseline);String original=Files.readString(file);
         check(PlanningProvenance.compare(root,state,changed)==PlanningProvenance.Match.RELEVANT_EQUIVALENT);
         PlanningProvenance.remember(root,state,changed);check(Files.readString(file).equals(original));
-        for(String key:List.of("relics:colossus","c:is_forest","c:is_river","other:structure")) {
+        for(String key:List.of("titan_relics:colossus","c:is_forest","c:is_river","other:structure")) {
             var invalid=changed.deepCopy();invalid.getAsJsonObject("biomeTags").remove(key);
             check(PlanningProvenance.compare(root,state,invalid)==PlanningProvenance.Match.DIFFERENT);
             check(PlanningSignature.differingSections(relevant,PlanningSignature.relevantProjection(invalid)).equals(List.of("biomeTags")));

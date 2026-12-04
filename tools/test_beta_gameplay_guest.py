@@ -25,7 +25,7 @@ def main():
         opt=guest/'options.txt';opt.write_text('\n'.join(line for line in opt.read_text().splitlines() if not line.startswith('soundCategory_master:'))+'\nsoundCategory_master:0.0\n')
         for config in run.glob('*log*.xml'):shutil.copy2(config,guest/config.name)
         text=(run/'client-args.txt').read_text().replace(run.as_posix(),guest.as_posix()).replace(str(run),str(guest)).replace('RelicMenuProbe',a.name).replace('RelicLoadProbe',a.name).replace('00000000000000000000000000000001','00000000000000000000000000000002')
-        argfile=guest/'client-args.txt';argfile.write_text('"-Drelics.acceptance.join='+str(a.port)+'"\n'+text)
+        argfile=guest/'client-args.txt';argfile.write_text('"-Dtitan_relics.acceptance.join='+str(a.port)+'"\n'+text)
         deadline=time.time()+180
         while not (run/('encounter-ready.txt' if iteration==0 else 'reload-ready.txt')).exists():
             if time.time()>deadline:raise RuntimeError('Host not ready: '+str(run))

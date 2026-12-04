@@ -14,9 +14,9 @@ public final class GameplayFixtures {
     private static final java.util.function.Predicate<net.minecraft.commands.CommandSourceStack> OPERATOR=source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
     private GameplayFixtures() { }
     public static void initialize() {
-        if (!Boolean.getBoolean("relics.gameplayFixtures")) return;
+        if (!Boolean.getBoolean("titan_relics.gameplayFixtures")) return;
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
-            Commands.literal("relicsfixture")
+            Commands.literal("titanrelicsfixture")
                 .requires(source -> RelicGameplay.ledger(source.getServer())!=null && OPERATOR.test(source))
                 .then(Commands.literal("site").then(Commands.argument("name", StringArgumentType.word())
                     .then(Commands.argument("spawner", BlockPosArgument.blockPos())

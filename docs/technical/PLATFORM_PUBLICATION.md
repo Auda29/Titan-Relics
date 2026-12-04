@@ -67,18 +67,26 @@ Moderation and first-project approval remain external platform decisions.
 
 ## Manual plan or recovery
 
-Open **Actions → Plan or publish platform versions → Run workflow**. Select the
-workflow ref containing the current uploader and enter an existing GitHub release
-tag. Leave `publish` false for a read-only plan. Set it true only to upload or
-resume/check that release. The same per-tag lock and receipt protection apply.
-The publisher code comes from the selected workflow ref; player files and notes
-always come from the requested published release. This allows current verification
-fixes to check an older release without moving its tag or replacing its JARs.
+Open **Actions → Plan or publish platform versions → Run workflow** and enter an
+existing GitHub release tag. Leave `publish` false for a read-only plan. Set it
+true to upload or resume/check that release. The same per-tag lock and receipt
+protection apply. The selected workflow ref supplies the publisher code. The
+requested published release supplies the player files and notes.
 
-Local read-only equivalent:
+Select `main` for current and future `titan_relics` releases with
+`titan-relics-*` JARs. To recheck or recover a pre-rename release
+(`v0.1.0-alpha.*` or `v1.0.0-beta.1` through `v1.0.0-beta.7`), use its
+historical tag as the workflow ref or local checkout. Those releases shipped
+mod ID `relics` and `relics-*` JARs. Beta 1 has a local uploader in its tagged
+checkout. Older Alpha tags predate the uploader, so verify their files against
+the corresponding tagged release contract.
+
+For a local read-only plan from `main`, set `TAG` to the published `titan_relics`
+release tag. Place its JARs and checksum manifest in `dist/platform-release`
+and save its release notes as `dist/platform-notes.md`.
 
 ```shell
-python3 tools/publish_platforms.py --tag v1.0.0-beta.1 --directory dist/public-beta-1.0.0 --notes docs/releases/1.0.0-beta.1.md --output build/platform-preparation/upload-plan.json
+python3 tools/publish_platforms.py --tag "$TAG" --directory dist/platform-release --notes dist/platform-notes.md --output build/platform-preparation/upload-plan.json
 ```
 
 For an authorized local upload, also pass `--execute --approved-tag <TAG>` and set

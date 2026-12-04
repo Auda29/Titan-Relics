@@ -22,9 +22,9 @@ from compile_worldgen import ROOT
 from smoke_server import Console
 
 
-def snapshot(run):
-    envelope = json.loads((run/'world/data/relics_distribution_v1.json').read_text())
-    assert envelope['version'] == 1
+def snapshot(run, mod_id):
+    envelope = json.loads((run/'world/data'/f'{mod_id}_distribution_v1.json').read_text())
+    assert envelope['version'] in (1, 2)
     assert hashlib.sha256(envelope['payload'].encode()).hexdigest() == envelope['sha256']
     return json.loads(envelope['payload'])
 
@@ -69,6 +69,10 @@ def main():
         parser.error('Timeout must be between 60 and 900 seconds per server launch')
     if len(set(args.seed)) != len(args.seed):
         parser.error('Each seed may occur only once per output directory')
+    with zipfile.ZipFile(artifact) as archive:
+        mod_id = json.loads(archive.read('fabric.mod.json'))['id']
+    if mod_id not in ('relics', 'titan_relics'):
+        parser.error(f'Expected a Relics player artifact, found mod ID {mod_id!r}')
     output.mkdir(parents=True, exist_ok=True)
     baseline = fixture/'console.log'
     baseline_messages = set()
@@ -98,9 +102,10 @@ def main():
         with zipfile.ZipFile(args.checks) as source:
             name = 'de/relics/ColossusSearchBootChecks.class'
             bytecode = source.read(name)
-        metadata = {'schemaVersion': 1, 'id': 'relics-colossus-search-boot-checks',
+        probe_prefix = mod_id.replace('_', '-')
+        metadata = {'schemaVersion': 1, 'id': f'{probe_prefix}-colossus-search-boot-checks',
                 'version': '1', 'environment': 'server', 'entrypoints': {'main': ['de.relics.ColossusSearchBootChecks']},
-                'depends': {'minecraft': '1.21.1', 'relics': '*', 'fabric-lifecycle-events-v1': '*'}}
+                'depends': {'minecraft': '1.21.1', mod_id: '*', 'fabric-lifecycle-events-v1': '*'}}
         if diagnostic.exists():
             with zipfile.ZipFile(diagnostic) as previous:
                 assert previous.read(name) == bytecode and json.loads(previous.read('fabric.mod.json')) == metadata
@@ -137,14 +142,17 @@ def main():
                 for source in sorted((fixture/'mods').glob('*.jar')):
                     with zipfile.ZipFile(source) as archive:
                         metadata = json.loads(archive.read('fabric.mod.json'))
-                    if metadata['id'] == 'relics' or metadata['id'].startswith('relics-'):
+                        bundled_titan_relics = 'de/relics/RelicWorldgen.class' in archive.namelist()
+                    fixture_mod_id = metadata['id']
+                    if (bundled_titan_relics or fixture_mod_id in ('relics', 'titan_relics')
+                            or fixture_mod_id.startswith(('relics-', 'titan-relics-'))):
                         continue
                     shutil.copy2(source, run/'mods'/source.name)
                 shutil.copy2(artifact, run/'mods'/artifact.name)
                 if diagnostic:
                     shutil.copy2(diagnostic, run/'mods'/diagnostic.name)
                 shutil.copytree(fixture/'config', run/'config')
-                defaults = run/'config/relics-distribution.json'
+                defaults = run/'config'/f'{mod_id}-distribution.json'
                 if defaults.exists():
                     defaults.rename(defaults.with_suffix('.fixture.json'))
                 families = {name: dict(mode='LANDSCAPES', selected=[]) for name in
@@ -164,7 +172,7 @@ def main():
                 report['runs'].append(item)
             original = item['launches'][0]['snapshot'] if item['launches'] else None
             if original is not None:
-                assert snapshot(run) == original and item['last_exit_code'] == 0
+                assert snapshot(run, mod_id) == original and item['last_exit_code'] == 0
                 for iteration in range(len(item['launches'])):
                     known, errors = classify_errors((run/f'console-{iteration}.log').read_text().splitlines())
                     assert not errors, errors
@@ -178,7 +186,7 @@ def main():
                 try:
                     console.wait(r'Done \(', timeout=args.timeout)
                     while True:
-                        current = snapshot(run)
+                        current = snapshot(run, mod_id)
                         if current.get('unique') or current.get('unavailable'):
                             break
                         if process.poll() is not None:

@@ -32,7 +32,7 @@ public class NaturalInteriorChecks implements ModInitializer {
     }
     @SuppressWarnings("unchecked") private static void check(ServerLevel level,boolean mutate) {
         try {
-            Path config=Path.of(System.getProperty("relics.interior.testConfig"));
+            Path config=Path.of(System.getProperty("titan_relics.interior.testConfig"));
             boolean restarted=Files.exists(config.resolveSibling("mutated.txt"));
             JsonArray rows=JsonParser.parseString(Files.readString(config)).getAsJsonArray();
             JsonArray proof=new JsonArray();
@@ -126,7 +126,7 @@ public class NaturalInteriorChecks implements ModInitializer {
                     } else if(role.equals("colossus_vault") || role.equals("colossus_trial_spawner")) {
                         var be=chunk.getBlockEntity(p);if(be==null)throw new AssertionError("Encounter block absent");
                         String nbt=be.saveWithFullMetadata(level.registryAccess()).toString();
-                        if(role.equals("colossus_vault") && !nbt.contains("relics:colossus_key"))throw new AssertionError("Vault key not configured");
+                        if(role.equals("colossus_vault") && !nbt.contains("titan_relics:colossus_key"))throw new AssertionError("Vault key not configured");
                         if(!RelicGameplay.ledger(level.getServer()).state.sites.containsKey(cert.site()))throw new AssertionError("Natural trial registration missing");
                     } else if(role.equals("tower_enderman_spawn")) {
                         UUID uuid=UUID.nameUUIDFromBytes(action.getBytes(StandardCharsets.UTF_8));var entity=level.getEntity(uuid);

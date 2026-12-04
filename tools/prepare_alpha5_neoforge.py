@@ -50,8 +50,8 @@ def native_java(name: str,text: str,minecraft: str,test=False):
     if name=='TreeAnimals.java':
         text=text.replace('mob.finalizeSpawn(level,','net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(mob,level,')
     if name=='RelicGameplay.java' and minecraft in ('26.2','1.21.11','26.3'):
-        text=text.replace('data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY).getListOrEmpty("relics:delivery_receipts")',
-            'data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY).getCompoundOrEmpty("relics:delivery_receipts").getListOrEmpty("value")')
+        text=text.replace('data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY).getListOrEmpty("titan_relics:delivery_receipts")',
+            'data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY).getCompoundOrEmpty("titan_relics:delivery_receipts").getListOrEmpty("value")')
     if test:
         text=text.replace(' implements ModInitializer','').replace('@Override public void onInitialize()', 'public void onInitialize()')
         text=text.replace('package de.relics;', 'package de.relics.validation;\nimport de.relics.*;')
@@ -132,36 +132,36 @@ def modern_recipe_packet(text):
     return text.replace('full_update_packet_roundtrip=true\\n','full_update_packet_roundtrip=true\\nrecipe_book_packet_roundtrip=true\\n')
 
 
-def metadata(minecraft,mod='relics'):
+def metadata(minecraft,mod='titan_relics'):
     target=TARGETS[minecraft]
     litho_range=target.get('litho_range',f"[{target.get('litho_version','1.8.0')}]")
-    if mod=='relics':
+    if mod=='titan_relics':
         return f'''modLoader="javafml"
 loaderVersion="[1,)"
 license="{LICENSE}"
 [[mods]]
-modId="relics"
+modId="titan_relics"
 version="{VERSION}"
 displayName="Titan Relics"
 authors="Auda29"
 description="Alpha 5 relic structures, exploration and finite personal rewards."
 [[mixins]]
-config="relics.mixins.json"
+config="titan_relics.mixins.json"
 [[mixins]]
-config="relics.client.mixins.json"
-[[dependencies.relics]]
+config="titan_relics.client.mixins.json"
+[[dependencies.titan_relics]]
 modId="minecraft"
 type="required"
 versionRange="[{minecraft}]"
 ordering="NONE"
 side="BOTH"
-[[dependencies.relics]]
+[[dependencies.titan_relics]]
 modId="neoforge"
 type="required"
 versionRange="[{target['neo']},)"
 ordering="NONE"
 side="BOTH"
-[[dependencies.relics]]
+[[dependencies.titan_relics]]
 modId="lithostitched"
 type="required"
 versionRange="{litho_range}"
@@ -178,7 +178,7 @@ displayName="Isolated Relic port checks, not for players"
 [[mixins]]
 config="animal-probe.mixins.json"
 [[dependencies.relics_port_checks]]
-modId="relics"
+modId="titan_relics"
 type="required"
 versionRange="[{VERSION}]"
 ordering="AFTER"
@@ -207,12 +207,12 @@ def prepare(minecraft):
         with zipfile.ZipFile(bundle) as archive:archive.extractall(output/'resources')
     resources=output/'resources';(resources/'fabric.mod.json').unlink()
     path=resources/'META-INF/neoforge.mods.toml';path.parent.mkdir(parents=True,exist_ok=True);path.write_text(metadata(minecraft),encoding='utf-8',newline='\n')
-    for path in resources.glob('relics.*integration.json'):
-        manifest=json.loads(path.read_bytes());manifest['compatibility_target']=minecraft;manifest['loader']='neoforge';manifest['protection_storage']='neoforge:attachments/relics:placed_cells/sections'
+    for path in resources.glob('titan_relics.*integration.json'):
+        manifest=json.loads(path.read_bytes());manifest['compatibility_target']=minecraft;manifest['loader']='neoforge';manifest['protection_storage']='neoforge:attachments/titan_relics:placed_cells/sections'
         path.write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
-    mixins=json.loads((resources/'relics.mixins.json').read_bytes())
+    mixins=json.loads((resources/'titan_relics.mixins.json').read_bytes())
     if not legacy:mixins['compatibilityLevel']='JAVA_25'
-    (resources/'relics.mixins.json').write_text(json.dumps(mixins,indent=2)+'\n',encoding='utf-8')
+    (resources/'titan_relics.mixins.json').write_text(json.dumps(mixins,indent=2)+'\n',encoding='utf-8')
     pack=json.loads((resources/'pack.mcmeta').read_bytes());pack['pack']['description']='Relic Mod Alpha 5.0 for NeoForge '+minecraft
     (resources/'pack.mcmeta').write_text(json.dumps(pack,indent=2)+'\n',encoding='utf-8')
     sources=[]

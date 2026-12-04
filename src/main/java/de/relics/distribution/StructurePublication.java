@@ -16,7 +16,7 @@ public final class StructurePublication {
         return WorldgenGate.resume(generated,chunk->{
             if(publish==null) {
                 if(WARNED.compareAndSet(false,true))
-                    org.slf4j.LoggerFactory.getLogger("relics/distribution").warn("Structure-start publication was not captured; skipping relic surface filtering");
+                    org.slf4j.LoggerFactory.getLogger("titan_relics/distribution").warn("Structure-start publication was not captured; skipping relic surface filtering");
                 return CompletableFuture.completedFuture(chunk);
             }
             return WorldgenGate.resume(filter.apply(chunk),apply->{

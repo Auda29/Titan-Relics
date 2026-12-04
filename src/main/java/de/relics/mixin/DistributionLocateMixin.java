@@ -21,7 +21,7 @@ public abstract class DistributionLocateMixin {
         var runtime=DistributionRuntime.get(source.getLevel());if(runtime==null)return;
         var registry=source.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         var matching=registry.listElements().filter(requested).toList();
-        if(matching.isEmpty() || matching.stream().anyMatch(h->!h.key().identifier().getNamespace().equals("relics")))return;
+        if(matching.isEmpty() || matching.stream().anyMatch(h->!h.key().identifier().getNamespace().equals("titan_relics")))return;
         BlockPos origin=BlockPos.containing(source.getPosition());long started=System.nanoTime();
         source.sendSuccess(()->Component.literal("Relikt-Standort wird geprüft. Die Suche läuft im Hintergrund."),false);
         runtime.locate(requested,origin).whenComplete((site,error)->source.getServer().execute(()->{

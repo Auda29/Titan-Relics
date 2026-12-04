@@ -7,18 +7,20 @@ README und Veröffentlichungsentwürfe verwenden die gewählte Bezeichnung.
 Der Nutzer hat diese beiden Projektadressen mit dem Slug `titan-relics` gemeldet:
 [Modrinth](https://modrinth.com/project/titan-relics) und
 [CurseForge-Vorschau](https://www.curseforge.com/minecraft/mc-mods/titan-relics/preview).
-Die anonyme Prüfung zeigt noch "Project not found" beziehungsweise 404.
+Bei der damaligen anonymen Prüfung erschienen "Project not found" und 404.
 Projektinhaber, Moderationsstatus und öffentliche Freigabe sind damit nicht
 unabhängig bestätigt. Das ist keine allgemeine Prüfung auf Namenskollisionen;
 die früheren Suchbefunde unten betreffen andere Vorschläge.
 
-Technischer Mod-ID-/Save-Namensraum bleibt `relics`. Der Nutzer hat das Repository in
-[Auda29/Titan-Relics](https://github.com/Auda29/Titan-Relics) umbenannt und
-öffentlich freigegeben; aktive Links und Git-Remote sind angepasst. Vorhandene
-JAR-Dateinamen und veröffentlichte Alpha-Artefakte bleiben erhalten. Die
-Anzeigenamen in den aktuellen Fabric-/NeoForge-Produktionsmetadaten lauten
-jetzt Titan Relics. Die Source-Kandidatenversion ist `0.1.0-beta.1`; es gibt
-noch keinen entsprechenden Tag oder öffentlichen Release.
+Die Mod-ID und der Namensraum für Ressourcen, Registry-Einträge und
+Weltdaten lauten `titan_relics`. Damit entfällt die Kollision mit
+SSKirillSS’ Mod Relics. Die Java-Pakete liegen unter `de.relics`.
+Neue Builds heißen `titan-relics-<Version>+mc<Minecraft>.jar` für Fabric
+und `titan-relics-<Version>+mc<Minecraft>-neoforge.jar` für NeoForge.
+Für die umbenannten Builds ist eine neue Welt erforderlich. Bestehende
+Beta-1–7-Welten benötigen ihre ursprüngliche Mod-Installation.
+Das öffentliche Repository heißt
+[Auda29/Titan-Relics](https://github.com/Auda29/Titan-Relics).
 
 ## Frühere Vorschläge
 
@@ -86,7 +88,7 @@ Diese Links sind Suchhilfen, keine registrierten Projektseiten.
 
 Anzeigename, Beschreibung, Icon, Plattform-Slugs, README und Release-Titel
 gemeinsam anpassen. Bestehende Repository-/Downloadlinks erst ändern, wenn
-die neuen Ziele tatsächlich existieren. Mod-ID, Registry-IDs, Datenpfade,
-gespeicherte Pläne und alte Dateinamen nicht allein für das Branding umbenennen.
+die neuen Ziele tatsächlich existieren. Die technische Umbenennung
+behebt die Kollision mit Relics.
 Vor Veröffentlichung exakten Titel und gewünschten Slug direkt auf beiden
 Plattformen erneut prüfen. Eine rechtliche Namensfreigabe wird hier nicht behauptet.

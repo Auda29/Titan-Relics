@@ -14,7 +14,7 @@ def main():
         *[str(ROOT/'src/test/java/de/relics'/s) for s in ('TreeAnimalChecks.java','TreeAnimalProbeMixin.java')]],check=True)
     with zipfile.ZipFile(run/'mods/animal-checks.jar','w') as z:
         for f in classes.rglob('*.class'):z.write(f,f.relative_to(classes).as_posix())
-        z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'tree-animal-checks','version':'1','environment':'server','mixins':['animal-probe.mixins.json'],'entrypoints':{'main':['de.relics.TreeAnimalChecks']},'depends':{'relics':'*'}}))
+        z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'tree-animal-checks','version':'1','environment':'server','mixins':['animal-probe.mixins.json'],'entrypoints':{'main':['de.relics.TreeAnimalChecks']},'depends':{'titan_relics':'*'}}))
         z.writestr('animal-probe.mixins.json',json.dumps({'required':True,'package':'de.relics.testmixin','compatibilityLevel':'JAVA_25','mixins':['TreeAnimalProbeMixin'],'injectors':{'defaultRequire':1}}))
     for f in [artifact,ROOT/'build/worldgen-dependencies/fabric-api-0.161.0+26.2.jar',ROOT/'build/worldgen-dependencies/lithostitched-1.8.0-fabric-26.2.jar']:shutil.copy2(f,run/'mods'/f.name)
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]

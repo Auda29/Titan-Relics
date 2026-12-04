@@ -7,8 +7,8 @@ import org.slf4j.LoggerFactory;
 
 /** Optional evidence for diagnosing drift and comparing released full signatures. */
 public final class PlanningProvenance {
-    public static final String FILE="data/relics_planning_environment_v1.json";
-    private static final org.slf4j.Logger LOG=LoggerFactory.getLogger("relics/distribution");
+    public static final String FILE="data/titan_relics_planning_environment_v1.json";
+    private static final org.slf4j.Logger LOG=LoggerFactory.getLogger("titan_relics/distribution");
     public enum Match { EXACT, RELEVANT_EQUIVALENT, DIFFERENT }
     private PlanningProvenance() { }
 
@@ -67,7 +67,7 @@ public final class PlanningProvenance {
             JsonObject evidence=new JsonObject();evidence.addProperty("version",1);evidence.addProperty("fingerprint",hash);
             evidence.add("signature",signature);
             Files.createDirectories(file.getParent());
-            temporary=Files.createTempFile(file.getParent(),"relics-environment-",".pending");
+            temporary=Files.createTempFile(file.getParent(),"titan_relics-environment-",".pending");
             Files.writeString(temporary,evidence.toString(),StandardCharsets.UTF_8);
             Files.move(temporary,file,StandardCopyOption.ATOMIC_MOVE);
         }catch(Exception error){LOG.warn("Cannot store optional relic planning evidence at {}",file,error);}

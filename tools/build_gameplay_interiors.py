@@ -81,7 +81,7 @@ class Builder:
         path=self.out/(self.stem+'.schem')
         path.write_bytes(encode_schematic(self.blocks,self.root['size'],self.root['DataVersion'],[0,0,0]))
         manifest=convert(path,path.with_suffix('.nbt'),'omit',32)
-        sidecar={'schema_version':1,'structure_id':'relics:'+self.name,'asset_version':self.stem,
+        sidecar={'schema_version':1,'structure_id':'titan_relics:'+self.name,'asset_version':self.stem,
                  'source_nbt':path.with_suffix('.nbt').relative_to(ROOT).as_posix(),
                  'source_sha256':digest(path.with_suffix('.nbt')),'size':self.root['size'],
                  'ground_y':self.a['ground_y'],'coordinate_space':'raw_template','source_facing':'north',

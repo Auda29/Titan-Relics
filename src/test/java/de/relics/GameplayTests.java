@@ -71,7 +71,7 @@ public final class GameplayTests {
         var patterns = new net.minecraft.core.MappedRegistry<>(net.minecraft.core.registries.Registries.TRIM_PATTERN,
                 com.mojang.serialization.Lifecycle.stable());
         var monolith = net.minecraft.world.item.equipment.trim.TrimPattern.DIRECT_CODEC.parse(JsonOps.INSTANCE,
-                JsonParser.parseString(Files.readString(resources.resolve("data/relics/trim_pattern/monolith.json")))).getOrThrow();
+                JsonParser.parseString(Files.readString(resources.resolve("data/titan_relics/trim_pattern/monolith.json")))).getOrThrow();
         net.minecraft.core.Registry.register(patterns,RelicItems.id("monolith"),monolith);
         registries.add(patterns.freeze());
         var access = new RegistryAccess.ImmutableRegistryAccess(registries).freeze();
@@ -87,7 +87,7 @@ public final class GameplayTests {
             var keyMethod = entry.getClass().getDeclaredMethod("key"); keyMethod.setAccessible(true);
             var initializerMethod = entry.getClass().getDeclaredMethod("initializer"); initializerMethod.setAccessible(true);
             var key = (net.minecraft.resources.ResourceKey<?>)keyMethod.invoke(entry);
-            if (key.identifier().getNamespace().equals("relics") || needed.contains(key.identifier().toString()))
+            if (key.identifier().getNamespace().equals("titan_relics") || needed.contains(key.identifier().toString()))
                 addInitializer(selected, key, initializerMethod.invoke(entry));
         }
         selected.build(access)
@@ -155,7 +155,7 @@ public final class GameplayTests {
             check(repair.getRemainingItems(magnetInput(magnet)).stream().allMatch(ItemStack::isEmpty), "No magnet remainder");
         }
         for (String id : List.of("machine_core_recharge", "salvage_magnet_repair", "monolith_template_copy")) {
-            Recipe<?> recipe = Recipe.CODEC.parse(ops, JsonParser.parseString(Files.readString(resources.resolve("data/relics/recipe/" + id + ".json")))).getOrThrow();
+            Recipe<?> recipe = Recipe.CODEC.parse(ops, JsonParser.parseString(Files.readString(resources.resolve("data/titan_relics/recipe/" + id + ".json")))).getOrThrow();
             check(recipe != null, "Actual 26.2 recipe resource decodes: " + id);
             if (id.equals("monolith_template_copy")) {
                 var input = CraftingInput.of(3,3,List.of(stack(Items.DIAMOND),stack(RelicItems.MONOLITH_TEMPLATE),stack(Items.DIAMOND),
@@ -168,7 +168,7 @@ public final class GameplayTests {
         }
         for (String id : List.of("trial_key", "vault_core")) {
             var table = net.minecraft.world.level.storage.loot.LootTable.DIRECT_CODEC.parse(ops,
-                    JsonParser.parseString(Files.readString(resources.resolve("data/relics/loot_table/gameplay/" + id + ".json")))).getOrThrow();
+                    JsonParser.parseString(Files.readString(resources.resolve("data/titan_relics/loot_table/gameplay/" + id + ".json")))).getOrThrow();
             check(table != null, "Fixed reward table decodes with actual 26.2 loot codec");
         }
         ItemStack pending = stack(Items.FILLED_MAP); pending.set(RelicItems.MAP_ORIGIN, "origin-test");
@@ -192,7 +192,7 @@ public final class GameplayTests {
         copied = cloning.assemble(mapInput);
         check(copied.get(DataComponents.MAP_ID).id()==42 && "origin-test".equals(copied.get(RelicItems.MAP_ORIGIN)), "Resolved copies share map ID and origin");
         var smithing = (net.minecraft.world.item.crafting.SmithingTrimRecipe)Recipe.CODEC.parse(ops,
-                JsonParser.parseString(Files.readString(resources.resolve("data/relics/recipe/monolith_armor_trim.json")))).getOrThrow();
+                JsonParser.parseString(Files.readString(resources.resolve("data/titan_relics/recipe/monolith_armor_trim.json")))).getOrThrow();
         for (var armor : List.of(Items.LEATHER_HELMET,Items.LEATHER_CHESTPLATE,Items.LEATHER_LEGGINGS,Items.LEATHER_BOOTS)) {
             ItemStack base = stack(armor); base.set(DataComponents.CUSTOM_NAME,Component.literal("Kept armor"));
             var smithingInput = new net.minecraft.world.item.crafting.SmithingRecipeInput(stack(RelicItems.MONOLITH_TEMPLATE),base,stack(Items.AMETHYST_SHARD));

@@ -21,13 +21,13 @@ def fixture_jar(path, loader, game, version=VERSION, major=None, class_name='de/
     """Synthetic metadata/class headers exercise the release gate, not Minecraft runtime behavior."""
     with zipfile.ZipFile(path, 'w') as archive:
         if loader == 'fabric':
-            archive.writestr('fabric.mod.json', json.dumps({'id': 'relics', 'version': version,
+            archive.writestr('fabric.mod.json', json.dumps({'id': 'titan_relics', 'version': version,
                 'depends': {'minecraft': '~26.2' if game == '26.2' else game}}))
         else:
             archive.writestr('META-INF/neoforge.mods.toml', f'''[[mods]]
-modId="relics"
+modId="titan_relics"
 version="{version}"
-[[dependencies.relics]]
+[[dependencies.titan_relics]]
 modId="minecraft"
 versionRange="[{game}]"
 ''')
@@ -83,7 +83,7 @@ class ReleaseTests(unittest.TestCase):
         import tomllib
         resources = self.root / 'resources'
         resources.mkdir()
-        (resources / 'fabric.mod.json').write_text(json.dumps({'id': 'relics', 'version': VERSION}))
+        (resources / 'fabric.mod.json').write_text(json.dumps({'id': 'titan_relics', 'version': VERSION}))
         newer = '0.1.0-alpha.5.0.4'
         with patch.dict(os.environ, {'RELICS_RELEASE_VERSION': newer}):
             self.assertEqual(release_version(VERSION), newer)
@@ -242,7 +242,7 @@ class ReleaseTests(unittest.TestCase):
         }
         for mc, expected_range in expected_neo.items():
             parsed = tomllib.loads(neo.metadata(mc))
-            deps = {d['modId']: d for d in parsed['dependencies']['relics']}
+            deps = {d['modId']: d for d in parsed['dependencies']['titan_relics']}
             self.assertEqual(deps['lithostitched']['versionRange'], expected_range, mc)
 
 

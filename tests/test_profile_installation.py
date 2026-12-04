@@ -20,7 +20,7 @@ from relic_catalog import ASSETS
 
 class InstallationGateTests(unittest.TestCase):
     def setUp(self):
-        instances = [{"structure": "relics:" + name, "bounding_box_matches": True,
+        instances = [{"structure": "titan_relics:" + name, "bounding_box_matches": True,
                       "missing_chunks": [], "incomplete_chunks": [], "checked_blocks": 1000,
                       "mismatch_count": 0} for name in ASSETS]
         self.natural = {"passed": True, "exit_code": 0, "blocking_log_errors": [],
@@ -37,16 +37,18 @@ class InstallationGateTests(unittest.TestCase):
             profile=root/'profile';mods=profile/'mods';mods.mkdir(parents=True)
             save=profile/'saves'/'existing';save.mkdir(parents=True)
             (save/'preserve.txt').write_bytes(b'unchanged save')
-            def jar(path,mod_id):
+            def jar(path,mod_id,**metadata):
                 with zipfile.ZipFile(path,'w') as archive:
-                    archive.writestr('fabric.mod.json',json.dumps({'id':mod_id}))
-            old=mods/'relics-old.jar';jar(old,'relics');old_bytes=old.read_bytes()
+                    archive.writestr('fabric.mod.json',json.dumps({'id':mod_id,**metadata}))
+            old=mods/'titan-relics-old.jar';jar(old,'titan_relics');old_bytes=old.read_bytes()
+            legacy=mods/'legacy-titan.jar';jar(legacy,'relics',entrypoints={'main':['de.relics.RelicWorldgen']})
+            foreign=mods/'relics-mod.jar';jar(foreign,'relics');foreign_bytes=foreign.read_bytes()
             jar(mods/'fabric-api.jar','fabric-api');jar(mods/'lithostitched.jar','lithostitched')
             resources=root/'src/main/resources';resources.mkdir(parents=True)
             version='0.1.0-alpha.4.9'
             (resources/'fabric.mod.json').write_text(json.dumps({'version':version}))
             dist=root/'dist';dist.mkdir()
-            artifact=dist/f'relics-{version}+mc26.2.jar';jar(artifact,'relics')
+            artifact=dist/f'titan-relics-{version}+mc26.2.jar';jar(artifact,'titan_relics')
             artifacts=[{'file':artifact.name,'sha256':hashlib.sha256(artifact.read_bytes()).hexdigest()}]
             natural=copy.deepcopy(self.natural)
             for instance in natural['world_blocks']['instances']:instance['mismatch_kinds']={}
@@ -64,6 +66,8 @@ class InstallationGateTests(unittest.TestCase):
                 sp.write_text(json.dumps(showcase))
                 self.assertEqual(installer.main(),0)
             self.assertFalse(old.exists())
+            self.assertFalse(legacy.exists())
+            self.assertEqual(foreign.read_bytes(),foreign_bytes)
             self.assertEqual((mods/artifact.name).read_bytes(),artifact.read_bytes())
             backup=next((root/'build/profile-backups').iterdir())
             self.assertEqual((backup/old.name).read_bytes(),old_bytes)
@@ -85,7 +89,7 @@ class InstallationGateTests(unittest.TestCase):
 
     def test_missing_rock_variant_cannot_be_overridden(self):
         self.natural["world_blocks"]["instances"] = [i for i in self.natural["world_blocks"]["instances"]
-                                                       if i["structure"] != "relics:titan_skull_rock"]
+                                                       if i["structure"] != "titan_relics:titan_skull_rock"]
         with self.assertRaisesRegex(ValueError, "missing/incomplete"):
             validate_reports(self.natural, self.showcase, True)
 

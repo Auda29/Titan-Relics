@@ -16,7 +16,7 @@ public final class MaintenanceRecipe extends ShapedRecipe {
     public static final RecipeSerializer<MaintenanceRecipe> CORE=serializer(true),MAGNET=serializer(false);
     private final boolean core;
     public MaintenanceRecipe(boolean core) {
-        super("relics",CraftingBookCategory.MISC,pattern(core),new ItemStack(core?RelicItems.MACHINE_CORE:RelicItems.SALVAGE_MAGNET),true);
+        super("titan_relics",CraftingBookCategory.MISC,pattern(core),new ItemStack(core?RelicItems.MACHINE_CORE:RelicItems.SALVAGE_MAGNET),true);
         this.core=core;
     }
     private static ShapedRecipePattern pattern(boolean core) {

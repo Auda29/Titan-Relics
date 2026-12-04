@@ -40,7 +40,7 @@ def supported_blocks(blocks, contract):
         return result, natural_size(contract), {
             'method': 'embedded-art-native-terrain-v1', 'contact_mode': 'embedded_art',
             'vertical_padding': pad, 'horizontal_padding': TOE_RADIUS,
-            'runtime_processor': 'relics:terrain_support', 'feature_protection': 'relics:placed_cells',
+            'runtime_processor': 'titan_relics:terrain_support', 'feature_protection': 'titan_relics:placed_cells',
             'ground_y': ground + pad, 'bottom_below_ground': 0,
             'supported_columns': 0, 'added_blocks': 0, 'toe_blocks': 0, 'toe_columns': 0,
             **({'buried_clip_y': floor + pad, 'omitted_buried_cells': len(blocks)-len(result)}
@@ -92,8 +92,8 @@ def supported_blocks(blocks, contract):
                 added+=1;toe_blocks+=1
     size = natural_size(contract)
     return result, size, {'method': POLICY, 'vertical_padding': pad, 'horizontal_padding': TOE_RADIUS,
-                          'runtime_processor': 'relics:terrain_support',
-                          'feature_protection': 'relics:placed_cells',
+                          'runtime_processor': 'titan_relics:terrain_support',
+                          'feature_protection': 'titan_relics:placed_cells',
                          'toe_blocks':toe_blocks, 'toe_columns':len(tops),
                          'ground_y': ground + pad, 'bottom_below_ground': ground - bottom,
                          'supported_columns': len(columns), 'added_blocks': added}

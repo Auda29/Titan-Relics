@@ -31,7 +31,7 @@ public final class RelicItems {
             SmithingTemplateItem.createArmorTrimTemplate(properties("monolith_armor_trim_smithing_template")));
 
     private RelicItems() { }
-    public static Identifier id(String path) { return Identifier.fromNamespaceAndPath("relics", path); }
+    public static Identifier id(String path) { return Identifier.fromNamespaceAndPath("titan_relics", path); }
     private static Item.Properties properties(String name) {
         return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(name))).rarity(Rarity.RARE);
     }

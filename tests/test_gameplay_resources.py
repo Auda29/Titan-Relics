@@ -16,7 +16,7 @@ class GameplayResourceTests(unittest.TestCase):
     def test_original_art_generator_reproduces_committed_assets(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            with patch.object(art, 'ROOT', root), patch.object(art, 'ASSETS', root / 'relics'):
+            with patch.object(art, 'ROOT', root), patch.object(art, 'ASSETS', root / 'titan_relics'):
                 art.generate()
             files = list(root.rglob('*'))
             self.assertTrue(files)
@@ -33,7 +33,7 @@ class GameplayResourceTests(unittest.TestCase):
                         self.assertEqual(hashlib.sha256(generated.read_bytes()).hexdigest(), hashlib.sha256(committed.read_bytes()).hexdigest())
 
     def test_item_sprites_models_and_states_have_complete_references(self):
-        assets = ROOT / 'src/main/resources/assets/relics'
+        assets = ROOT / 'src/main/resources/assets/titan_relics'
         for base in art.SPRITES:
             variants = ['', '_partial', '_empty'] if base in ('machine_core','salvage_magnet') else ['']
             hashes = set()
@@ -45,10 +45,10 @@ class GameplayResourceTests(unittest.TestCase):
                         self.assertEqual(image.size, (16,16)); self.assertEqual(image.mode, 'RGBA')
                         hashes.add(hashlib.sha256(image.tobytes()).hexdigest())
                     item = json.loads((assets / 'items' / f'{name}.json').read_text())
-                    self.assertEqual(item['model'], {'type':'minecraft:model','model':f'relics:item/{name}'})
+                    self.assertEqual(item['model'], {'type':'minecraft:model','model':f'titan_relics:item/{name}'})
                     model = json.loads((assets / 'models/item' / f'{name}.json').read_text())
                     self.assertEqual(model['parent'], 'minecraft:item/generated')
-                    self.assertEqual(model['textures']['layer0'], f'relics:item/{name}')
+                    self.assertEqual(model['textures']['layer0'], f'titan_relics:item/{name}')
             self.assertEqual(len(hashes),len(variants), 'Icon states must actually differ')
 
     def test_trim_atlas_is_additive_and_masks_use_palette_keys(self):
@@ -69,14 +69,14 @@ class GameplayResourceTests(unittest.TestCase):
 
     def test_translations_match_and_recipes_do_not_add_unapproved_construction(self):
         resources = ROOT / 'src/main/resources'
-        en = json.loads((resources/'assets/relics/lang/en_us.json').read_text(encoding='utf-8'))
-        de = json.loads((resources/'assets/relics/lang/de_de.json').read_text(encoding='utf-8'))
+        en = json.loads((resources/'assets/titan_relics/lang/en_us.json').read_text(encoding='utf-8'))
+        de = json.loads((resources/'assets/titan_relics/lang/de_de.json').read_text(encoding='utf-8'))
         self.assertEqual(set(en),set(de))
-        self.assertEqual(de['item.relics.machine_core'],'Maschinenkern')
-        self.assertEqual(de['item.relics.salvage_magnet'],'Bergungsmagnet')
-        self.assertEqual({p.stem for p in (resources/'data/relics/recipe').glob('*.json')},
+        self.assertEqual(de['item.titan_relics.machine_core'],'Maschinenkern')
+        self.assertEqual(de['item.titan_relics.salvage_magnet'],'Bergungsmagnet')
+        self.assertEqual({p.stem for p in (resources/'data/titan_relics/recipe').glob('*.json')},
                          {'machine_core_recharge','salvage_magnet_repair','monolith_template_copy','monolith_armor_trim'})
-        self.assertEqual(json.loads((resources/'data/relics/recipe/monolith_template_copy.json').read_text())['pattern'],['DTD','DCD','DDD'])
+        self.assertEqual(json.loads((resources/'data/titan_relics/recipe/monolith_template_copy.json').read_text())['pattern'],['DTD','DCD','DDD'])
 
     def test_trim_stays_on_native_equipment_and_off_transparent_openings(self):
         # Native 26.2 baked meshes and equipment alpha were extracted separately
@@ -85,7 +85,7 @@ class GameplayResourceTests(unittest.TestCase):
         self.assertEqual(len(evidence['faces']),60)
         self.assertEqual({f['slot'] for f in evidence['faces']},{'head','chest','legs','feet'})
         for kind,opaque in evidence['opaque_uv'].items():
-            mask=Image.open(ROOT/'src/main/resources/assets/relics/textures/trims/entity'/kind/'monolith.png').convert('RGBA')
+            mask=Image.open(ROOT/'src/main/resources/assets/titan_relics/textures/trims/entity'/kind/'monolith.png').convert('RGBA')
             visible={y*64+x for y in range(32) for x in range(64) if mask.getpixel((x,y))[3]}
             self.assertTrue(visible<=set(opaque),kind+' paints transparent native armor')
             relevant=[f for f in evidence['faces'] if (f['slot']=='legs')==(kind=='humanoid_leggings')]
@@ -101,9 +101,9 @@ class GameplayResourceTests(unittest.TestCase):
         self.assertNotIn('fabric-creative-tab-api-v1',legacy['depends'])
 
     def test_fixed_reward_tables_have_no_extra_rolls_or_random_functions(self):
-        resources=ROOT/'src/main/resources/data/relics/loot_table/gameplay'
+        resources=ROOT/'src/main/resources/data/titan_relics/loot_table/gameplay'
         for name,item in [('trial_key','colossus_key'),('vault_core','machine_core')]:
             table=json.loads((resources/f'{name}.json').read_text())
-            self.assertEqual(table,{'type':'minecraft:generic','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':f'relics:{item}'}]}]})
+            self.assertEqual(table,{'type':'minecraft:generic','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':f'titan_relics:{item}'}]}]})
 
 if __name__ == '__main__': unittest.main()

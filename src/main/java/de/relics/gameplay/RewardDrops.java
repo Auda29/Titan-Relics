@@ -17,7 +17,7 @@ import static de.relics.gameplay.GameplayLedger.*;
 
 /** One saved, personal world entity per reward; pickup commits the existing player receipt. */
 public final class RewardDrops {
-    private static final Logger LOG=LoggerFactory.getLogger("relics/reward-drops");
+    private static final Logger LOG=LoggerFactory.getLogger("titan_relics/reward-drops");
     private static final AttachmentType<String> ID=AttachmentRegistry.create(RelicItems.id("reward_drop"),b->b.persistent(Codec.STRING));
     private static final Map<ServerLevel,Set<UUID>> LOADED=new HashMap<>();
     private RewardDrops() { }

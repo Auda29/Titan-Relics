@@ -10,7 +10,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-@Mod("relics")
+@Mod("titan_relics")
 public final class RelicWorldgen {
     public static final net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<TerrainSupportProcessor> TERRAIN_SUPPORT=()->TerrainSupportProcessor.CODEC;
     public RelicWorldgen(IEventBus modBus) {
@@ -21,9 +21,9 @@ public final class RelicWorldgen {
     }
     private void register(RegisterEvent event) {
         if(event.getRegistryKey().equals(Registries.ITEM))RelicItems.registerItems();
-        event.register(Registries.STRUCTURE_PROCESSOR,ResourceLocation.fromNamespaceAndPath("relics","terrain_support"),()->TERRAIN_SUPPORT);
-        event.register(LithostitchedRegistries.PLACEMENT_CONDITION_TYPE,ResourceLocation.fromNamespaceAndPath("relics","separated"),()->SeparatedPlacementCondition.CODEC);
-        event.register(LithostitchedRegistries.PLACEMENT_CONDITION_TYPE,ResourceLocation.fromNamespaceAndPath("relics","all_grid"),()->AllGridPlacementCondition.CODEC);
-        event.register(LithostitchedRegistries.PLACEMENT_CONDITION_TYPE,ResourceLocation.fromNamespaceAndPath("relics","dry_land"),()->DryLandPlacementCondition.CODEC);
+        event.register(Registries.STRUCTURE_PROCESSOR,ResourceLocation.fromNamespaceAndPath("titan_relics","terrain_support"),()->TERRAIN_SUPPORT);
+        event.register(LithostitchedRegistries.PLACEMENT_CONDITION_TYPE,ResourceLocation.fromNamespaceAndPath("titan_relics","separated"),()->SeparatedPlacementCondition.CODEC);
+        event.register(LithostitchedRegistries.PLACEMENT_CONDITION_TYPE,ResourceLocation.fromNamespaceAndPath("titan_relics","all_grid"),()->AllGridPlacementCondition.CODEC);
+        event.register(LithostitchedRegistries.PLACEMENT_CONDITION_TYPE,ResourceLocation.fromNamespaceAndPath("titan_relics","dry_land"),()->DryLandPlacementCondition.CODEC);
     }
 }

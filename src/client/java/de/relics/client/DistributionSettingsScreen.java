@@ -36,7 +36,7 @@ public final class DistributionSettingsScreen extends Screen {
         biomes=initial.biomes();select(initial);
     }
     public void loadError(){error=text("load_error");}
-    private static Component text(String key){return Component.translatable("relics.settings."+key);}
+    private static Component text(String key){return Component.translatable("titan_relics.settings."+key);}
     private void select(DistributionSettings value) {
         biomes=value.biomes();generationRevision=value.generationRevision();
         int[] dimensions={value.cellSize(),value.minDistance(),value.obeliskDistance(),value.regionRadius(),value.colossusMinDistance()};
@@ -52,7 +52,7 @@ public final class DistributionSettingsScreen extends Screen {
             List<Integer> b=Arrays.stream(inside).map(DistributionSettingsScreen::share).toList();
             return new DistributionSettings(Integer.parseInt(geometry[0]),Integer.parseInt(geometry[1]),
                     Integer.parseInt(geometry[2]),Integer.parseInt(geometry[3]),a,b,biomes,Integer.parseInt(geometry[4]),generationRevision);
-        }catch(NumberFormatException|ArithmeticException failure){throw new IllegalArgumentException("relics.settings.error.number");}
+        }catch(NumberFormatException|ArithmeticException failure){throw new IllegalArgumentException("titan_relics.settings.error.number");}
     }
     private void validateDraft(){try{draft();invalid=null;}catch(IllegalArgumentException failure){invalid=failure.getMessage();}if(save!=null)save.active=invalid==null && saveAction!=null;}
     private Button button(Component label,int x,int y,int w,Runnable action) {

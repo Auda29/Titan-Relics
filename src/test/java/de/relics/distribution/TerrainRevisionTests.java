@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import static de.relics.distribution.DistributionPlanner.Family;
 
 public final class TerrainRevisionTests {
-    private static final Path DATA=Path.of("src/main/resources/data/relics");
+    private static final Path DATA=Path.of("src/main/resources/data/titan_relics");
     private record TreeSite(int center,int edge,boolean matchingEdge,boolean water,int contactDrop) { }
 
     public static void run() throws IOException {

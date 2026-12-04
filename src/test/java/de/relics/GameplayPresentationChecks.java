@@ -224,7 +224,7 @@ public final class GameplayPresentationChecks implements ModInitializer {
             collect(b,item);require(count(b,RelicItems.MACHINE_CORE)==1,"Persisted reward cannot be collected");
             var ledger=RelicGameplay.ledger(world.getServer());
             require(ledger.state.deliveries.values().stream().allMatch(d->d.phase==DeliveryPhase.DELIVERED),"Pickup receipt failed after restart");
-            var finalLedger=new GameplayLedger(world.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data/relics_gameplay_v1.json"));
+            var finalLedger=new GameplayLedger(world.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data/titan_relics_gameplay_v1.json"));
             require(finalLedger.state.deliveries.values().stream().allMatch(d->d.phase==DeliveryPhase.DELIVERED),"Physical pickup was not committed");
             for(var e:world.getEntitiesOfClass(ItemEntity.class,new AABB(-16,110,-16,16,140,16)))if(!RewardDrops.isReward(e))e.discard();
             b.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND,new ItemStack(RelicItems.SALVAGE_MAGNET));

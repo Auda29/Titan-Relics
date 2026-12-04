@@ -127,7 +127,7 @@ def inspect_world(world: Path) -> dict:
                 chunk = read_nbt(payload)
                 chunks += 1
                 for key, start in chunk.get("structures", {}).get("starts", {}).items():
-                    if key.startswith("relics:") and start.get("id") != "INVALID":
+                    if key.startswith("titan_relics:") and start.get("id") != "INVALID":
                         children = start.get("Children", [])
                         starts.append({"structure": key, "chunk": [chunk.get("xPos"), chunk.get("zPos")],
                                        "status": chunk.get("Status"), "pieces": len(children),
@@ -264,7 +264,7 @@ def main() -> int:
     if not args.accept_eula:
         parser.error("Read https://aka.ms/MinecraftEULA and pass --accept-eula to accept it for this isolated test server")
     current_version = json.loads((ROOT / "src/main/resources/fabric.mod.json").read_text(encoding="utf-8"))["version"]
-    artifact = args.artifact or ROOT / "dist" / f"relics-{current_version}+mc{args.minecraft_version}.jar"
+    artifact = args.artifact or ROOT / "dist" / f"titan-relics-{current_version}+mc{args.minecraft_version}.jar"
     if artifact is None or not artifact.is_file():
         parser.error("Build the alpha first or pass --artifact")
     run = smoke / (time.strftime("run-%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:12])
@@ -287,7 +287,7 @@ def main() -> int:
     if args.settings_pack:
         settings_snapshot = run / "world/datapacks" / args.settings_pack.name
         with zipfile.ZipFile(settings_snapshot) as archive:
-            overrides = {name: json.loads(archive.read(f"data/relics/worldgen/structure_set/{name}.json"))
+            overrides = {name: json.loads(archive.read(f"data/titan_relics/worldgen/structure_set/{name}.json"))
                          for name in FAMILIES}
         evidence["settings_pack"] = {"file": args.settings_pack.name, "sha256": sha256(settings_snapshot),
                                      "structure_set_overrides": overrides}
@@ -298,13 +298,13 @@ def main() -> int:
     # even if another developer rebuilds dist/ while the server is running.
     artifact = run / "mods" / artifact.name
     with zipfile.ZipFile(artifact) as archive:
-        selection = json.loads(archive.read("relics.integration.json"))
+        selection = json.loads(archive.read("titan_relics.integration.json"))
     selected = {a["id"]: a for a in selection["structures"]
                 if not args.structure or a["id"] in args.structure}
     if not selected or (args.structure and set(args.structure) - set(selected)):
         raise ValueError("Requested structure is not present in the launched artifact's selection")
     disabled = {a["id"] for a in selection["structures"] if a["family"] in args.disabled_structure}
-    expected_structures = {"relics:" + name for name in selected if name not in disabled}
+    expected_structures = {"titan_relics:" + name for name in selected if name not in disabled}
     if args.showcase:
         expected_structures = set()
     evidence["asset_selection"] = selection
@@ -340,7 +340,7 @@ def main() -> int:
                  "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"]
     if args.debug_terrain_at:
         chunk = [v // 16 for v in args.debug_terrain_at]
-        arguments.insert(0, f"-Drelics.debugTerrainChunk={chunk[0]},{chunk[1]}")
+        arguments.insert(0, f"-Dtitan_relics.debugTerrainChunk={chunk[0]},{chunk[1]}")
         evidence["debug_terrain_chunk"] = chunk
     # A Java argument file avoids Windows' process command-line length limit.
     argfile = run / "java-args.txt"
@@ -399,8 +399,8 @@ def main() -> int:
             x, y = index * 384, 64 - contract["ground_y"]
             sx, _, sz = contract["size"]
             load_area(x, 0, x + sx - 1, sz - 1)
-            response = command(f"place template relics:{name} {x} {y} 0", r"Loaded template|Failed|Could not|Unknown|Incorrect")
-            evidence.setdefault("manual_placements", []).append({"structure": f"relics:{name}",
+            response = command(f"place template titan_relics:{name} {x} {y} 0", r"Loaded template|Failed|Could not|Unknown|Incorrect")
+            evidence.setdefault("manual_placements", []).append({"structure": f"titan_relics:{name}",
                       "requested_position": [x, y, 0], "method": "place template",
                       "success": "Loaded template" in response, "response": response})
             command("forceload remove all", r"Unmarked|Removed|No chunks|force.loaded")
@@ -417,9 +417,9 @@ def main() -> int:
                     load_area(x, z, x + 15, z + 15)
                     command('save-all flush', r'Saved the game', timeout=240)
                     starts = inspect_world(run / 'world')['natural_structure_starts']
-                    start = next((s for s in starts if s['structure'] == f'relics:{name}'
+                    start = next((s for s in starts if s['structure'] == f'titan_relics:{name}'
                                   and s['chunk'] == [x // 16, z // 16]), None)
-                    attempt = {'structure': f'relics:{name}', 'position': [x, z],
+                    attempt = {'structure': f'titan_relics:{name}', 'position': [x, z],
                                'method': 'natural candidate chunk generation; no manual natural placement',
                                'natural_start_found': bool(start and start['bounding_boxes'])}
                     evidence.setdefault('natural_candidate_attempts', []).append(attempt)
@@ -436,18 +436,18 @@ def main() -> int:
                 if not accepted:
                     raise RuntimeError(f'No saved natural {name} start at the nominated candidate chunks')
         for name in (() if args.showcase or args.skip_locate or natural_candidates else selected):
-            locate_command = f"locate structure relics:{name}"
+            locate_command = f"locate structure titan_relics:{name}"
             if args.locate_from:
                 locate_command = f"execute positioned {args.locate_from[0]} 80 {args.locate_from[1]} run {locate_command}"
             if name in disabled:
                 response = command(locate_command, r"nearest|Could not find|Unknown|Incorrect", timeout=60)
-                evidence.setdefault("disabled_locate_results", []).append({"structure": f"relics:{name}",
+                evidence.setdefault("disabled_locate_results", []).append({"structure": f"titan_relics:{name}",
                               "response": response, "passed": "Could not find a structure" in response,
                               "elapsed_seconds": evidence["commands"][-1]["elapsed_seconds"]})
                 continue
             response = command(locate_command, r"nearest|Could not find|Unknown|Incorrect")
             match = re.search(r"\[(-?\d+),\s*(?:~|-?\d+),\s*(-?\d+)\]", response)
-            located = {"structure": f"relics:{name}", "response": response}
+            located = {"structure": f"titan_relics:{name}", "response": response}
             if match:
                 x, z = map(int, match.groups())
                 located["position"] = [x, z]
@@ -456,7 +456,7 @@ def main() -> int:
                 load_area(x, z, x + 15, z + 15)
                 command("save-all flush", r"Saved the game", timeout=240)
                 starts = inspect_world(run / "world")["natural_structure_starts"]
-                start = next((s for s in starts if s["structure"] == f"relics:{name}" and
+                start = next((s for s in starts if s["structure"] == f"titan_relics:{name}" and
                               s["chunk"] == [x // 16, z // 16]), None)
                 if not start or not start["bounding_boxes"]:
                     raise RuntimeError(f"No saved natural start at the located {name} anchor")
@@ -498,7 +498,7 @@ def main() -> int:
                 with zipfile.ZipFile(artifact) as archive:
                     for placement in evidence.get("manual_placements", []):
                         name = placement["structure"].split(":")[1]
-                        template = read_nbt(gzip.decompress(archive.read(f"data/relics/structure/{name}.nbt")))
+                        template = read_nbt(gzip.decompress(archive.read(f"data/titan_relics/structure/{name}.nbt")))
                         x, y, z = placement["requested_position"]
                         size = template["size"]
                         child = {"rotation": "NONE", "PosX": x, "PosY": y, "PosZ": z,
@@ -527,7 +527,7 @@ def main() -> int:
                                len(evidence.get("disabled_locate_results", [])) == len(set(selected) & disabled) and
                               all(p["passed"] for p in evidence.get("disabled_locate_results", [])) and
                               expected_structures <= found and
-                               not ({"relics:" + name for name in disabled} & found) and
+                               not ({"titan_relics:" + name for name in disabled} & found) and
                               not evidence["world"]["read_errors"] and
                               expected_structures <= set(evidence["world_blocks"]["fully_verified_structures"]) and
                               evidence["world_blocks"].get("complete_instance_failures", 0) == 0 and

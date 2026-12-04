@@ -21,7 +21,7 @@ import zipfile
 
 
 def snapshot(run):
-    envelope = json.loads((run / 'world/data/relics_distribution_v1.json').read_text())
+    envelope = json.loads((run / 'world/data/titan_relics_distribution_v1.json').read_text())
     assert hashlib.sha256(envelope['payload'].encode()).hexdigest() == envelope['sha256']
     return json.loads(envelope['payload'])
 
@@ -44,7 +44,7 @@ def main():
         'expedition': (5000, 2000, 15000, 6000, 15000),
         'balanced': (3000, 1200, 9000, 3600, 8000),
         'discovery': (2000, 800, 6000, 2400, 4000)}[args.preset]
-    creation = run / 'world/data/relics_creation_settings.json'
+    creation = run / 'world/data/titan_relics_creation_settings.json'
     creation.parent.mkdir(parents=True)
     families = {name: {'mode': 'LANDSCAPES', 'selected': []} for name in
                 ('colossus', 'obelisk', 'titan_skull', 'titan_skull_2', 'ruined_tower', 'small_colossus', 'world_tree')}
@@ -67,13 +67,13 @@ def main():
         with zipfile.ZipFile(run / 'mods/distribution-runtime-checks.jar', 'w') as archive:
             for path in Path(directory).rglob('*.class'):
                 archive.write(path, path.relative_to(directory).as_posix())
-            archive.writestr('fabric.mod.json', json.dumps({'schemaVersion': 1, 'id': 'relics-distribution-runtime-checks',
+            archive.writestr('fabric.mod.json', json.dumps({'schemaVersion': 1, 'id': 'titan-relics-distribution-runtime-checks',
                             'version': '1', 'environment': 'server', 'entrypoints': {'main': ['de.relics.DistributionRuntimeChecks']},
-                            'depends': {'relics': '*', 'fabric-lifecycle-events-v1': '*'}}))
+                            'depends': {'titan_relics': '*', 'fabric-lifecycle-events-v1': '*'}}))
             with zipfile.ZipFile(args.artifact) as production:
-                manifest = json.loads(production.read('relics.integration.json'))
-            archive.writestr('data/relics/tags/worldgen/structure/distribution_runtime_repeatables.json',
-                            json.dumps({'values': ['relics:' + a['id'] for a in manifest['structures'] if a['family'] != 'colossus']}))
+                manifest = json.loads(production.read('titan_relics.integration.json'))
+            archive.writestr('data/titan_relics/tags/worldgen/structure/distribution_runtime_repeatables.json',
+                            json.dumps({'values': ['titan_relics:' + a['id'] for a in manifest['structures'] if a['family'] != 'colossus']}))
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
@@ -107,7 +107,7 @@ def main():
             return response
         try:
             console.wait(r'Done \(', timeout=180)
-            command('relicsdistribution status', r'\{"policy"')
+            command('titanrelicsdistribution status', r'\{"policy"')
             if args.interrupt and iteration == 0:
                 current = snapshot(run)
                 assert current['frozen'] and not current.get('unique') and current['candidatesChecked'] > 0, current
@@ -124,7 +124,7 @@ def main():
             if current['unavailable']:
                 assert args.max_world_size < 20000 and not current.get('unique'), current
                 assert current['unavailableReason'] == 'finite frozen world border exhausted'
-                command('locate structure relics:colossus', r'Kein.*Ziel')
+                command('locate structure titan_relics:colossus', r'Kein.*Ziel')
                 command('save-all flush', r'Saved the game')
                 command('stop', r'Stopping the server')
                 process.wait(timeout=120); console.thread.join(timeout=5)
@@ -148,20 +148,20 @@ def main():
                     assert current[field] == first[field], field
                 evidence['passes'].append('target and original spawn unchanged after restart and setworldspawn')
             for prefix in ('', 'execute positioned 50000 80 -50000 run '):
-                response = command(prefix + 'locate structure relics:colossus', r'nearest.*relics:colossus.*is at')
+                response = command(prefix + 'locate structure titan_relics:colossus', r'nearest.*titan_relics:colossus.*is at')
                 assert f"[{unique['x2'] // 2}, ~, {unique['z2'] // 2}]" in response, response
             evidence['passes'].append(f'iteration {iteration}: global locate from two origins agrees with journal')
             if first is current:
-                response = command('locate structure #relics:distribution_runtime_repeatables',
+                response = command('locate structure #titan_relics:distribution_runtime_repeatables',
                                    r'nearest.*repeatables.*is at|Kein.*Ziel', timeout=180)
                 match = re.search(r'\[(-?\d+), ~, (-?\d+)\]', response)
                 if match:
                     rx, rz = map(int, match.groups())
-                    response = command(f'relicsdistribution plan {rx} {rz}', r'Relic plan Cell', timeout=180)
+                    response = command(f'titanrelicsdistribution plan {rx} {rz}', r'Relic plan Cell', timeout=180)
                     planned = json.loads(response.split(': ', 2)[-1])
                     assert planned and planned['asset'] != 'colossus', response
                     evidence['ordinary_site'] = planned
-                    response2 = command(f'relicsdistribution plan {rx} {rz}', r'Relic plan Cell')
+                    response2 = command(f'titanrelicsdistribution plan {rx} {rz}', r'Relic plan Cell')
                     assert json.loads(response2.split(': ', 2)[-1]) == planned
                     command(f'forceload add {rx} {rz}', r'Marked|force.loaded')
                 else:
@@ -183,7 +183,7 @@ def main():
                 console.wait(r'Relic distribution settings unchanged after datapack reload', start=reload_start, timeout=120)
                 evidence['passes'].append('unchanged datapack reload retains planning snapshot')
                 command('save-all flush', r'Saved the game')
-            command('relicsdistribution status', r'\{"policy"')
+            command('titanrelicsdistribution status', r'\{"policy"')
             command('stop', r'Stopping the server')
             process.wait(timeout=120)
             console.thread.join(timeout=5)
@@ -192,7 +192,7 @@ def main():
             assert not errors, errors
             inspection = inspect_world(run / 'world')
             assert not inspection['read_errors'], inspection['read_errors']
-            starts = [s for s in inspection['natural_structure_starts'] if s['structure'] == 'relics:colossus']
+            starts = [s for s in inspection['natural_structure_starts'] if s['structure'] == 'titan_relics:colossus']
             assert len(starts) == 1, starts
             start = starts[0]
             assert start['chunk'] == [unique['candidate']['x'] // 16, unique['candidate']['z'] // 16]
@@ -201,7 +201,7 @@ def main():
             assert [box[0], box[1], box[2], box[3], box[5]] == [unique['minX'], unique['originY'], unique['minZ'], unique['maxX'], unique['maxZ']], (box, unique)
             ordinary = evidence.get('ordinary_site')
             if ordinary:
-                found = [s for s in inspection['natural_structure_starts'] if s['structure'] == 'relics:' + ordinary['asset']]
+                found = [s for s in inspection['natural_structure_starts'] if s['structure'] == 'titan_relics:' + ordinary['asset']]
                 assert len(found) == 1, inspection
                 bounds = found[0]['bounding_boxes'][0]
                 assert bounds[0] + bounds[3] == ordinary['x2'] and bounds[2] + bounds[5] == ordinary['z2'], found

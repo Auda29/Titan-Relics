@@ -22,7 +22,7 @@ SMALL_LANDMARK_INDEX=ROOT/'docs/project/reviews/small-colossus-landmarks-2026102
 SHORT_ENTRY_INDEX=ROOT/'docs/project/reviews/interiors-short-entry-tower-20261028-handoff.json'
 TREE_SKULL_INDEX=ROOT/'docs/project/reviews/tree-skull-feedback-20261028-handoff.json'
 INDEX=ROOT/'docs/project/reviews/tower-upper-chest-20261111-handoff.json'
-MANIFESTS={PREVIOUS_REVISION:'relics.gameplay.integration.json',LANDMARK_REVISION:'relics.gameplay.landmarks.integration.json',SMALL_LANDMARK_REVISION:'relics.gameplay.small_landmarks.integration.json',SHORT_ENTRY_REVISION:'relics.gameplay.short_entry_tower.integration.json',TREE_SKULL_REVISION:'relics.gameplay.tree_skull.integration.json',REVISION:'relics.gameplay.tower_summit.integration.json'}
+MANIFESTS={PREVIOUS_REVISION:'titan_relics.gameplay.integration.json',LANDMARK_REVISION:'titan_relics.gameplay.landmarks.integration.json',SMALL_LANDMARK_REVISION:'titan_relics.gameplay.small_landmarks.integration.json',SHORT_ENTRY_REVISION:'titan_relics.gameplay.short_entry_tower.integration.json',TREE_SKULL_REVISION:'titan_relics.gameplay.tree_skull.integration.json',REVISION:'titan_relics.gameplay.tower_summit.integration.json'}
 # Neighbouring chunk decoration can already have grown a tree before this piece
 # places. Restrict removal to omitted cells in the approved clearance regions.
 RUNTIME_NATIVE=sorted(set(NATIVE)|{'minecraft:'+wood+'_log' for wood in
@@ -67,11 +67,11 @@ def integrate_visual(entry,binding,resources,verify,revision):
     offset=[TOE_RADIUS,foundation['vertical_padding'],TOE_RADIUS]
     anchor=(size[0]//2,foundation['ground_y']-1,size[2]//2)
     final=blocks.get(anchor,'minecraft:structure_void');blocks[anchor]='minecraft:jigsaw[orientation=north_up]'
-    nbt={k:(8,v) for k,v in {'id':'minecraft:jigsaw','name':'relics:center','target':'minecraft:empty',
+    nbt={k:(8,v) for k,v in {'id':'minecraft:jigsaw','name':'titan_relics:center','target':'minecraft:empty',
         'pool':'minecraft:empty','joint':'rollable','final_state':final}.items()}
     nbt.update(selection_priority=(3,0),placement_priority=(3,0))
     natural=encode_structure(blocks,tuple(size),root['DataVersion'],{anchor:nbt})
-    stem=entry['id']+'_side_v1';destination=resources/'data/relics/structure';destination.mkdir(parents=True,exist_ok=True)
+    stem=entry['id']+'_side_v1';destination=resources/'data/titan_relics/structure';destination.mkdir(parents=True,exist_ok=True)
     for filename,data in ((stem+'.nbt',source.read_bytes()),(stem+'_worldgen.nbt',natural)):
         target=destination/filename
         if verify:
@@ -88,7 +88,7 @@ def integrate_visual(entry,binding,resources,verify,revision):
 def integrate(resources=ROOT/'src/main/resources',verify=False,revision=REVISION):
     if revision not in MANIFESTS:raise ValueError('Unknown interior revision: '+revision)
     index=json.loads({PREVIOUS_REVISION:PREVIOUS_INDEX,LANDMARK_REVISION:LANDMARK_INDEX,SMALL_LANDMARK_REVISION:SMALL_LANDMARK_INDEX,SHORT_ENTRY_REVISION:SHORT_ENTRY_INDEX,TREE_SKULL_REVISION:TREE_SKULL_INDEX,REVISION:INDEX}[revision].read_text(encoding='utf-8'))
-    old=json.loads((resources/'relics.integration.json').read_text())
+    old=json.loads((resources/'titan_relics.integration.json').read_text())
     manifest=copy.deepcopy(old)
     manifest.update(selection='alpha5-gameplay',revision=revision,air_policy='bounded native clearance; preserve authored solids')
     registry=json.loads((ROOT/'docs/project/reviews/gameplay-registry-26.2.json').read_text())['blocks']
@@ -139,7 +139,7 @@ def integrate(resources=ROOT/'src/main/resources',verify=False,revision=REVISION
         anchor=(size[0]//2,foundation['ground_y']-1,size[2]//2)
         assert anchor not in padded,'Clearance conflicts with surface anchor'
         final=blocks.get(anchor,'minecraft:structure_void');blocks[anchor]='minecraft:jigsaw[orientation=north_up]'
-        nbt={k:(8,v) for k,v in {'id':'minecraft:jigsaw','name':'relics:center','target':'minecraft:empty',
+        nbt={k:(8,v) for k,v in {'id':'minecraft:jigsaw','name':'titan_relics:center','target':'minecraft:empty',
               'pool':'minecraft:empty','joint':'rollable','final_state':final}.items()}
         nbt.update(selection_priority=(3,0),placement_priority=(3,0))
         natural=encode_structure(blocks,tuple(size),root['DataVersion'],{anchor:nbt})
@@ -149,7 +149,7 @@ def integrate(resources=ROOT/'src/main/resources',verify=False,revision=REVISION
                 '_v10' if (revision==SMALL_LANDMARK_REVISION and name=='small_colossus') or (revision in (SHORT_ENTRY_REVISION,TREE_SKULL_REVISION,REVISION) and name=='ruined_tower') else '')
         stem=f'{name}_gameplay'+suffix
         raw_name=f'{stem}.nbt';natural_name=f'{stem}_worldgen.nbt'
-        destination=resources/'data/relics/structure';destination.mkdir(parents=True,exist_ok=True)
+        destination=resources/'data/titan_relics/structure';destination.mkdir(parents=True,exist_ok=True)
         for filename,content in ((raw_name,source.read_bytes()),(natural_name,natural)):
             target=destination/filename
             if verify:

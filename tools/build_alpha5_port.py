@@ -38,7 +38,7 @@ def main():
     if 'build' in args.tasks:
         from verify_alpha5_port import verify
         suffix='-neoforge' if args.loader=='neoforge' else ''
-        artifact=project/f'build/libs/relics-{VERSION}+mc{args.minecraft}{suffix}.jar'
+        artifact=project/f'build/libs/titan-relics-{VERSION}+mc{args.minecraft}{suffix}.jar'
         record=verify(artifact,args.loader,args.minecraft)
         from verify_port_assets import verify as verify_assets
         candidates=[args.client] if args.client else [Path.home()/f'.gradle/caches/fabric-loom/{args.minecraft}/minecraft-client.jar',

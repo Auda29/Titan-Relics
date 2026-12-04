@@ -22,17 +22,17 @@ def verify_archive(path: Path) -> dict:
         if len(names) != len(set(names)):
             raise ValueError('Duplicate archive entries')
         metadata = json.loads(archive.read('fabric.mod.json'))
-        if (metadata.get('id') != 'relics' or metadata['version'] != '0.1.0-alpha.4.9' or metadata['depends']['minecraft'] != '1.21.1'
+        if (metadata.get('id') != 'titan_relics' or metadata['version'] != '0.1.0-alpha.4.9' or metadata['depends']['minecraft'] != '1.21.1'
                 or metadata['depends']['java'] != '>=21'):
             raise ValueError('Wrong compatibility target/version')
-        manifest = json.loads(archive.read('relics.integration.json'))
-        baseline = json.loads((ROOT / 'src/main/resources/relics.integration.json').read_bytes())
+        manifest = json.loads(archive.read('titan_relics.integration.json'))
+        baseline = json.loads((ROOT / 'src/main/resources/titan_relics.integration.json').read_bytes())
         if manifest['structures'] != baseline['structures'] or manifest.get('compatibility_target') != '1.21.1':
             raise ValueError('Changed Alpha 4.9 selection or template contracts')
         templates = set()
         for record in manifest['structures']:
             for field in ('single_template', 'worldgen_template'):
-                name = 'data/relics/structure/' + record[field]['path']
+                name = 'data/titan_relics/structure/' + record[field]['path']
                 templates.add(name)
                 if hashlib.sha256(archive.read(name)).hexdigest() != record[field]['sha256']:
                     raise ValueError('Changed artwork bytes: ' + name)
@@ -84,7 +84,7 @@ def main() -> int:
     if args.rerun_tasks:
         arguments.append('--rerun-tasks')
     subprocess.run(arguments, cwd=PROJECT, env=environment, check=True)
-    source = PROJECT / 'build/libs/relics-0.1.0-alpha.4.9+mc1.21.1.jar'
+    source = PROJECT / 'build/libs/titan-relics-0.1.0-alpha.4.9+mc1.21.1.jar'
     record = verify_archive(source)
     args.output.mkdir(parents=True, exist_ok=True)
     destination = args.output / source.name

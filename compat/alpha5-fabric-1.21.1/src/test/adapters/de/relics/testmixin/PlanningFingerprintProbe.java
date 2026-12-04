@@ -11,7 +11,7 @@ public abstract class PlanningFingerprintProbe {
     @ModifyArg(method="<init>",at=@At(value="INVOKE",
             target="Lde/relics/distribution/PlanningFingerprint;hash(Lcom/google/gson/JsonElement;)Ljava/lang/String;",remap=false),index=0,remap=false)
     private com.google.gson.JsonElement relics$captureSignature(com.google.gson.JsonElement signature) {
-        if(Boolean.getBoolean("relics.capturePlanningFingerprint")) {
+        if(Boolean.getBoolean("titan_relics.capturePlanningFingerprint")) {
             try {
                 java.nio.file.Files.writeString(java.nio.file.Path.of("planning-signature.json"),signature.toString());
                 System.out.println("PLANNING_SIGNATURE_CAPTURED "+de.relics.distribution.PlanningFingerprint.hash(signature));

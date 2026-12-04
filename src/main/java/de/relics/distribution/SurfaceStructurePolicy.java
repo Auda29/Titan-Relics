@@ -12,10 +12,10 @@ public final class SurfaceStructurePolicy {
         public State {
             if(revision!=REVISION || bootstrapRadius!=BOOTSTRAP_RADIUS)throw new IllegalArgumentException("Unknown surface-structure policy");
             targets=checked(targets);exempt=checked(exempt);
-            if(targets.stream().anyMatch(id->id.startsWith("relics:")))throw new IllegalArgumentException("Relics cannot be filtered");
+            if(targets.stream().anyMatch(id->id.startsWith("titan_relics:")))throw new IllegalArgumentException("Relics cannot be filtered");
         }
         public void validate(){new State(revision,bootstrapRadius,targets,exempt);}
-        public boolean eligible(String id){return !id.startsWith("relics:") && targets.contains(id) && !exempt.contains(id);}
+        public boolean eligible(String id){return !id.startsWith("titan_relics:") && targets.contains(id) && !exempt.contains(id);}
     }
     private static List<String> checked(List<String> ids) {
         if(ids==null || ids.size()>4096 || ids.stream().anyMatch(id->id==null || !id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")))

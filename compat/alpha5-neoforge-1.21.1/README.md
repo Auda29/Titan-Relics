@@ -1,7 +1,7 @@
 # Alpha 5.0.3 for Minecraft 1.21.1 / NeoForge
 
 Native NeoForge port of the full Alpha 5 gameplay and approved interior selection.
-Player JAR: `relics-0.1.0-alpha.5.0.3+mc1.21.1-neoforge.jar`.
+Player JAR: `titan-relics-1.0.0-beta.7+mc1.21.1-neoforge.jar`.
 
 Requires Minecraft 1.21.1, Java 21+, NeoForge 21.1.256+ and Lithostitched 1.8.0
 for NeoForge 1.21/1.21.1. Install dependencies separately. Fabric API is not used.
@@ -13,7 +13,7 @@ Items are constructed during the open native item registration event. Component
 types and recipe serializers bind on their corresponding registry events.
 Native attachments persist chunk protection, interior certificates, player
 receipts and reward IDs. Absent reads do not create data. Protection retains
-the native `neoforge:attachments/relics:placed_cells/sections` format.
+the native `neoforge:attachments/titan_relics:placed_cells/sections` format.
 
 NeoForge server/player/chunk events drive the shared gameplay. Reward completion
 uses confirmed death drops, including deaths whose ordinary loot was cancelled.
@@ -38,14 +38,14 @@ all saved interior revisions, absence of Fabric references/dependencies/test
 classes, and every item-model/trim asset reference against the game client JAR.
 Player artifact and target-specific checksum go to `dist/`.
 
-The separate `build/validation/relics-alpha5-port-checks+mc1.21.1-neoforge.jar`
+The separate `build/validation/titan-relics-alpha5-port-checks+mc1.21.1-neoforge.jar`
 belongs only in the isolated tests. Test packages are separate from production
 packages, as required by the native module loader. The server harness reads the
 prepared official NeoForge installation under `build/neoforge/runtime-1.21.1/`.
 
 ```shell
-python tools/test_alpha5_port_server.py --loader neoforge --minecraft 1.21.1 --accept-eula --java /path/to/java21 --artifact dist/relics-0.1.0-alpha.5.0.3+mc1.21.1-neoforge.jar --test-mod compat/alpha5-neoforge-1.21.1/build/validation/relics-alpha5-port-checks+mc1.21.1-neoforge.jar --suite
-python tools/test_alpha5_natural.py --loader neoforge --minecraft 1.21.1 --accept-eula --java /path/to/java21 --artifact dist/relics-0.1.0-alpha.5.0.3+mc1.21.1-neoforge.jar --test-mod compat/alpha5-neoforge-1.21.1/build/validation/relics-alpha5-port-checks+mc1.21.1-neoforge.jar
+python tools/test_alpha5_port_server.py --loader neoforge --minecraft 1.21.1 --accept-eula --java /path/to/java21 --artifact dist/titan-relics-1.0.0-beta.7+mc1.21.1-neoforge.jar --test-mod compat/alpha5-neoforge-1.21.1/build/validation/titan-relics-alpha5-port-checks+mc1.21.1-neoforge.jar --suite
+python tools/test_alpha5_natural.py --loader neoforge --minecraft 1.21.1 --accept-eula --java /path/to/java21 --artifact dist/titan-relics-1.0.0-beta.7+mc1.21.1-neoforge.jar --test-mod compat/alpha5-neoforge-1.21.1/build/validation/titan-relics-alpha5-port-checks+mc1.21.1-neoforge.jar
 ```
 
 Use a new native 1.21.1 world for all Alpha 5 gameplay. Existing visual worlds

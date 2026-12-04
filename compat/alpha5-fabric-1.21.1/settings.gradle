@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'relics-alpha5-fabric-1.21.1'
+rootProject.name = 'titan-relics-alpha5-fabric-1.21.1'

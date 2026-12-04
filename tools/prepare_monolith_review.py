@@ -35,11 +35,14 @@ def main():
     evidence=json.loads((cache/'native-armor-uv.json').read_text());evidence['client_sha256']=checksum;evidence['opaque_uv']={}
     key=list(Image.open(native/'trim_palette.png').convert('RGBA').get_flattened_data())
     with zipfile.ZipFile(args.before_archive) as previous:
+        previous_paths=set(previous.namelist())
         for kind in ('humanoid','humanoid_leggings'):
             base=Image.open(native/f'{kind}-netherite.png').convert('RGBA')
             evidence['opaque_uv'][kind]=[y*64+x for y in range(32) for x in range(64) if base.getpixel((x,y))[3]]
-            relative=f'assets/relics/textures/trims/entity/{kind}/monolith.png'
-            old_path=relative if relative in previous.namelist() else 'src/main/resources/'+relative
+            relative=f'assets/titan_relics/textures/trims/entity/{kind}/monolith.png'
+            historical=relative.replace('assets/titan_relics/','assets/relics/',1)
+            old_path=next((path for asset in (relative,historical) for path in (asset,'src/main/resources/'+asset)
+                           if path in previous_paths),relative)
             masks={'before':Image.open(io.BytesIO(previous.read(old_path))).convert('RGBA'),
                    'after':Image.open(ROOT/'src/main/resources'/relative).convert('RGBA')}
             for variant,mask in masks.items():

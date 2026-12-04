@@ -20,17 +20,17 @@ public final class RelicWorldgen implements ModInitializer {
         de.relics.distribution.DistributionRuntime.initialize();
         RelicProtection.initialize();
         Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR,
-                Identifier.fromNamespaceAndPath("relics", "terrain_support"), TerrainSupportProcessor.CODEC);
+                Identifier.fromNamespaceAndPath("titan_relics", "terrain_support"), TerrainSupportProcessor.CODEC);
         var registry = (Registry<MapCodec<? extends PlacementCondition>>) BuiltInRegistries.REGISTRY
                 .getValue(LithostitchedRegistries.PLACEMENT_CONDITION_TYPE.identifier());
         if (registry == null) {
             throw new IllegalStateException("Lithostitched placement registry is unavailable");
         }
-        Registry.register(registry, Identifier.fromNamespaceAndPath("relics", "separated"),
+        Registry.register(registry, Identifier.fromNamespaceAndPath("titan_relics", "separated"),
                 SeparatedPlacementCondition.CODEC);
-        Registry.register(registry, Identifier.fromNamespaceAndPath("relics", "all_grid"),
+        Registry.register(registry, Identifier.fromNamespaceAndPath("titan_relics", "all_grid"),
                 AllGridPlacementCondition.CODEC);
-        Registry.register(registry, Identifier.fromNamespaceAndPath("relics", "dry_land"),
+        Registry.register(registry, Identifier.fromNamespaceAndPath("titan_relics", "dry_land"),
                 DryLandPlacementCondition.CODEC);
     }
 }

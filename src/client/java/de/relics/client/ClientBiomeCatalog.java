@@ -17,8 +17,8 @@ public record ClientBiomeCatalog(List<Entry> entries) {
         biomes.listElements().forEach(b->{
             String id=b.unwrapKey().orElseThrow().identifier().toString();Set<String> tags=new TreeSet<>();b.tags().forEach(t->tags.add(t.location().toString()));
             Map<String,List<String>> standard=new TreeMap<>();
-            tags.stream().filter(t->t.startsWith("relics:has_structure/")).forEach(t->{
-                String profile=t.substring("relics:has_structure/".length());String family=profile.startsWith("titan_skull_") && !profile.equals("titan_skull_2")?"titan_skull":profile;
+            tags.stream().filter(t->t.startsWith("titan_relics:has_structure/")).forEach(t->{
+                String profile=t.substring("titan_relics:has_structure/".length());String family=profile.startsWith("titan_skull_") && !profile.equals("titan_skull_2")?"titan_skull":profile;
                 standard.computeIfAbsent(family,k->new ArrayList<>()).add(profile);
             });entries.add(new Entry(id,Set.copyOf(tags),standard));
         });entries.sort(Comparator.comparing(Entry::id));return new ClientBiomeCatalog(List.copyOf(entries));

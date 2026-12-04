@@ -11,6 +11,8 @@ import zipfile
 
 from beta_qa_runtime import compile_sources
 from test_beta_performance import SCRATCH, ROOT, ARTIFACTS, JAVA, cached_mods, sha, guard, write
+from release_ci import artifact_name
+from release_version import release_version
 
 
 def run_client(profile, variant, restart_from=None):
@@ -48,7 +50,7 @@ def run_client(profile, variant, restart_from=None):
     if voxygen.exists():
         settings=json.loads(voxygen.read_text());settings.update(generationRadius=8,maxActiveTasks=2,maxQueueSize=512)
         write(voxygen,settings)
-    artifact=ARTIFACTS/f'relics-0.1.0-alpha.5.0.5+mc{mc}.jar';shutil.copy2(artifact,run/'mods'/artifact.name)
+    artifact=ARTIFACTS/artifact_name(release_version(),'fabric',mc);shutil.copy2(artifact,run/'mods'/artifact.name)
     shutil.copytree(fixture/'natives',run/'natives')
     text=(ROOT/'src/test/client/de/relics/testmixin/BetaClientBootstrap.java').read_text().replace('BetaClientBootstrap','DistributionMenuChecks')
     # Existing installation defaults are valid; factory-default coverage belongs to point 4.
@@ -67,7 +69,7 @@ def run_client(profile, variant, restart_from=None):
  net.minecraft.client.Screenshot.grab(client,true);relics$phase=6;return;}
 '''
     replacement=replacement.replace(' if(relics$ticks-relics$joined<600)return;', '''
- if(Boolean.getBoolean("relics.compat.seasons") && relics$maxPlayers==0 && relics$ticks-relics$joined>=200){
+ if(Boolean.getBoolean("titan_relics.compat.seasons") && relics$maxPlayers==0 && relics$ticks-relics$joined>=200){
  relics$maxPlayers=1;client.getSingleplayerServer().execute(()->{var server=client.getSingleplayerServer();server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"season set mid_winter");try{var helper=Class.forName("sereneseasons.api.season.SeasonHelper");var state=helper.getMethod("getSeasonState",net.minecraft.world.level.Level.class).invoke(null,server.overworld());var season=Class.forName("sereneseasons.api.season.ISeasonState").getMethod("getSubSeason").invoke(state);Files.writeString(Path.of("season-command-result.txt"),season.toString());}catch(Exception ex){throw new RuntimeException(ex);}});}
  if(relics$ticks-relics$joined<600)return;''')
     if old not in text:raise ValueError('Client bootstrap changed; review patch')
@@ -85,7 +87,7 @@ def run_client(profile, variant, restart_from=None):
     args='"-Djava.io.tmpdir='+(run/'tmp').as_posix()+'"\n"-Djdk.net.hosts.file='+(run/'loopback-hosts.txt').as_posix()+'"\n'+args
     args=args.replace('"-Xmx3G"','"-Xmx4G"').replace('"854"','"1280"').replace('"480"','"720"')
     seasons=mc=='1.21.1' and variant!='no-seasons'
-    if seasons:args='"-Drelics.compat.seasons=true"\n'+args
+    if seasons:args='"-Dtitan_relics.compat.seasons=true"\n'+args
     (run/'client-args.txt').write_text(args)
     for f in fixture.glob('*log*.xml'):shutil.copy2(f,run/f.name)
     env=os.environ.copy();env.update(TMP=str(run/'tmp'),TEMP=str(run/'tmp'))

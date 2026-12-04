@@ -20,7 +20,7 @@ public final class PlanningSignature {
     private PlanningSignature() { }
 
     public static JsonObject manifest() {
-        try(InputStream stream=PlanningSignature.class.getResourceAsStream("/relics.integration.json")) {
+        try(InputStream stream=PlanningSignature.class.getResourceAsStream("/titan_relics.integration.json")) {
             if(stream==null)throw new IllegalStateException("Missing integration contracts");
             return JsonParser.parseString(new String(stream.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject();
         }catch(Exception error){throw new IllegalStateException("Cannot read integration contracts",error);}
@@ -120,7 +120,7 @@ public final class PlanningSignature {
         return keys.stream().filter(key->!Objects.equals(saved.get(key),current.get(key))).toList();
     }
 
-    private static net.minecraft.resources.Identifier id(String name){return net.minecraft.resources.Identifier.fromNamespaceAndPath("relics",name);}
+    private static net.minecraft.resources.Identifier id(String name){return net.minecraft.resources.Identifier.fromNamespaceAndPath("titan_relics",name);}
 
     private static void verifyTemplate(ResourceManager resources,String path,String expected) {
         try(var input=resources.getResource(id("structure/"+path)).orElseThrow().open()) {

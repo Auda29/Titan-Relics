@@ -1,7 +1,7 @@
 """Generate the isolated 1.21.1 compatibility build; never alter 26.2 resources.
 
 Loom performs the required named-to-intermediary remapping. This preparation
-keeps the exact selected Alpha 4.9 NBT bytes and explicitly bridges older APIs.
+keeps the original raw exports and derives the current namespaced templates.
 """
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 
 from integrate_relics import export_relics
 from relic_catalog import ASSETS, ROOT, worldgen_resources
@@ -24,15 +25,15 @@ def port_java(name: str, text: str) -> str:
     text = text.replace('ChunkPos.pack(', 'ChunkPos.asLong(')
     text = text.replace('chunks.values().forEach(ChunkAccess::markUnsaved);',
                         'chunks.values().forEach(chunk -> chunk.setUnsaved(true));')
+    text = text.replace('.markUnsaved()', '.setUnsaved(true)')
+    text = text.replace('Blocks.FIREFLY_BUSH', 'Blocks.FERN')
     text = text.replace('region.isWithinWriteZone(pos)', 'region.ensureCanWrite(pos)')
     text = text.replace('context.chunkPos().x()', 'context.chunkPos().x')
     text = text.replace('context.chunkPos().z()', 'context.chunkPos().z')
     text = text.replace('candidate.x()', 'candidate.x').replace('candidate.z()', 'candidate.z')
     if name == 'RelicWorldgen.java':
         # This preserved target is visual Alpha 4.9, not an unapproved gameplay backport.
-        text = text.replace('        de.relics.gameplay.RelicItems.initialize();\n', '')
-        text = text.replace('        de.relics.gameplay.RelicGameplay.initialize();\n', '')
-        text = text.replace('        de.relics.distribution.DistributionRuntime.initialize();\n', '')
+        text = re.sub(r'^        de\.relics\.(?:gameplay|distribution)\..*;\n', '', text, flags=re.MULTILINE)
         text = text.replace('public final class RelicWorldgen implements ModInitializer {',
             'public final class RelicWorldgen implements ModInitializer {\n'
             '    public static final net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<TerrainSupportProcessor> TERRAIN_SUPPORT = () -> TerrainSupportProcessor.CODEC;')
@@ -80,10 +81,12 @@ def prepare(output: Path = OUTPUT) -> dict:
     if metadata['version'] != '0.1.0-alpha.4.9':
         raise ValueError('This compatibility profile is pinned to visual Alpha 4.9')
     resources = output / 'resources'
+    if resources.exists():
+        shutil.rmtree(resources)
     resources.mkdir(parents=True, exist_ok=True)
-    manifest = export_relics(resources / 'data/relics/structure', resources / 'relics.integration.json')
+    manifest = export_relics(resources / 'data/titan_relics/structure', resources / 'titan_relics.integration.json')
     manifest['compatibility_target'] = '1.21.1'
-    manifest['template_identity'] = 'exact Alpha 4.9 raw and derived natural bytes; no DataVersion restamping'
+    manifest['template_identity'] = 'exact Alpha 4.9 raw bytes and current namespaced natural templates; no DataVersion restamping'
     metadata['depends'].update(minecraft='1.21.1', java='>=21', fabricloader='>=0.19.5')
     metadata['depends'].pop('fabric-resource-loader-v1')
     metadata['depends']['fabric-resource-loader-v0'] = '*'
@@ -95,13 +98,13 @@ def prepare(output: Path = OUTPUT) -> dict:
     files = {
         'fabric.mod.json': metadata,
         'pack.mcmeta': {'pack': {'pack_format': 48, 'description': 'Relic Mod Alpha 4.9 for Minecraft 1.21.1'}},
-        'relics.mixins.json': mixins,
-        'relics.integration.json': manifest,
+        'titan_relics.mixins.json': mixins,
+        'titan_relics.integration.json': manifest,
     }
     for name, data in worldgen_resources().items():
         # Optional biome entries remain optional. The game validates the older
         # jigsaw/placement codecs at runtime; no terrain/density policy is changed.
-        files['data/relics/' + name] = data
+        files['data/titan_relics/' + name] = data
     for name, data in files.items():
         path = resources / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -130,8 +133,10 @@ def prepare(output: Path = OUTPUT) -> dict:
                         'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
     test_source = ROOT / 'src/test/java/de/relics/WorldgenTests.java'
     tests = port_java(test_source.name, test_source.read_text(encoding='utf-8'))
+    tests = tests.replace('        de.relics.distribution.TerrainRevisionTests.run();\n', '')
     tests = tests.replace('case "getMinY"', 'case "getMinBuildHeight"')
     tests = tests.replace('result.size() == 1 && reads.get() == before', 'result.isEmpty() && reads.get() == before')
+    tests = tests.replace('planted.equals(outside)', 'planted.isEmpty()')
     path = output / 'test/de/relics/WorldgenTests.java'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(tests, encoding='utf-8', newline='\n')

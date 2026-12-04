@@ -4,7 +4,7 @@ plugins {
 }
 version = providers.gradleProperty('relicVersion').orElse(new groovy.json.JsonSlurper().parse(file('../../src/main/resources/fabric.mod.json')).version as String).get()
 group = 'de.relics'
-base { archivesName = 'relics' }
+base { archivesName = 'titan-relics' }
 repositories { maven { url = 'https://api.modrinth.com/maven' } }
 dependencies { implementation 'maven.modrinth:lithostitched:2.0.6-neoforge-26.3' }
 sourceSets.main {
@@ -30,11 +30,11 @@ tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
 }
-jar { archiveFileName = "relics-${project.version}+mc26.3-neoforge.jar" }
+jar { archiveFileName = "titan-relics-${project.version}+mc26.3-neoforge.jar" }
 tasks.register('portTestJar', Jar) {
     dependsOn testClasses
     from sourceSets.test.output
-    archiveFileName = 'relics-alpha5-port-checks+mc26.3-neoforge.jar'
+    archiveFileName = 'titan-relics-alpha5-port-checks+mc26.3-neoforge.jar'
     destinationDirectory = layout.buildDirectory.dir('validation')
 }
 tasks.register('relicClasspath') {

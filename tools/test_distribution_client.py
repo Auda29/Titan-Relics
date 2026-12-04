@@ -28,14 +28,19 @@ def main():
     (run/'mods').mkdir(parents=True);sources=run/'sources';sources.mkdir()
     if args.modpack_dir:
         for path in (args.modpack_dir/'mods').glob('*.jar'):
-            if not path.name.startswith('relics-') and path.name!='fingerprint-capture.jar':shutil.copy2(path,run/'mods'/path.name)
+            if path.name == 'fingerprint-capture.jar':
+                continue
+            with zipfile.ZipFile(path) as archive:
+                if 'de/relics/RelicWorldgen.class' in archive.namelist():
+                    continue
+            shutil.copy2(path, run/'mods'/path.name)
         for name in ('config','defaultconfigs','moonlight-global-data-pack'):
             if (args.modpack_dir/name).is_dir():shutil.copytree(args.modpack_dir/name,run/name)
     probe_name='WorldLoadClientChecks' if args.world_load_world else 'DistributionMenuChecks'
     probe=ROOT/f'src/test/client/de/relics/testmixin/{probe_name}.java'
     if args.world_load_world:
         world=run/'saves/guard-world';shutil.copytree(args.world_load_world.resolve(),world)
-        journal=world/'data/relics_distribution_v1.json';original=journal.read_bytes()
+        journal=world/'data/titan_relics_distribution_v1.json';original=journal.read_bytes()
         envelope=json.loads(original);state=json.loads(envelope['payload'])
         if not state.get('frozen') or not (state.get('unique') or state.get('unavailable')):raise ValueError('Provide a frozen, resolved isolated test world')
         import hashlib
@@ -50,7 +55,7 @@ def main():
         env=os.environ.copy();env['JAVA_HOME']=str(args.java_home.resolve())
         with (run/'probe-build.log').open('wb') as log:
             subprocess.run([find_gradle(None),'--no-daemon','remapPortTestJar'],cwd=project,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-        with zipfile.ZipFile(project/'build/libs/relics-alpha5-port-checks+mc1.21.1.jar') as jar:
+        with zipfile.ZipFile(project/'build/libs/titan-relics-alpha5-port-checks+mc1.21.1.jar') as jar:
             entries={n:jar.read(n) for n in jar.namelist() if n.endswith((probe_name+'.class','HiddenFingerprintWindow.class'))}
         deps=ROOT/'build/compat-mc1.21.1/dependencies'
         dependencies=[deps/'fabric-api-0.116.17+1.21.1.jar',deps/'lithostitched-1.8.0-fabric-21.1.jar']
@@ -71,8 +76,8 @@ def main():
         entries={p.relative_to(sources).as_posix():p.read_bytes() for p in sources.rglob('*.class')}
         deps=ROOT/'build/worldgen-dependencies'
         dependencies=[deps/'fabric-api-0.161.0+26.2.jar',deps/'lithostitched-1.8.0-fabric-26.2.jar']
-    entries['fabric.mod.json']=json.dumps({'schemaVersion':1,'id':'relics-menu-checks','version':'1','environment':'client',
-                                         'mixins':['menu-checks.mixins.json'],'depends':{'relics':'*'}}).encode()
+    entries['fabric.mod.json']=json.dumps({'schemaVersion':1,'id':'titan-relics-menu-checks','version':'1','environment':'client',
+                                         'mixins':['menu-checks.mixins.json'],'depends':{'titan_relics':'*'}}).encode()
     entries['menu-checks.mixins.json']=json.dumps({'required':True,'package':'de.relics.testmixin',
         'compatibilityLevel':'JAVA_'+('21' if args.minecraft=='1.21.1' else '25'),
         'client':[probe_name,'HiddenFingerprintWindow'],'injectors':{'defaultRequire':1}}).encode()
@@ -103,14 +108,14 @@ def main():
         cp.append(path)
     cp.append(meta/'versions'/version/(version+'.jar'))
     natives=run/'natives';natives.mkdir()
-    command=['-Xms256M','-Xmx3G','-XX:ActiveProcessorCount=4','-Drelics.menuChecks=true','-Drelics.capturePlanningFingerprint=true',
+    command=['-Xms256M','-Xmx3G','-XX:ActiveProcessorCount=4','-Dtitan_relics.menuChecks=true','-Dtitan_relics.capturePlanningFingerprint=true',
              '-Djava.library.path='+str(natives),'-Dorg.lwjgl.system.SharedLibraryExtractPath='+str(natives),'-Djna.tmpdir='+str(natives),
              '-Dminecraft.launcher.brand=RelicMenuChecks','-Dminecraft.launcher.version=1','-cp',os.pathsep.join(map(str,cp)),metadata['mainClass'],
              '--username','RelicMenuProbe','--uuid','00000000000000000000000000000001','--accessToken','0','--userType','legacy',
              '--version',version,'--gameDir',str(run),'--assetsDir',str(meta/'assets'),'--assetIndex',metadata['assetIndex']['id'],
              '--width','854','--height','480']
-    if args.with_modmenu:command.insert(0,'-Drelics.menuChecks.modmenu=true')
-    if args.world_load_world:command.insert(0,'-Drelics.worldLoadChecks=true')
+    if args.with_modmenu:command.insert(0,'-Dtitan_relics.menuChecks.modmenu=true')
+    if args.world_load_world:command.insert(0,'-Dtitan_relics.worldLoadChecks=true')
     if args.modpack_dir:command[command.index('-Xmx3G')]='-Xmx5G'
     argfile=run/'client-args.txt';argfile.write_text('\n'.join('"'+v.replace('\\','/')+'"' for v in command),encoding='utf-8')
     print('MENU_CLIENT',run,flush=True)

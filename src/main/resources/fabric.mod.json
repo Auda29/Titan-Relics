@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "relics",
+  "id": "titan_relics",
   "version": "1.0.0-beta.7",
   "name": "Titan Relics",
   "description": "Rare monumental relics with natural encounters, salvage items, archaeology, expedition maps and a World Tree refuge.",
@@ -22,9 +22,9 @@
     ]
   },
   "mixins": [
-    "relics.mixins.json",
+    "titan_relics.mixins.json",
     {
-      "config": "relics.client.mixins.json",
+      "config": "titan_relics.client.mixins.json",
       "environment": "client"
     }
   ],

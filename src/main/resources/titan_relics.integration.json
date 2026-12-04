@@ -1,0 +1,738 @@
+{
+  "selection": "alpha4",
+  "revision": "2026-10-07-shallow-skull-footprint-and-sparse-root-strands",
+  "foundation_policy": "near-ground-soil-columns-v4-protected-runtime-contact",
+  "runtime_contact_policy": "exposed-model-undersides-v6-explicit-bounded-cave-profiles",
+  "air_policy": "omit; preserve existing terrain",
+  "structures": [
+    {
+      "id": "colossus",
+      "source": "relics/colossus/design/generated/colossus-v4-1-materials-b/colossus-v4-1-materials-b.nbt",
+      "version": "colossus-v4-1-materials-b",
+      "size": [
+        181,
+        209,
+        235
+      ],
+      "blocks": 223161,
+      "ground_y": 77,
+      "family": "colossus",
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:sunflower_plains",
+        "minecraft:meadow",
+        {
+          "id": "terralith:blooming_valley",
+          "required": false
+        },
+        {
+          "id": "terralith:blooming_plateau",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:prairie",
+          "required": false
+        },
+        "minecraft:savanna",
+        {
+          "id": "terralith:steppe",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:scrubland",
+          "required": false
+        }
+      ],
+      "slope": 16,
+      "sha256": "a355b20349513cb27e6feb6fc171ca413d71da2cdb5717f7995afb4128d879b8",
+      "visually_accepted": true,
+      "data_version": 3105,
+      "single_template": {
+        "path": "colossus.nbt",
+        "sha256": "a355b20349513cb27e6feb6fc171ca413d71da2cdb5717f7995afb4128d879b8"
+      },
+      "worldgen_template": {
+        "path": "colossus_worldgen.nbt",
+        "sha256": "6bc807ca43ccebf14e34a006b73974a351b1fec0971e1030c561fcbd4d9d9526",
+        "anchor": [
+          98,
+          76,
+          125
+        ],
+        "final_state": "minecraft:structure_void",
+        "size": [
+          197,
+          209,
+          251
+        ],
+        "foundation": {
+          "method": "near-ground-soil-columns-v4-protected-runtime-contact",
+          "vertical_padding": 0,
+          "horizontal_padding": 8,
+          "runtime_processor": "titan_relics:terrain_support",
+          "feature_protection": "titan_relics:placed_cells",
+          "toe_blocks": 34764,
+          "toe_columns": 3602,
+          "ground_y": 77,
+          "bottom_below_ground": 20,
+          "supported_columns": 3496,
+          "added_blocks": 43343
+        }
+      }
+    },
+    {
+      "id": "obelisk",
+      "source": "relics/obelisk/design/generated/obelisk-v4-2/obelisk-v4-2.nbt",
+      "version": "obelisk-v4-2",
+      "size": [
+        59,
+        185,
+        60
+      ],
+      "blocks": 94422,
+      "ground_y": 8,
+      "family": "obelisk",
+      "biomes": [
+        "minecraft:desert",
+        {
+          "id": "terralith:desert_spires",
+          "required": false
+        },
+        {
+          "id": "terralith:desert_canyon",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:dryland",
+          "required": false
+        },
+        "minecraft:badlands",
+        {
+          "id": "terralith:gravel_desert",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:wasteland",
+          "required": false
+        }
+      ],
+      "slope": 6,
+      "sha256": "ed116dcbca2a41fe403695a816e419a32a647d325c1d907d8dc1797f551cda3e",
+      "visually_accepted": true,
+      "data_version": 3105,
+      "single_template": {
+        "path": "obelisk.nbt",
+        "sha256": "ed116dcbca2a41fe403695a816e419a32a647d325c1d907d8dc1797f551cda3e"
+      },
+      "worldgen_template": {
+        "path": "obelisk_worldgen.nbt",
+        "sha256": "688bad622551596d6d9664d041347ff5189aca51ea1d33a45aeeea3cfb057eb6",
+        "anchor": [
+          37,
+          9,
+          38
+        ],
+        "final_state": "minecraft:yellow_terracotta",
+        "size": [
+          75,
+          187,
+          76
+        ],
+        "foundation": {
+          "method": "near-ground-soil-columns-v4-protected-runtime-contact",
+          "vertical_padding": 2,
+          "horizontal_padding": 8,
+          "runtime_processor": "titan_relics:terrain_support",
+          "feature_protection": "titan_relics:placed_cells",
+          "toe_blocks": 5966,
+          "toe_columns": 1285,
+          "ground_y": 10,
+          "bottom_below_ground": 10,
+          "supported_columns": 2142,
+          "added_blocks": 23088
+        }
+      }
+    },
+    {
+      "id": "titan_skull",
+      "source": "relics/titan-skull/design/generated/titan-skull-v4-meadow-ground-v3/titan-skull-v4-meadow-ground-v3.nbt",
+      "version": "titan-skull-v4-meadow-ground-v3",
+      "size": [
+        117,
+        79,
+        179
+      ],
+      "blocks": 111328,
+      "ground_y": 16,
+      "family": "titan_skull",
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:sunflower_plains",
+        "minecraft:meadow",
+        {
+          "id": "terralith:blooming_valley",
+          "required": false
+        },
+        {
+          "id": "terralith:blooming_plateau",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:prairie",
+          "required": false
+        }
+      ],
+      "slope": 12,
+      "sha256": "b189932ac224097ba030a649ea2b44c898aaa4fdfbddb42b8797c32851ae5969",
+      "visually_accepted": false,
+      "data_version": 3105,
+      "single_template": {
+        "path": "titan_skull.nbt",
+        "sha256": "b189932ac224097ba030a649ea2b44c898aaa4fdfbddb42b8797c32851ae5969"
+      },
+      "worldgen_template": {
+        "path": "titan_skull_worldgen.nbt",
+        "sha256": "469bf6d4468421b30b3c76c4175fb706a607acc3aa2c0e5930fa08e9b47bcf33",
+        "anchor": [
+          66,
+          15,
+          97
+        ],
+        "final_state": "minecraft:coarse_dirt",
+        "size": [
+          133,
+          79,
+          195
+        ],
+        "foundation": {
+          "method": "near-ground-soil-columns-v4-protected-runtime-contact",
+          "vertical_padding": 0,
+          "horizontal_padding": 8,
+          "runtime_processor": "titan_relics:terrain_support",
+          "feature_protection": "titan_relics:placed_cells",
+          "toe_blocks": 7426,
+          "toe_columns": 2372,
+          "ground_y": 16,
+          "bottom_below_ground": 16,
+          "supported_columns": 8800,
+          "added_blocks": 26965
+        }
+      }
+    },
+    {
+      "id": "titan_skull_dry",
+      "source": "relics/titan-skull/design/generated/titan-skull-v4-dry-ground-v3/titan-skull-v4-dry-ground-v3.nbt",
+      "version": "titan-skull-v4-dry-ground-v3",
+      "size": [
+        117,
+        79,
+        179
+      ],
+      "blocks": 111328,
+      "ground_y": 16,
+      "family": "titan_skull",
+      "biomes": [
+        "minecraft:savanna",
+        {
+          "id": "terralith:steppe",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:scrubland",
+          "required": false
+        }
+      ],
+      "slope": 12,
+      "sha256": "0d948527040a395b55615dce8704d72a2d5528b44c0b0c69ff94ea06b465eb67",
+      "visually_accepted": false,
+      "data_version": 3105,
+      "single_template": {
+        "path": "titan_skull_dry.nbt",
+        "sha256": "0d948527040a395b55615dce8704d72a2d5528b44c0b0c69ff94ea06b465eb67"
+      },
+      "worldgen_template": {
+        "path": "titan_skull_dry_worldgen.nbt",
+        "sha256": "5f8822c27411bbfb8e7004f8e80a39222b8dd5e423d05b889da1fe699facc08c",
+        "anchor": [
+          66,
+          15,
+          97
+        ],
+        "final_state": "minecraft:grass_block[snowy=false]",
+        "size": [
+          133,
+          79,
+          195
+        ],
+        "foundation": {
+          "method": "near-ground-soil-columns-v4-protected-runtime-contact",
+          "vertical_padding": 0,
+          "horizontal_padding": 8,
+          "runtime_processor": "titan_relics:terrain_support",
+          "feature_protection": "titan_relics:placed_cells",
+          "toe_blocks": 7426,
+          "toe_columns": 2372,
+          "ground_y": 16,
+          "bottom_below_ground": 16,
+          "supported_columns": 8800,
+          "added_blocks": 26965
+        }
+      }
+    },
+    {
+      "id": "titan_skull_sand",
+      "source": "relics/titan-skull/design/generated/titan-skull-v4-sand-ground-v3/titan-skull-v4-sand-ground-v3.nbt",
+      "version": "titan-skull-v4-sand-ground-v3",
+      "size": [
+        117,
+        79,
+        179
+      ],
+      "blocks": 111328,
+      "ground_y": 16,
+      "family": "titan_skull",
+      "biomes": [
+        "minecraft:desert",
+        {
+          "id": "terralith:desert_spires",
+          "required": false
+        },
+        {
+          "id": "terralith:desert_canyon",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:dryland",
+          "required": false
+        }
+      ],
+      "slope": 12,
+      "sha256": "7106438dd1a0389dc5953f48351fa8a4aebfa1af3becd671d16288ab847bd0aa",
+      "visually_accepted": false,
+      "data_version": 3105,
+      "single_template": {
+        "path": "titan_skull_sand.nbt",
+        "sha256": "7106438dd1a0389dc5953f48351fa8a4aebfa1af3becd671d16288ab847bd0aa"
+      },
+      "worldgen_template": {
+        "path": "titan_skull_sand_worldgen.nbt",
+        "sha256": "49579790440220fa7cc5662feb0dc518359d130284c76f55f00bd557d9c7afe3",
+        "anchor": [
+          66,
+          15,
+          97
+        ],
+        "final_state": "minecraft:sandstone",
+        "size": [
+          133,
+          79,
+          195
+        ],
+        "foundation": {
+          "method": "near-ground-soil-columns-v4-protected-runtime-contact",
+          "vertical_padding": 0,
+          "horizontal_padding": 8,
+          "runtime_processor": "titan_relics:terrain_support",
+          "feature_protection": "titan_relics:placed_cells",
+          "toe_blocks": 7426,
+          "toe_columns": 2372,
+          "ground_y": 16,
+          "bottom_below_ground": 16,
+          "supported_columns": 8800,
+          "added_blocks": 26965
+        }
+      }
+    },
+    {
+      "id": "titan_skull_rock",
+      "source": "relics/titan-skull/design/generated/titan-skull-v4-rock-embedded-v1/titan-skull-v4-rock-embedded-v1.nbt",
+      "version": "titan-skull-v4-rock-embedded-v1",
+      "size": [
+        117,
+        79,
+        179
+      ],
+      "blocks": 20131,
+      "ground_y": 22,
+      "family": "titan_skull",
+      "biomes": [
+        "minecraft:windswept_hills",
+        "minecraft:windswept_gravelly_hills",
+        "minecraft:stony_shore",
+        "minecraft:stony_peaks",
+        {
+          "id": "terralith:rocky_mountains",
+          "required": false
+        }
+      ],
+      "slope": 12,
+      "sha256": "b60d3ab92e4e8b99e5674f82588c38c25a7e7fe9eb8135a3fdf22a576f7b30c4",
+      "visually_accepted": false,
+      "uphill_slope": 18,
+      "foundation_mode": "embedded_art",
+      "data_version": 3105,
+      "single_template": {
+        "path": "titan_skull_rock.nbt",
+        "sha256": "b60d3ab92e4e8b99e5674f82588c38c25a7e7fe9eb8135a3fdf22a576f7b30c4"
+      },
+      "worldgen_template": {
+        "path": "titan_skull_rock_worldgen.nbt",
+        "sha256": "d338d42ac13cbc39d783ef80d6dacea64151d3918ce6dbde0dd0abfbab2be1f3",
+        "anchor": [
+          66,
+          21,
+          97
+        ],
+        "final_state": "minecraft:bone_block",
+        "size": [
+          133,
+          79,
+          195
+        ],
+        "foundation": {
+          "method": "embedded-art-native-terrain-v1",
+          "contact_mode": "embedded_art",
+          "vertical_padding": 0,
+          "horizontal_padding": 8,
+          "runtime_processor": "titan_relics:terrain_support",
+          "feature_protection": "titan_relics:placed_cells",
+          "ground_y": 22,
+          "bottom_below_ground": 0,
+          "supported_columns": 0,
+          "added_blocks": 0,
+          "toe_blocks": 0,
+          "toe_columns": 0
+        }
+      }
+    },
+    {
+      "id": "small_colossus",
+      "source": "relics/colossus/design/generated/small-colossus-v7-ground-v3/small-colossus-v7-ground-v3.nbt",
+      "version": "small-colossus-v7-ground-v3",
+      "size": [
+        111,
+        80,
+        113
+      ],
+      "blocks": 233448,
+      "ground_y": 13,
+      "family": "small_colossus",
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:sunflower_plains",
+        "minecraft:meadow",
+        {
+          "id": "terralith:blooming_valley",
+          "required": false
+        },
+        {
+          "id": "terralith:blooming_plateau",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:prairie",
+          "required": false
+        },
+        "minecraft:savanna",
+        {
+          "id": "terralith:steppe",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:scrubland",
+          "required": false
+        }
+      ],
+      "slope": 4,
+      "sha256": "a64a22e00ae9d3499df0d0110273caa1db5e0075168fbbf9eb0c6978f2484021",
+      "visually_accepted": false,
+      "uphill_slope": 12,
+      "data_version": 3105,
+      "single_template": {
+        "path": "small_colossus.nbt",
+        "sha256": "a64a22e00ae9d3499df0d0110273caa1db5e0075168fbbf9eb0c6978f2484021"
+      },
+      "worldgen_template": {
+        "path": "small_colossus_worldgen.nbt",
+        "sha256": "44c1924ce9fde0f14cd42d5a64bb98a40b526db0407f39bc5ade3919bacdb1f3",
+        "anchor": [
+          63,
+          12,
+          64
+        ],
+        "final_state": "minecraft:gray_terracotta",
+        "size": [
+          127,
+          80,
+          129
+        ],
+        "foundation": {
+          "method": "near-ground-soil-columns-v4-protected-runtime-contact",
+          "vertical_padding": 0,
+          "horizontal_padding": 8,
+          "runtime_processor": "titan_relics:terrain_support",
+          "feature_protection": "titan_relics:placed_cells",
+          "toe_blocks": 1386,
+          "toe_columns": 690,
+          "ground_y": 13,
+          "bottom_below_ground": 8,
+          "supported_columns": 4858,
+          "added_blocks": 10303
+        }
+      }
+    },
+    {
+      "id": "world_tree",
+      "source": "relics/world-tree/design/generated/world-tree-v4-3-strands/world-tree-v4-3-strands.nbt",
+      "version": "world-tree-v4-3-strands",
+      "size": [
+        187,
+        228,
+        185
+      ],
+      "blocks": 289005,
+      "ground_y": 24,
+      "family": "world_tree",
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:sunflower_plains",
+        "minecraft:meadow",
+        {
+          "id": "terralith:blooming_valley",
+          "required": false
+        },
+        {
+          "id": "terralith:blooming_plateau",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:prairie",
+          "required": false
+        },
+        "minecraft:forest",
+        "minecraft:flower_forest",
+        "minecraft:birch_forest",
+        "minecraft:old_growth_birch_forest"
+      ],
+      "slope": 6,
+      "sha256": "4f4fed24edd04f207c76162dc441093fc485e90149c8bc106cf51cc4a1248f14",
+      "visually_accepted": false,
+      "foundation_mode": "embedded_art",
+      "root_support": true,
+      "max_support_depth": 2,
+      "surface_contact_depth": 3,
+      "follow_art": true,
+      "data_version": 3105,
+      "single_template": {
+        "path": "world_tree.nbt",
+        "sha256": "4f4fed24edd04f207c76162dc441093fc485e90149c8bc106cf51cc4a1248f14"
+      },
+      "worldgen_template": {
+        "path": "world_tree_worldgen.nbt",
+        "sha256": "40bd8cf82280cc6f441e49db5b3e903d17d8898a669bdad55240d69ee6518334",
+        "anchor": [
+          101,
+          23,
+          100
+        ],
+        "final_state": "minecraft:spruce_log[axis=y]",
+        "size": [
+          203,
+          228,
+          201
+        ],
+        "foundation": {
+          "method": "embedded-art-native-terrain-v1",
+          "contact_mode": "embedded_art",
+          "vertical_padding": 0,
+          "horizontal_padding": 8,
+          "runtime_processor": "titan_relics:terrain_support",
+          "feature_protection": "titan_relics:placed_cells",
+          "ground_y": 24,
+          "bottom_below_ground": 0,
+          "supported_columns": 0,
+          "added_blocks": 0,
+          "toe_blocks": 0,
+          "toe_columns": 0,
+          "max_support_depth": 2,
+          "surface_contact_depth": 3,
+          "follow_art": true
+        }
+      }
+    },
+    {
+      "id": "ruined_tower",
+      "source": "relics/ruined-tower/design/generated/ruined-tower-v7-ground-v3/ruined-tower-v7-ground-v3.nbt",
+      "version": "ruined-tower-v7-ground-v3",
+      "size": [
+        111,
+        232,
+        93
+      ],
+      "blocks": 272528,
+      "ground_y": 12,
+      "family": "ruined_tower",
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:sunflower_plains",
+        "minecraft:meadow",
+        {
+          "id": "terralith:blooming_valley",
+          "required": false
+        },
+        {
+          "id": "terralith:blooming_plateau",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:prairie",
+          "required": false
+        },
+        "minecraft:savanna",
+        {
+          "id": "terralith:steppe",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:scrubland",
+          "required": false
+        },
+        "minecraft:desert",
+        {
+          "id": "terralith:desert_spires",
+          "required": false
+        },
+        {
+          "id": "terralith:desert_canyon",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:dryland",
+          "required": false
+        }
+      ],
+      "slope": 6,
+      "sha256": "faf9644ce0772f8b289c5c892016cdecbd94c65a45f3bde98fdca58c2adcc600",
+      "visually_accepted": false,
+      "data_version": 3105,
+      "single_template": {
+        "path": "ruined_tower.nbt",
+        "sha256": "faf9644ce0772f8b289c5c892016cdecbd94c65a45f3bde98fdca58c2adcc600"
+      },
+      "worldgen_template": {
+        "path": "ruined_tower_worldgen.nbt",
+        "sha256": "b3ac7557434ad2e05f78357abe8b6b3b8714485be5866d666d7a220a2ca81527",
+        "anchor": [
+          63,
+          11,
+          54
+        ],
+        "final_state": "minecraft:structure_void",
+        "size": [
+          127,
+          232,
+          109
+        ],
+        "foundation": {
+          "method": "near-ground-soil-columns-v4-protected-runtime-contact",
+          "vertical_padding": 0,
+          "horizontal_padding": 8,
+          "runtime_processor": "titan_relics:terrain_support",
+          "feature_protection": "titan_relics:placed_cells",
+          "toe_blocks": 11120,
+          "toe_columns": 2896,
+          "ground_y": 12,
+          "bottom_below_ground": 10,
+          "supported_columns": 3857,
+          "added_blocks": 33141
+        }
+      }
+    },
+    {
+      "id": "titan_skull_2",
+      "source": "relics/titan-skull/design/generated/titan-skull-2-v2-embedded-v1/titan-skull-2-v2-embedded-v1.nbt",
+      "version": "titan-skull-2-v2-embedded-v1",
+      "size": [
+        99,
+        136,
+        99
+      ],
+      "blocks": 32569,
+      "ground_y": 28,
+      "family": "titan_skull_2",
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:sunflower_plains",
+        "minecraft:meadow",
+        {
+          "id": "terralith:blooming_valley",
+          "required": false
+        },
+        {
+          "id": "terralith:blooming_plateau",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:prairie",
+          "required": false
+        },
+        "minecraft:savanna",
+        {
+          "id": "terralith:steppe",
+          "required": false
+        },
+        {
+          "id": "biomesoplenty:scrubland",
+          "required": false
+        }
+      ],
+      "slope": 4,
+      "sha256": "80d4cb89afd047eca45b54b53c95cd32d130b54dec834e6664e3fe3786a86dcd",
+      "visually_accepted": false,
+      "foundation_mode": "embedded_art",
+      "buried_clip_depth": 6,
+      "max_support_depth": 2,
+      "surface_contact_depth": 6,
+      "follow_art": true,
+      "data_version": 3105,
+      "single_template": {
+        "path": "titan_skull_2.nbt",
+        "sha256": "80d4cb89afd047eca45b54b53c95cd32d130b54dec834e6664e3fe3786a86dcd"
+      },
+      "worldgen_template": {
+        "path": "titan_skull_2_worldgen.nbt",
+        "sha256": "ce41195135359029e79241b27618a9e58ac9f21c5795868363c81c75cc6a1608",
+        "anchor": [
+          57,
+          27,
+          57
+        ],
+        "final_state": "minecraft:structure_void",
+        "size": [
+          115,
+          136,
+          115
+        ],
+        "foundation": {
+          "method": "embedded-art-native-terrain-v1",
+          "contact_mode": "embedded_art",
+          "vertical_padding": 0,
+          "horizontal_padding": 8,
+          "runtime_processor": "titan_relics:terrain_support",
+          "feature_protection": "titan_relics:placed_cells",
+          "ground_y": 28,
+          "bottom_below_ground": 0,
+          "supported_columns": 0,
+          "added_blocks": 0,
+          "toe_blocks": 0,
+          "toe_columns": 0,
+          "buried_clip_y": 22,
+          "omitted_buried_cells": 7309,
+          "max_support_depth": 2,
+          "surface_contact_depth": 6,
+          "follow_art": true
+        }
+      }
+    }
+  ]
+}

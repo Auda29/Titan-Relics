@@ -44,7 +44,7 @@ class V3IntegrationTests(unittest.TestCase):
                 restored = states(natural)
                 anchor = tuple(entry["worldgen_template"]["anchor"])
                 marker = next(b for b in natural["blocks"] if tuple(b["pos"]) == anchor)
-                self.assertEqual(marker["nbt"]["name"], "relics:center")
+                self.assertEqual(marker["nbt"]["name"], "titan_relics:center")
                 final = marker["nbt"]["final_state"]
                 if final == "minecraft:structure_void":
                     del restored[anchor]

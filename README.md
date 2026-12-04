@@ -39,25 +39,30 @@ Captured in TerraVista Living World with shaders during the 10–11 November pla
 
 The current beta is **1.0.0-beta.7**, built for all eight targets by
 the [GitHub release workflow](https://github.com/Auda29/Titan-Relics/actions/workflows/release.yml).
-The [Beta 7 release](https://github.com/Auda29/Titan-Relics/releases/tag/v1.0.0-beta.7)
-provides eight verified downloads. Choose one matching JAR and install its
-dependencies separately. Verify downloads against that release's `SHA256SUMS.txt`.
+The published [Beta 7 release](https://github.com/Auda29/Titan-Relics/releases/tag/v1.0.0-beta.7)
+provides eight verified downloads under the original filenames. Verify downloads
+against that release's `SHA256SUMS.txt`.
 
 The same tag uploads to [Modrinth](https://modrinth.com/project/titan-relics)
 and [CurseForge](https://www.curseforge.com/minecraft/mc-mods/titan-relics).
 Their moderation and public-download status are separate from GitHub publication.
 CurseForge spells `+mc` as `-mc` in download filenames.
 
-| Minecraft | Loader | Beta filename | Java |
+New builds from this source use the mod ID and resource namespace `titan_relics`.
+This resolves the ID and namespace collision with SSKirillSS's Relics. Start a
+new world with a renamed build. Worlds created with the published Beta 1–7
+builds require their original mod setup.
+
+| Minecraft | Loader | Local build filename | Java |
 |---|---|---|---|
-| 1.21.1 | Fabric | `relics-1.0.0-beta.7+mc1.21.1.jar` | 21+ |
-| 1.21.1 | NeoForge | `relics-1.0.0-beta.7+mc1.21.1-neoforge.jar` | 21+ |
-| 1.21.11 | Fabric | `relics-1.0.0-beta.7+mc1.21.11.jar` | 21+ |
-| 1.21.11 | NeoForge | `relics-1.0.0-beta.7+mc1.21.11-neoforge.jar` | 21+ |
-| 26.2 | Fabric | `relics-1.0.0-beta.7+mc26.2.jar` | 25+ |
-| 26.2 | NeoForge | `relics-1.0.0-beta.7+mc26.2-neoforge.jar` | 25+ |
-| 26.3 | Fabric | `relics-1.0.0-beta.7+mc26.3.jar` | 25+ |
-| 26.3 | NeoForge | `relics-1.0.0-beta.7+mc26.3-neoforge.jar` | 25+ |
+| 1.21.1 | Fabric | `titan-relics-1.0.0-beta.7+mc1.21.1.jar` | 21+ |
+| 1.21.1 | NeoForge | `titan-relics-1.0.0-beta.7+mc1.21.1-neoforge.jar` | 21+ |
+| 1.21.11 | Fabric | `titan-relics-1.0.0-beta.7+mc1.21.11.jar` | 21+ |
+| 1.21.11 | NeoForge | `titan-relics-1.0.0-beta.7+mc1.21.11-neoforge.jar` | 21+ |
+| 26.2 | Fabric | `titan-relics-1.0.0-beta.7+mc26.2.jar` | 25+ |
+| 26.2 | NeoForge | `titan-relics-1.0.0-beta.7+mc26.2-neoforge.jar` | 25+ |
+| 26.3 | Fabric | `titan-relics-1.0.0-beta.7+mc26.3.jar` | 25+ |
+| 26.3 | NeoForge | `titan-relics-1.0.0-beta.7+mc26.3-neoforge.jar` | 25+ |
 
 Beta 7 validates saved Relic plans on the live server after mod startup.
 If a saved plan is incompatible or damaged, ordinary chunks can still generate
@@ -124,8 +129,7 @@ See [credits and original reference links](CREDITS.md).
 - [Release workflow and local checks](docs/releases/RELEASE_CI.md).
 - [Platform upload planning and explicit release controls](docs/technical/PLATFORM_PUBLICATION.md).
 - [Publication preparation, Modrinth and CurseForge drafts](docs/releases/PUBLIC_BETA_PREPARATION.md).
-- [Name decision and earlier proposals](docs/project/NAMING.md). The selected name is Titan Relics;
-  the internal mod ID remains `relics`.
+- [Name decision and earlier proposals](docs/project/NAMING.md).
 - [Relic design index](relics/README.md) and [archived README/development history](docs/project/README_HISTORY_20261105.md).
 
 ## License and modpacks

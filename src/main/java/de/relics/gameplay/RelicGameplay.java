@@ -54,7 +54,7 @@ import static de.relics.gameplay.RelicItems.MAP_ORIGIN;
 
 /** Server-only adapters. Nothing recognizes player-built structures or migrates old sites. */
 public final class RelicGameplay {
-    private static final Logger LOG = LoggerFactory.getLogger("relics/gameplay");
+    private static final Logger LOG = LoggerFactory.getLogger("titan_relics/gameplay");
     private static final AttachmentType<Set<String>> RECEIPTS = AttachmentRegistry.create(RelicItems.id("delivery_receipts"),
             builder -> builder.initializer(Set::of).persistent(Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf)).copyOnDeath());
     private static final Map<MinecraftServer, Runtime> RUNTIMES = new WeakHashMap<>();
@@ -81,7 +81,7 @@ public final class RelicGameplay {
     private static Runtime runtime(MinecraftServer server) {
         if (!server.isSameThread()) throw new IllegalStateException("Gameplay mutation outside server thread");
         return RUNTIMES.computeIfAbsent(server,key->{
-            try {return new Runtime(new GameplayLedger(key.getWorldPath(LevelResource.ROOT).resolve("data/relics_gameplay_v1.json")));}
+            try {return new Runtime(new GameplayLedger(key.getWorldPath(LevelResource.ROOT).resolve("data/titan_relics_gameplay_v1.json")));}
             catch(RuntimeException error) {
                 LOG.error("Relic gameplay paused because its ledger could not be loaded. Preserve the ledger for recovery.",error);
                 return new Runtime(null);
@@ -357,7 +357,7 @@ public final class RelicGameplay {
             var file=server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player+".dat");
             if(!java.nio.file.Files.exists(file))return false;
             var data=NbtIo.readCompressed(file,NbtAccounter.unlimitedHeap());
-            return data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY).getListOrEmpty("relics:delivery_receipts")
+            return data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY).getListOrEmpty("titan_relics:delivery_receipts")
                     .stream().anyMatch(tag->id.equals(tag.asString().orElse(null)));
         }catch(Exception error){LOG.error("Receipt read failed for {} / {}",player,id,error);return false;}
     }
@@ -370,7 +370,7 @@ public final class RelicGameplay {
             changed |= journal.reconcile(delivery, receipts(player));
             if (delivery.phase == DeliveryPhase.AMBIGUOUS) {
                 LOG.error("Reward {} held for reconciliation; no automatic reissue", delivery.id);
-                player.sendSystemMessage(Component.translatable("message.relics.reward_held"));
+                player.sendSystemMessage(Component.translatable("message.titan_relics.reward_held"));
             }
         }
         if (changed) journal.flush();
@@ -464,13 +464,13 @@ public final class RelicGameplay {
             origin.mapId = resolved.get(DataComponents.MAP_ID).id(); journal.flush();
         }
         map.set(DataComponents.MAP_ID, new MapId(origin.mapId));
-        MapItemSavedData.addTargetDecoration(map, pos(origin.target), "relics_colossus", MapDecorationTypes.TARGET_X);
+        MapItemSavedData.addTargetDecoration(map, pos(origin.target), "titan_relics_colossus", MapDecorationTypes.TARGET_X);
         setMapStatus(map, "resolved"); return false;
     }
     private static void setMapStatus(ItemStack map, String status) {
-        Component name = Component.translatable("item.relics.expedition_map." + status);
+        Component name = Component.translatable("item.titan_relics.expedition_map." + status);
         if (!name.equals(map.get(DataComponents.ITEM_NAME))) map.set(DataComponents.ITEM_NAME, name);
-        ItemLore lore = new ItemLore(List.of(Component.translatable("tooltip.relics.map." + status)));
+        ItemLore lore = new ItemLore(List.of(Component.translatable("tooltip.titan_relics.map." + status)));
         if (!lore.equals(map.get(DataComponents.LORE))) map.set(DataComponents.LORE, lore);
     }
     private static void reserveCompensation(ServerPlayer player, Origin origin, ItemStack map) {

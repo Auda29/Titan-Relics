@@ -99,7 +99,7 @@ public final class TerrainValidator implements Validator {
             if(!set.structures().isEmpty()) {
                 Set<String> expected=new TreeSet<>(),actual=new TreeSet<>();
                 for(JsonElement entry:manifest.getAsJsonArray("structures")) {
-                    var a=entry.getAsJsonObject();if(a.get("family").getAsString().equals(family.id))expected.add("relics:"+a.get("id").getAsString());
+                    var a=entry.getAsJsonObject();if(a.get("family").getAsString().equals(family.id))expected.add("titan_relics:"+a.get("id").getAsString());
                 }
                 for(var entry:set.structures()) {
                     actual.add(entry.structure().unwrapKey().orElseThrow().identifier().toString());
@@ -124,8 +124,8 @@ public final class TerrainValidator implements Validator {
             int ground=a.getAsJsonObject("worldgen_template").getAsJsonObject("foundation").get("ground_y").getAsInt();
             JsonObject delegate=signature.getAsJsonObject("structure/"+name).getAsJsonObject("delegate");
             if(!delegate.get("type").getAsString().equals("minecraft:jigsaw") || delegate.get("size").getAsInt()!=1
-                    || !delegate.get("start_pool").getAsString().equals("relics:"+name)
-                    || !delegate.get("start_jigsaw_name").getAsString().equals("relics:center")
+                    || !delegate.get("start_pool").getAsString().equals("titan_relics:"+name)
+                    || !delegate.get("start_jigsaw_name").getAsString().equals("titan_relics:center")
                     || !delegate.get("project_start_to_heightmap").getAsString().equals("WORLD_SURFACE_WG")
                     || delegate.getAsJsonObject("start_height").get("absolute").getAsInt()!=1-ground
                     || delegate.has("terrain_adaptation") && !delegate.get("terrain_adaptation").getAsString().equals("none")
@@ -153,7 +153,7 @@ public final class TerrainValidator implements Validator {
                             .equals(selected.getAsJsonObject("worldgen_template").get("sha256").getAsString()))throw new IllegalStateException("Approved template differs");
                 }catch(Exception error){throw new IllegalStateException("Cannot verify approved interior",error);}
                 var json=new JsonObject();json.addProperty("element_type","minecraft:single_pool_element");
-                json.addProperty("location","relics:"+template.substring(0,template.length()-4));json.addProperty("processors","relics:"+name+"_terrain");json.addProperty("projection","rigid");
+                json.addProperty("location","titan_relics:"+template.substring(0,template.length()-4));json.addProperty("processors","titan_relics:"+name+"_terrain");json.addProperty("projection","rigid");
                 element=StructurePoolElement.CODEC.parse(ops,json).getOrThrow();
                 var chosen=element.getBoundingBox(templates,BlockPos.ZERO,Rotation.NONE);
                 if(chosen.getXSpan()!=box.getXSpan() || chosen.getYSpan()!=box.getYSpan() || chosen.getZSpan()!=box.getZSpan())throw new IllegalStateException("Approved interior transform changed");
@@ -165,8 +165,8 @@ public final class TerrainValidator implements Validator {
                 JsonObject encoded=signature.getAsJsonObject("structure/"+name).getAsJsonObject("spawn_condition").getAsJsonObject("terrain_condition");
                 var poolElement=signature.getAsJsonObject("pool/"+name).getAsJsonArray("elements")
                         .get(0).getAsJsonObject().getAsJsonObject("element");
-                if(!poolElement.get("location").getAsString().equals("relics:"+name+"_worldgen")
-                        || !poolElement.get("processors").getAsString().equals("relics:"+name+"_terrain")
+                if(!poolElement.get("location").getAsString().equals("titan_relics:"+name+"_worldgen")
+                        || !poolElement.get("processors").getAsString().equals("titan_relics:"+name+"_terrain")
                         || !poolElement.get("projection").getAsString().equals("rigid")
                         || processors.list().size()!=1 || !(processors.list().getFirst() instanceof TerrainSupportProcessor support))
                     throw new IllegalStateException("Unsupported template or contact processor override: "+name);
@@ -183,7 +183,7 @@ public final class TerrainValidator implements Validator {
                 JsonObject encoded=signature.getAsJsonObject("structure/"+name).getAsJsonObject("spawn_condition").getAsJsonObject("terrain_condition");
                 JsonObject effective=GenerationRules.terrain(encoded,family,biomeRules.rule(family).mode(),generationRevision);
                 JsonObject grid=effective.getAsJsonObject("condition");
-                if(!grid.get("type").getAsString().equals("relics:all_grid"))throw new IllegalStateException("Unknown terrain grid");
+                if(!grid.get("type").getAsString().equals("titan_relics:all_grid"))throw new IllegalStateException("Unknown terrain grid");
                 terrainRules.put(name,new Terrain(PlacementCondition.BASE_CODEC.parse(ops,effective).getOrThrow(),
                         grid.get("radius").getAsInt(),grid.get("distance_between_points").getAsInt(),biomeRules.rule(family).mode()!=BiomeRules.Mode.STANDARD));
             }
@@ -214,7 +214,7 @@ public final class TerrainValidator implements Validator {
     }
     private static int spacing(Family f) {return switch(f){case COLOSSUS,TOWER->80;case OBELISK,SKULL_2->64;case SKULL,SMALL->48;case TREE->96;default->throw new IllegalArgumentException();};}
     private static int salt(Family f) {return switch(f){case OBELISK->206091301;case COLOSSUS->206091302;case SKULL->206091303;case SMALL->206091304;case TREE->206091305;case TOWER->206091306;case SKULL_2->206091307;default->throw new IllegalArgumentException();};}
-    public static Identifier id(String name){return Identifier.fromNamespaceAndPath("relics",name);}
+    public static Identifier id(String name){return Identifier.fromNamespaceAndPath("titan_relics",name);}
     public Holder.Reference<Structure> holder(String asset){return profiles.get(asset).holder;}
     public boolean hasRepeatable(java.util.function.Predicate<Holder<Structure>> requested){return profiles.values().stream().anyMatch(p->p.family!=Family.COLOSSUS && requested.test(p.holder));}
     public Set<Family> repeatableFamilies(java.util.function.Predicate<Holder<Structure>> requested) {

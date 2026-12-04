@@ -17,9 +17,11 @@ from ctypes import wintypes
 from compile_worldgen import ROOT, compile_libraries
 from smoke_server import Console, inspect_world
 from neoforge_runtime import installed_arguments, logging_arguments
+from release_ci import artifact_name
+from release_version import release_version
 
 SCRATCH = Path('E:/Relic_Mod_QA/compatibility-20261104')
-ARTIFACTS = ROOT / 'build/beta-client-acceptance-20261104/artifacts'
+ARTIFACTS = ROOT / 'dist'
 JAVA = {'1.21.1': Path('C:/Program Files/Java/jdk-21.0.10/bin/java.exe'),
         '26.2': Path('C:/Users/wecke/.gradle/jdks/eclipse_adoptium-25-amd64-windows.2/bin/java.exe')}
 
@@ -115,13 +117,15 @@ def cached_mods(mc, loader, profile):
     dest=SCRATCH/'modsets'/tag;dest.mkdir(parents=True,exist_ok=True)
     if profile:
         sources=list((Path('E:/Roaming/ModrinthApp/profiles')/profile/'mods').glob('*.jar'))
-        sources=[p for p in sources if not p.name.startswith('relics-')]
     else:
         fixture={'fabric-1.21.1':'client-1.21.1-110010-680449','fabric-26.2':'client-26.2-105935-270526',
                  'neoforge-1.21.1':'neo-client-1.21.1-110000-535487','neoforge-26.2':'neo-client-26.2-110020-943280'}[loader+'-'+mc]
         sources=list((ROOT/'build/beta-client-acceptance-20261104'/fixture/'mods').glob('*.jar'))
-        sources=[p for p in sources if not p.name.startswith('relics-') and not p.name.endswith('checks.jar')]
+        sources=[p for p in sources if not p.name.endswith('checks.jar')]
     for p in sources:
+        with zipfile.ZipFile(p) as archive:
+            if 'de/relics/RelicWorldgen.class' in archive.namelist():
+                continue
         q=dest/p.name
         if not q.exists():shutil.copy2(p,q)
         if sha(p)!=sha(q):raise RuntimeError('Cached mod source changed: '+str(p))
@@ -142,7 +146,7 @@ def run_case(mc,loader,seed,with_relic,profile=None,regions=None,label=''):
             continue
         os.link(p,run/'mods'/p.name)
     probe=compile_probe(mc,loader);shutil.copy2(probe,run/'mods'/probe.name)
-    artifact=ARTIFACTS/('relics-0.1.0-alpha.5.0.5+mc'+mc+('-neoforge' if loader=='neoforge' else '')+'.jar')
+    artifact=ARTIFACTS/artifact_name(release_version(),loader,mc)
     if with_relic:shutil.copy2(artifact,run/'mods'/artifact.name)
     if profile:
         original=Path('E:/Roaming/ModrinthApp/profiles')/profile
@@ -195,7 +199,7 @@ def run_case(mc,loader,seed,with_relic,profile=None,regions=None,label=''):
         result['startup_seconds']=time.monotonic()-started
         if with_relic:
             def journal():
-                try:return json.loads(json.loads((run/'world/data/relics_distribution_v1.json').read_text())['payload'])
+                try:return json.loads(json.loads((run/'world/data/titan_relics_distribution_v1.json').read_text())['payload'])
                 except (FileNotFoundError,json.JSONDecodeError,PermissionError,KeyError):return {}
             wait_for(lambda:journal().get('unique') is not None or journal().get('unavailable'),180)
             result['colossus_site']=journal().get('unique')

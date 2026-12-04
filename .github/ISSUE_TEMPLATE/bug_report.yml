@@ -13,7 +13,7 @@ body:
     id: relic_version
     attributes:
       label: Titan Relics version / full JAR filename
-      placeholder: relics-0.1.0-alpha.5.0.5+mc1.21.1.jar
+      placeholder: titan-relics-1.0.0-beta.7+mc1.21.1.jar
     validations:
       required: true
   - type: dropdown

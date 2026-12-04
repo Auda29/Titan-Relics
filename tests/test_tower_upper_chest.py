@@ -47,7 +47,7 @@ class TowerUpperChest(unittest.TestCase):
   self.assertGreater(inspect(OUT/(STEM+'.gameplay.json'),registry)['tiles'],0)
  def test_v6_preserves_v5_and_only_selects_new_tower(self):
   resources=ROOT/'src/main/resources';prior=resources/MANIFESTS[TREE_SKULL_REVISION]
-  self.assertEqual(hashlib.sha256(prior.read_bytes()).hexdigest(),'a8494d0746f93c156ce492d82ed87f99bd521c8734d2a7c32e3726865bfc2560')
+  self.assertEqual(hashlib.sha256(prior.read_bytes()).hexdigest(),'99335fdf5c7c8305185ecc0dbe8779935cb4892aca47bfbcbaf9dd8b5f423e90')
   old=json.loads(prior.read_text());new=json.loads((resources/MANIFESTS[REVISION]).read_text())
   for a,b in zip(old['structures'],new['structures']):
    self.assertEqual(a['id'],b['id'])

@@ -30,7 +30,7 @@ class EmbeddingContactTests(unittest.TestCase):
         for rotation in ('NONE', 'CLOCKWISE_90', 'CLOCKWISE_180', 'COUNTERCLOCKWISE_90'):
             for contract in ({'ground_y': 13, 'slope': 4}, {'ground_y': 8, 'slope': 6}):
                 from terrain_foundations import padding
-                instance = {'structure': 'relics:test', 'rotation': rotation, 'origin': [-20, 40, 30]}
+                instance = {'structure': 'titan_relics:test', 'rotation': rotation, 'origin': [-20, 40, 30]}
                 position = transform((11, padding(contract), 12), rotation, instance['origin'])
                 below = position[0], position[1] - 1, position[2]
                 world = World({position: cells[3, 0, 4], below: {'Name': 'minecraft:stone'}})
@@ -42,7 +42,7 @@ class EmbeddingContactTests(unittest.TestCase):
     def test_missing_art_and_missing_air_or_fluid_substrate_fail_closed(self):
         cells = {(0, 0, 0): {'Name': 'minecraft:bone_block'}}
         contract = {'ground_y': 13, 'slope': 4}
-        instance = {'structure': 'relics:test', 'rotation': 'NONE', 'origin': [0, 30, 0]}
+        instance = {'structure': 'titan_relics:test', 'rotation': 'NONE', 'origin': [0, 30, 0]}
         for name in (None, 'minecraft:air', 'minecraft:cave_air', 'minecraft:void_air', 'minecraft:water', 'minecraft:lava'):
             world = World({(8, 30, 8): cells[0, 0, 0]})
             if name:

@@ -29,6 +29,7 @@ class Minecraft1211CompatibilityTests(unittest.TestCase):
 
     def test_target_metadata_and_java_release_are_separate_from_26_2(self):
         metadata = json.loads((self.output / 'resources/fabric.mod.json').read_bytes())
+        self.assertEqual(metadata['id'], 'titan_relics')
         self.assertEqual(metadata['version'], '0.1.0-alpha.4.9')
         self.assertEqual(metadata['depends']['minecraft'], '1.21.1')
         self.assertEqual(metadata['depends']['java'], '>=21')
@@ -37,27 +38,28 @@ class Minecraft1211CompatibilityTests(unittest.TestCase):
         self.assertNotIn('fabric-resource-loader-v1', metadata['depends'])
         pack = json.loads((self.output / 'resources/pack.mcmeta').read_bytes())
         self.assertEqual(pack['pack']['pack_format'], 48)
-        mixins = json.loads((self.output / 'resources/relics.mixins.json').read_bytes())
+        mixins = json.loads((self.output / 'resources/titan_relics.mixins.json').read_bytes())
+        self.assertEqual(metadata['mixins'], ['titan_relics.mixins.json'])
         self.assertEqual(mixins['compatibilityLevel'], 'JAVA_21')
         self.assertTrue(mixins['required'])
         self.assertNotIn('refmap', mixins)
         self.assertEqual(json.loads((ROOT / 'src/main/resources/fabric.mod.json').read_bytes())['depends']['minecraft'], '~26.2')
 
-    def test_all_twenty_templates_keep_exact_alpha49_bytes_and_old_data_version(self):
-        manifest = json.loads((self.output / 'resources/relics.integration.json').read_bytes())
-        current = json.loads((ROOT / 'src/main/resources/relics.integration.json').read_bytes())
+    def test_all_twenty_templates_match_current_exports_and_keep_alpha49_data_version(self):
+        manifest = json.loads((self.output / 'resources/titan_relics.integration.json').read_bytes())
+        current = json.loads((ROOT / 'src/main/resources/titan_relics.integration.json').read_bytes())
         self.assertEqual(manifest['structures'], current['structures'])
         self.assertEqual(manifest['compatibility_target'], '1.21.1')
         for item in manifest['structures']:
             self.assertEqual(item['data_version'], 3105)
             self.assertEqual(item['sha256'], ASSETS[item['id']]['sha256'])
             for field in ('single_template', 'worldgen_template'):
-                path = self.output / 'resources/data/relics/structure' / item[field]['path']
+                path = self.output / 'resources/data/titan_relics/structure' / item[field]['path']
                 self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), item[field]['sha256'])
 
     def test_density_site_rules_and_contact_profiles_are_not_weakened(self):
         for path, expected in worldgen_resources().items():
-            self.assertEqual(json.loads((self.output / 'resources/data/relics' / path).read_bytes()), expected)
+            self.assertEqual(json.loads((self.output / 'resources/data/titan_relics' / path).read_bytes()), expected)
 
     def test_old_full_template_processing_is_clipped_before_support_reads(self):
         text = (self.output / 'java/de/relics/TerrainSupportProcessor.java').read_text()
@@ -67,6 +69,8 @@ class Minecraft1211CompatibilityTests(unittest.TestCase):
         self.assertIn('settings.getBoundingBox().isInside(info.pos())', text)
         self.assertIn('level.getMinBuildHeight()', text)
         self.assertIn('return RelicWorldgen.TERRAIN_SUPPORT;', text)
+        self.assertIn('Blocks.FERN', text)
+        self.assertNotIn('Blocks.FIREFLY_BUSH', text)
         self.assertIn('pending.size() == maxSupportDepth', text)
         self.assertIn('maxSupportDepth < 0 || substrate', text)
         self.assertNotIn('de.relics.distribution.DistributionRuntime', text)
@@ -76,10 +80,13 @@ class Minecraft1211CompatibilityTests(unittest.TestCase):
         protection = (self.output / 'java/de/relics/RelicProtection.java').read_text()
         self.assertIn('ChunkPos.asLong(', protection)
         self.assertIn('chunk.setUnsaved(true)', protection)
+        self.assertNotIn('markUnsaved', protection)
         self.assertIn('region.ensureCanWrite(pos)', protection)
         registration = (self.output / 'java/de/relics/RelicWorldgen.java').read_text()
         self.assertIn('PLACEMENT_CONDITION_TYPE.location()', registration)
         self.assertIn('StructureProcessorType<TerrainSupportProcessor>', registration)
+        self.assertNotIn('de.relics.gameplay.', registration)
+        self.assertNotIn('de.relics.distribution.', registration)
         reservations = (self.output / 'java/de/relics/SeparatedPlacementCondition.java').read_text()
         self.assertIn('.registryOrThrow(Registries.STRUCTURE_SET)', reservations)
         self.assertIn('context.chunkPos().x', reservations)

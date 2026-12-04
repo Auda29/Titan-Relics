@@ -22,29 +22,29 @@ deps=compile_libraries();classes=run/'test-classes';classes.mkdir(exist_ok=True)
 subprocess.run([str(java.with_name('javac')),'--release','25','-encoding','UTF-8','-proc:none','-cp',os.pathsep.join(map(str,[jar,*deps])),'-d',str(classes),str(root/'src/test/java/de/relics/NaturalInteriorChecks.java')],check=True)
 with zipfile.ZipFile(run/'mods/natural-checks.jar','w') as out:
  for p in classes.rglob('*.class'):out.write(p,p.relative_to(classes).as_posix())
- out.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'relics_tower_checks','version':'1','environment':'server','entrypoints':{'main':['de.relics.NaturalInteriorChecks']},'depends':{'relics':'*'}}))
+ out.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'relics_tower_checks','version':'1','environment':'server','entrypoints':{'main':['de.relics.NaturalInteriorChecks']},'depends':{'titan_relics':'*'}}))
 shutil.copy2(jar,run/'mods'/jar.name)
 for name in ['fabric-api-0.161.0+26.2.jar','lithostitched-1.8.0-fabric-26.2.jar']:shutil.copy2(root/'build/worldgen-dependencies'/name,run/'mods'/name)
 cp=[p for p in deps if p.name=='fabric-loader-0.19.5.jar' or any(v in {'libraries','loader-libraries','versions'} for v in p.parts)]
 world=run/'world';(world/'data').mkdir(parents=True,exist_ok=True)
 families={name:{'mode':'LANDSCAPES','selected':[]} for name in ['colossus','obelisk','titan_skull','titan_skull_2','ruined_tower','small_colossus','world_tree']}
 settings={'format':1,'settings':{'cellSize':2000,'minDistance':800,'obeliskDistance':6000,'regionRadius':2400,'colossusMinDistance':4000,'generationRevision':3,'outside':[3000,1500,1500,200,200,200],'inside':[3000,2500,2500,200,200,200],'biomes':{'families':families}}}
-(world/'data/relics_creation_settings.json').write_text(json.dumps(settings))
+(world/'data/titan_relics_creation_settings.json').write_text(json.dumps(settings))
 (run/'eula.txt').write_text('eula=true\n');config=run/'sites.json';config.write_text('[]\n')
 evidence={'minecraft':'26.2','seed':args.seed,'artifact_sha256':hashlib.sha256(jar.read_bytes()).hexdigest(),'passes':[]};site=None
 for iteration in range(3):
  with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
  props={'server-ip':'127.0.0.1','server-port':port,'online-mode':'true','white-list':'true','enforce-whitelist':'true','max-players':1,'level-name':'world','level-seed':evidence['seed'],'generate-structures':'true','gamemode':'creative','difficulty':'peaceful','view-distance':2,'simulation-distance':2,'max-tick-time':120000,'pause-when-empty-seconds':0}
  (run/'server.properties').write_text(''.join(f'{k}={v}\n' for k,v in props.items()))
- before=journal(world)[0] if (world/'data/relics_distribution_v1.json').exists() else None
- args=[str(java),'-Xms256M','-Xmx2300M','-XX:ActiveProcessorCount=1','-Djava.awt.headless=true','-Drelics.interior.testConfig='+str(config),'-cp',os.pathsep.join(map(str,cp)),'net.fabricmc.loader.impl.launch.knot.KnotServer','nogui']
+ before=journal(world)[0] if (world/'data/titan_relics_distribution_v1.json').exists() else None
+ args=[str(java),'-Xms256M','-Xmx2300M','-XX:ActiveProcessorCount=1','-Djava.awt.headless=true','-Dtitan_relics.interior.testConfig='+str(config),'-cp',os.pathsep.join(map(str,cp)),'net.fabricmc.loader.impl.launch.knot.KnotServer','nogui']
  print('START',iteration,flush=True);start=time.monotonic();proc=subprocess.Popen(args,cwd=run,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1,start_new_session=True);console=Console(proc,run/f'console-{iteration}.log',echo=False)
  try:
   console.wait(r'Done \(',timeout=240)
   console.command('gamerule minecraft:random_tick_speed 0',r'Gamerule.*0')
   if iteration==0:
-   line=console.command('locate structure relics:ruined_tower',r'\[-?\d+, ~, -?\d+\]',timeout=420);m=re.search(r'\[(-?\d+), ~, (-?\d+)\]',line);assert m,line
-   plan=console.command(f'relicsdistribution plan {m[1]} {m[2]}',r'Relic plan .*: \{',timeout=180);site=json.loads(plan[plan.index(': {')+2:]);assert site['asset']=='ruined_tower';config.write_text(json.dumps([site]));evidence['site']=site
+   line=console.command('locate structure titan_relics:ruined_tower',r'\[-?\d+, ~, -?\d+\]',timeout=420);m=re.search(r'\[(-?\d+), ~, (-?\d+)\]',line);assert m,line
+   plan=console.command(f'titanrelicsdistribution plan {m[1]} {m[2]}',r'Relic plan .*: \{',timeout=180);site=json.loads(plan[plan.index(': {')+2:]);assert site['asset']=='ruined_tower';config.write_text(json.dumps([site]));evidence['site']=site
    print('LOCATED',site['candidate']['x'],site['candidate']['z'],'rotation',site['candidate']['rotation'],flush=True)
   console.command(f"forceload add {site['minX']} {site['minZ']} {site['maxX']} {site['maxZ']}",r'Marked|force.loaded|No chunks')
   deadline=time.monotonic()+300

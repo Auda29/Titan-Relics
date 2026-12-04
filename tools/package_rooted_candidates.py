@@ -26,7 +26,7 @@ def main():
     resources = out / 'resources'
     resources.mkdir(parents=True, exist_ok=True)
     # Only runtime scaffolding; templates/resources are generated from the override selection.
-    for name in ('fabric.mod.json', 'pack.mcmeta', 'relics.mixins.json'):
+    for name in ('fabric.mod.json', 'pack.mcmeta', 'titan_relics.mixins.json', 'titan_relics.client.mixins.json'):
         shutil.copy2(ROOT / 'src/main/resources' / name, resources / name)
     assets = ROOT / 'src/main/resources/assets'
     if assets.is_dir():
@@ -40,9 +40,9 @@ def main():
         manifest = integrate(resources)
         manifest['revision'] = args.revision
         manifest['candidate_index_sha256'] = hashlib.sha256(index.read_bytes()).hexdigest()
-        (resources / 'relics.integration.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+        (resources / 'titan_relics.integration.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
         check_resources(resources)
-        artifact = out / f'relics-{args.version}+mc26.2.jar'
+        artifact = out / f'titan-relics-{args.version}+mc26.2.jar'
         digest = write_archive(artifact, resources, compile_worldgen())
         (out / 'artifact.json').write_text(json.dumps({'path': artifact.relative_to(ROOT).as_posix(),
             'sha256': digest, 'overrides': [a['id'] for a in selection['structures']],

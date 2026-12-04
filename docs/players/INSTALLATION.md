@@ -1,14 +1,13 @@
 # Installation and support
 
-Updated 8 November 2026 for the public testing release 1.0.0-beta.2. The full
-natural Survival playthrough will use this beta; balance feedback is welcome.
-
 ## Pick the right files
 
 Download one player JAR from the
-[1.0.0-beta.2 release](https://github.com/Auda29/Titan-Relics/releases/tag/v1.0.0-beta.2).
+[published Beta 7 release](https://github.com/Auda29/Titan-Relics/releases/tag/v1.0.0-beta.7).
 Match both the Minecraft version and loader; Fabric and NeoForge JARs are separate.
 Use the release's `SHA256SUMS.txt` if you need to verify a download.
+Builds from the current source are named `titan-relics-<version>+mc<minecraft>.jar`
+on Fabric and add `-neoforge` before `.jar` on NeoForge. Their mod ID is `titan_relics`.
 The [repository](https://github.com/Auda29/Titan-Relics), beta release and
 issue tracker are public. Submitting an issue requires a GitHub account.
 
@@ -50,17 +49,19 @@ Back up the world and its mod/configuration setup before changing them. Update
 within the same supported game/loader target. Downgrading a 26.2 save to 1.21.1
 and cross-loader save conversion are not supported migration paths.
 
-Existing worlds retain their saved relic selection, distribution settings and
-unique Colossus destination/search progress, including in unexplored chunks.
+Create a new world when moving from a published Beta 1–7 build to a build
+with the `titan_relics` mod ID. Keep the original mod setup for Beta 1–7 saves.
+When using the same namespace, existing worlds retain their saved relic
+selection, distribution settings and unique Colossus destination/search progress,
+including in unexplored chunks.
 New defaults do not rewrite them. Old relics and finite shared containers or
 archaeology are not moved, refilled or regenerated for later players.
 
 Changing biome mods, datapacks or mod lists can change the environment recorded
-by a frozen relic plan. In 1.0.0-beta.2, recognized incompatible
-setups produce an explained refusal to load and return the client to the menu.
-This guard is not an automatic migration and is not promised for Alpha 5.0.5.
-Restore the original supported setup when a world is rejected. Do not delete
-the saved plan or force fresh sites as a troubleshooting shortcut.
+by a frozen relic plan. Beta 7 can suspend new relic planning and preserve an
+incompatible or damaged journal while ordinary chunks continue to generate.
+Check the server log or run `/titanrelicsdistribution status` in a renamed build
+for details. Restore the original mod setup and keep the saved plan.
 
 ## Known limits
 

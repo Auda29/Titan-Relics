@@ -14,9 +14,9 @@ public final class BetaPersistenceDriver {
     public static void tick(Minecraft c)throws Exception{
         var s=c.getSingleplayerServer();
         if(phase==3){if(s!=null)return;c.createWorldOpenFlows().openWorld(Files.readString(Path.of("created-world.txt")),()->{});phase=4;return;}
-        if(phase==4){if(s==null||c.level==null||c.player==null)return;s.setUsesAuthentication(false);s.getConnection().startTcpServerListener(java.net.InetAddress.getByName("127.0.0.1"),Integer.getInteger("relics.qa.port",25781));Files.writeString(Path.of("reload-ready.txt"),"same process reloaded saved world");phase=5;return;}
+        if(phase==4){if(s==null||c.level==null||c.player==null)return;s.setUsesAuthentication(false);s.getConnection().startTcpServerListener(java.net.InetAddress.getByName("127.0.0.1"),Integer.getInteger("titan_relics.qa.port",25781));Files.writeString(Path.of("reload-ready.txt"),"same process reloaded saved world");phase=5;return;}
         if(s==null)return;
-        if(phase==0){s.setUsesAuthentication(false);s.getConnection().startTcpServerListener(java.net.InetAddress.getByName("127.0.0.1"),Integer.getInteger("relics.qa.port",25781));Files.writeString(Path.of("encounter-ready.txt"),"127.0.0.1");phase=1;return;}
+        if(phase==0){s.setUsesAuthentication(false);s.getConnection().startTcpServerListener(java.net.InetAddress.getByName("127.0.0.1"),Integer.getInteger("titan_relics.qa.port",25781));Files.writeString(Path.of("encounter-ready.txt"),"127.0.0.1");phase=1;return;}
         if(s.getPlayerList().getPlayerCount()<2)return;
         if(!prepared){s.submit(()->{for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)s.overworld().setBlock(new net.minecraft.core.BlockPos(x,239,z),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);s.getCommands().performPrefixedCommand(s.createCommandSourceStack(),"tp @a 0.5 240 0.5");return true;}).get();prepared=true;return;}
         String snapshot=s.submit(()->{

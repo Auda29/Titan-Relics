@@ -5,6 +5,8 @@ import subprocess
 import zipfile
 
 from compile_worldgen import ROOT, compile_libraries
+from release_ci import artifact_name
+from release_version import release_version
 from test_beta_performance import JAVA, ARTIFACTS
 
 
@@ -18,7 +20,7 @@ def compile_sources(mc, directory, sources):
             text=text.replace('.lookupOrThrow(','.registryOrThrow(').replace('chunk.getPos().x()','chunk.getPos().x').replace('chunk.getPos().z()','chunk.getPos().z')
             text=text.replace('Screenshot.grab(client,true)','Screenshot.grab(client.gameDirectory,client.getMainRenderTarget(),message->{})')
         file=directory/name;file.write_text(text,encoding='utf-8');java_files.append(file)
-    cp=os.pathsep.join(map(str,[ARTIFACTS/f'relics-0.1.0-alpha.5.0.5+mc{mc}.jar',Path.home()/'.gradle/caches/fabric-loom/26.2/minecraft-client.jar',*compile_libraries()]))
+    cp=os.pathsep.join(map(str,[ARTIFACTS/artifact_name(release_version(),'fabric',mc),Path.home()/'.gradle/caches/fabric-loom/26.2/minecraft-client.jar',*compile_libraries()]))
     if mc=='1.21.1':cp=(ROOT/'compat/alpha5-fabric-1.21.1/build/runtime-classpath.txt').read_text().strip()
     glfw=next(p for p in Path('E:/Roaming/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-glfw').glob('*/lwjgl-glfw-*.jar') if 'natives' not in p.name)
     cp+=os.pathsep+str(glfw)

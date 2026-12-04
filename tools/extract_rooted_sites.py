@@ -30,7 +30,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     records = []
     for name in args.structures:
-        instances = [next(i for i in r['world_blocks']['instances'] if i['structure'] == 'relics:' + name) for r in reports]
+        instances = [next(i for i in r['world_blocks']['instances'] if i['structure'] == 'titan_relics:' + name) for r in reports]
         contracts = [next(a for a in r['asset_selection']['structures'] if a['id'] == name) for r in reports]
         assert instances[0]['rotation'] == instances[1]['rotation']
         assert instances[0]['origin'][0::2] == instances[1]['origin'][0::2]

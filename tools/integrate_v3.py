@@ -44,7 +44,7 @@ def export_v3(output: Path, manifest_path: Path) -> dict:
         final_state = blocks.get(anchor, "minecraft:structure_void")
         blocks[anchor] = "minecraft:jigsaw[orientation=north_up]"
         entity = {k: (8, v) for k, v in {
-            "id": "minecraft:jigsaw", "name": "relics:center", "target": "minecraft:empty",
+            "id": "minecraft:jigsaw", "name": "titan_relics:center", "target": "minecraft:empty",
             "pool": "minecraft:empty", "joint": "rollable", "final_state": final_state,
         }.items()}
         entity.update(selection_priority=(3, 0), placement_priority=(3, 0))
@@ -64,5 +64,5 @@ def export_v3(output: Path, manifest_path: Path) -> dict:
 
 
 if __name__ == "__main__":
-    export_v3(ROOT / "src/main/resources/data/relics/structure",
+    export_v3(ROOT / "src/main/resources/data/titan_relics/structure",
               ROOT / "structures-src/generated/manifest.json")

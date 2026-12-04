@@ -53,8 +53,8 @@ public final class DiscoveryBalanceChecks implements ModInitializer {
     }
     private static void run(ServerLevel level,DistributionRuntime runtime)throws Exception {
         var journal=(DistributionJournal)field(runtime,"journal");var frozen=journal.state;
-        int x=frozen.spawnX,z=frozen.spawnZ,half=Integer.getInteger("relics.balanceHalfWindow",12000);
-        String baselineFile=System.getProperty("relics.balanceBaseline");
+        int x=frozen.spawnX,z=frozen.spawnZ,half=Integer.getInteger("titan_relics.balanceHalfWindow",12000);
+        String baselineFile=System.getProperty("titan_relics.balanceBaseline");
         DistributionJournal.State baseline=baselineFile==null?null:new DistributionJournal(Path.of(baselineFile),null).state;
         var old=baseline==null?new DistributionSettings(2000,800,6000,2400,DistributionSettings.OUTSIDE,DistributionSettings.INSIDE,BiomeRules.STANDARD,8000):baseline.settings;
         if(old==null || old.generationRevision()!=1)throw new AssertionError("Baseline must be a released settings contract");

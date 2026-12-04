@@ -17,7 +17,7 @@ def verify(artifact: Path,client: Path) -> dict:
             if name not in own and name not in native:raise ValueError('Missing '+name)
             checked+=1
         for name in sorted(own):
-            if name.startswith('assets/relics/models/') and name.endswith('.json'):
+            if name.startswith('assets/titan_relics/models/') and name.endswith('.json'):
                 data=json.loads(mod.read(name))
                 if 'parent' in data:require(data['parent'],'models')
                 for value in data.get('textures',{}).values():require(value,'textures')

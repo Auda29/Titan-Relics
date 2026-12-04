@@ -18,7 +18,7 @@ public final class BiomeSettingsScreen extends Screen {
     public BiomeSettingsScreen(Screen parent,ClientBiomeCatalog catalog,BiomeRules rules,Consumer<BiomeRules> accept,boolean readOnly,int generationRevision){
         super(text("biomes"));this.parent=parent;this.catalog=catalog;this.rules=rules;this.accept=accept;this.readOnly=readOnly;this.generationRevision=generationRevision;
     }
-    private static Component text(String key){return Component.translatable("relics.settings."+key);}
+    private static Component text(String key){return Component.translatable("titan_relics.settings."+key);}
     private Family current(){return FAMILIES[family];}
     private List<ClientBiomeCatalog.Entry> filtered(){return catalog==null?List.of():catalog.entries().stream().filter(e->e.id().contains(query.toLowerCase(Locale.ROOT)) || ClientModNames.name(e.id().split(":")[0]).toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT))).toList();}
     private Button button(Component label,int x,int y,int w,Runnable action){return addRenderableWidget(Button.builder(label,b->action.run()).bounds(x,y,w,20).build());}
@@ -42,7 +42,7 @@ public final class BiomeSettingsScreen extends Screen {
         addEntries();
         button(Component.literal("<"),x,height-54,30,()->{page=Math.max(0,page-1);rebuildWidgets();});
         button(Component.literal(">"),x+w-30,height-54,30,()->{if((page+1)*3<filtered().size())page++;rebuildWidgets();});
-        button(Component.translatable(readOnly?"gui.done":"relics.settings.apply"),x,height-28,(w-4)/2,()->{if(!readOnly)accept.accept(rules);onClose();});
+        button(Component.translatable(readOnly?"gui.done":"titan_relics.settings.apply"),x,height-28,(w-4)/2,()->{if(!readOnly)accept.accept(rules);onClose();});
         button(Component.translatable("gui.cancel"),x+(w+4)/2,height-28,(w-4)/2,this::onClose);
     }
     private final List<Button> entries=new ArrayList<>();

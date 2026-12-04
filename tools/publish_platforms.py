@@ -93,7 +93,8 @@ def pinned_dependency(client, slug, number, loader, game):
 
 def target_metadata(version, loader, game, notes, dependencies):
     name = f'Titan Relics {version} / {loader.title()} / Minecraft {game}'
-    mr = {'name': name, 'version_number': artifact_name(version, loader, game)[7:-4],
+    version_number = artifact_name(version, loader, game).removeprefix('titan-relics-').removesuffix('.jar')
+    mr = {'name': name, 'version_number': version_number,
           'project_id': PROJECTS['modrinth'], 'changelog': notes, 'version_type': channel(version),
           'game_versions': [game], 'loaders': [loader], 'featured': False,
           'environment': 'client_and_server', 'dependencies': dependencies,

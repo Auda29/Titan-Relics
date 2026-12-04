@@ -1,0 +1,91 @@
+{
+  "type": "lithostitched:delegating",
+  "delegate": {
+    "type": "minecraft:jigsaw",
+    "biomes": "#titan_relics:has_structure/obelisk",
+    "step": "top_layer_modification",
+    "spawn_overrides": {},
+    "terrain_adaptation": "none",
+    "start_pool": "titan_relics:obelisk",
+    "start_jigsaw_name": "titan_relics:center",
+    "size": 1,
+    "start_height": {
+      "absolute": -9
+    },
+    "project_start_to_heightmap": "WORLD_SURFACE_WG",
+    "max_distance_from_center": 128,
+    "use_expansion_hack": false,
+    "dimension_padding": 8,
+    "liquid_settings": "ignore_waterlogging"
+  },
+  "spawn_condition": {
+    "type": "titan_relics:separated",
+    "reservations": [
+      {
+        "set": "titan_relics:colossus",
+        "clearance_chunks": 12
+      },
+      {
+        "set": "titan_relics:obelisk",
+        "clearance_chunks": 6,
+        "earlier_only": true
+      }
+    ],
+    "terrain_condition": {
+      "type": "lithostitched:offset",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "condition": {
+        "type": "titan_relics:all_grid",
+        "radius": 38,
+        "distance_between_points": 19,
+        "allowed_count": 25,
+        "condition": {
+          "type": "lithostitched:all_of",
+          "conditions": [
+            {
+              "type": "lithostitched:height_filter",
+              "heightmap": "WORLD_SURFACE_WG",
+              "permitted_range": {
+                "min_inclusive": -6,
+                "max_inclusive": 6
+              },
+              "range_type": "heightmap_relative"
+            },
+            {
+              "type": "lithostitched:height_filter",
+              "heightmap": "OCEAN_FLOOR_WG",
+              "permitted_range": {
+                "min_inclusive": 63,
+                "max_inclusive": 135
+              },
+              "range_type": "absolute"
+            },
+            {
+              "type": "titan_relics:dry_land"
+            },
+            {
+              "type": "lithostitched:not",
+              "condition": {
+                "type": "lithostitched:any_of",
+                "conditions": [
+                  {
+                    "type": "lithostitched:in_biome",
+                    "biomes": "#minecraft:is_ocean"
+                  },
+                  {
+                    "type": "lithostitched:in_biome",
+                    "biomes": "#minecraft:is_river"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

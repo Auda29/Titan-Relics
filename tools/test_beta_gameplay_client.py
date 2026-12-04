@@ -1,5 +1,5 @@
 """Compile a separate gameplay probe and run a copied, isolated accepted client fixture."""
-import argparse, hashlib, json, os, shutil, subprocess, time, zipfile
+import argparse, hashlib, json, os, re, shutil, subprocess, time, tomllib, zipfile
 from pathlib import Path
 from datetime import datetime
 from compile_worldgen import ROOT, compile_libraries
@@ -87,7 +87,20 @@ def main():
         if mc=='1.21.1':extra.write_text(legacy_client(extra.read_text()).replace('Screenshot.grab(c,true)','Screenshot.grab(c.gameDirectory,c.getMainRenderTarget(),message->{})'))
         bootstrap=sources/(probe_name+'.java');bootstrap.write_text(bootstrap.read_text().replace('de.relics.clientqa.BetaGameplayDriver.tick(client)','de.relics.clientqa.BetaVisualDriver.tick(client)'))
         opt=run/'options.txt';opt.write_text('\n'.join(line for line in opt.read_text().splitlines() if not line.startswith(('renderDistance:','fov:','renderClouds:','tutorialStep:','soundCategory_master:')))+'\nrenderDistance:32\nfov:0.0\ntutorialStep:none\nsoundCategory_master:0.0\nrenderClouds:'+('false' if mc=='1.21.1' else '"false"')+'\n')
-    artifact=next(p for p in (run/'mods').glob('relics-*.jar') if 'menu' not in p.name)
+    artifact=next(p for pattern in ('titan-relics-*.jar','relics-*.jar')
+                  for p in (run/'mods').glob(pattern) if 'menu' not in p.name)
+    with zipfile.ZipFile(artifact) as archive:
+        if args.loader == 'fabric':
+            mod_id = json.loads(archive.read('fabric.mod.json'))['id']
+        else:
+            mod_id = tomllib.loads(archive.read('META-INF/neoforge.mods.toml').decode())['mods'][0]['modId']
+    if mod_id == 'relics':
+        # The QA launcher and guest client still supply the current JVM properties.
+        for source in sources.glob('*.java'):
+            text = source.read_text(encoding='utf-8')
+            adapted = re.sub(r'titan_relics(?!\.(?:acceptance|qa)\.)|titanrelics', 'relics', text)
+            if adapted != text:
+                source.write_text(adapted, encoding='utf-8')
     client=Path.home()/'.gradle/caches/fabric-loom/26.2/minecraft-client.jar'
     glfw=next(p for p in Path('E:/Roaming/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-glfw').glob('*/lwjgl-glfw-*.jar') if 'natives' not in p.name)
     cp=os.pathsep.join(map(str,[artifact,client,glfw,*compile_libraries()]))
@@ -132,13 +145,14 @@ def main():
     launch=(fixture/'client-args.txt').read_text().replace(fixture.as_posix(),run.as_posix())
     for config in fixture.glob('*log*.xml'):shutil.copy2(config,run/config.name)
     if args.visual_cases:launch=launch.replace('"854"','"1280"').replace('"480"','"720"')
-    launch='\n'.join(line for line in launch.splitlines() if '-Drelics.qa.port=' not in line and '-Djdk.net.hosts.file=' not in line)
+    replaced_args=('-Dtitan_relics.qa.port=','-Drelics.qa.port=','-Djdk.net.hosts.file=')
+    launch='\n'.join(line for line in launch.splitlines() if not any(arg in line for arg in replaced_args))
     launch='\n'.join(line for line in launch.splitlines() if not line.startswith(chr(34)+'-Djava.io.tmpdir='))
     launch=chr(34)+'-Djava.io.tmpdir='+tmp.as_posix()+chr(34)+'\n'+launch
     # JVM-only hosts service: unknown service names cannot fall back to external DNS.
     # No operating-system hosts file, firewall or user profile is changed.
     (run/'loopback-hosts.txt').write_text('127.0.0.1 localhost\n::1 localhost\n')
-    (run/'client-args.txt').write_text('"-Djdk.net.hosts.file='+str(run/'loopback-hosts.txt')+'"\n"-Drelics.qa.port='+str(args.port)+'"\n'+launch)
+    (run/'client-args.txt').write_text('"-Djdk.net.hosts.file='+str(run/'loopback-hosts.txt')+'"\n"-Dtitan_relics.qa.port='+str(args.port)+'"\n'+launch)
     if args.compile_only:
         print('COMPILED',run,flush=True);return
     record={'run':str(run),'started':time.time(),'artifact':str(artifact),'sha256':hashlib.sha256(artifact.read_bytes()).hexdigest(),'probe_sha256':hashlib.sha256(probe.read_bytes()).hexdigest(),'java_args':(run/'client-args.txt').read_text(),'command':[str(java),'@'+str(run/'client-args.txt')]}

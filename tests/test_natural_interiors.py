@@ -16,7 +16,7 @@ class NaturalInteriorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.resources=ROOT/'src/main/resources'
-        cls.old=json.loads((cls.resources/'relics.integration.json').read_text())
+        cls.old=json.loads((cls.resources/'titan_relics.integration.json').read_text())
         cls.new=json.loads((cls.resources/MANIFESTS[REVISION]).read_text())
         cls.index=json.loads(INDEX.read_text())
 
@@ -39,7 +39,7 @@ class NaturalInteriorTests(unittest.TestCase):
             old=next(a for a in self.old['structures'] if a['id']==name)
             self.assertEqual(asset['worldgen_template']['size'],old['worldgen_template']['size'])
             for kind in ('single_template','worldgen_template'):
-                target=self.resources/'data/relics/structure'/old[kind]['path']
+                target=self.resources/'data/titan_relics/structure'/old[kind]['path']
                 self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(),old[kind]['sha256'])
         for asset in self.new['structures']:
             if asset['id'] not in active:self.assertEqual(asset,next(a for a in self.old['structures'] if a['id']==asset['id']))
@@ -48,8 +48,8 @@ class NaturalInteriorTests(unittest.TestCase):
         for asset in self.new['structures']:
             if 'gameplay' not in asset:continue
             contract=asset['gameplay'];offset=contract['offset']
-            _,raw=read_structure(self.resources/'data/relics/structure'/asset['single_template']['path'])
-            _,natural=read_structure(self.resources/'data/relics/structure'/asset['worldgen_template']['path'])
+            _,raw=read_structure(self.resources/'data/titan_relics/structure'/asset['single_template']['path'])
+            _,natural=read_structure(self.resources/'data/titan_relics/structure'/asset['worldgen_template']['path'])
             clear={(x,y,z) for x,y,z0,z1 in contract['clearance_runs'] for z in range(z0,z1+1)}
             if asset['id'] in ('colossus','small_colossus','ruined_tower'):self.assertTrue(clear)
             self.assertFalse(clear.intersection(tuple(v+o for v,o in zip(p,offset)) for p in raw))
@@ -60,7 +60,7 @@ class NaturalInteriorTests(unittest.TestCase):
     def test_skip_generation_rejects_tampered_marker_contract(self):
         with tempfile.TemporaryDirectory() as temporary:
             resources=Path(temporary)
-            shutil.copyfile(self.resources/'relics.integration.json',resources/'relics.integration.json')
+            shutil.copyfile(self.resources/'titan_relics.integration.json',resources/'titan_relics.integration.json')
             integrate(resources)
             path=resources/MANIFESTS[REVISION];manifest=json.loads(path.read_text())
             asset=next(a for a in manifest['structures'] if a['id']=='colossus')
@@ -80,7 +80,7 @@ class NaturalInteriorTests(unittest.TestCase):
         self.assertEqual(new['gameplay']['asset_version'],'colossus-v7-landmarks')
         for entry in previous['structures']:
             for kind in ('single_template','worldgen_template'):
-                path=self.resources/'data/relics/structure'/entry[kind]['path']
+                path=self.resources/'data/titan_relics/structure'/entry[kind]['path']
                 self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),entry[kind]['sha256'])
 
     def test_landmark_chest_top_is_reserved_as_air(self):
@@ -90,7 +90,7 @@ class NaturalInteriorTests(unittest.TestCase):
         x,y,z=[v+o for v,o in zip(marker['pos'],offset)]
         clear={(x,y,z) for x,y,z0,z1 in c['clearance_runs'] for z in range(z0,z1+1)}
         self.assertTrue({(x,y+d,z) for d in range(1,4)}<=clear)
-        _,natural=read_structure(self.resources/'data/relics/structure'/colossus['worldgen_template']['path'])
+        _,natural=read_structure(self.resources/'data/titan_relics/structure'/colossus['worldgen_template']['path'])
         self.assertFalse({(x,y+d,z) for d in range(1,4)} & natural.keys())
         self.assertIn('minecraft:coal_ore',c['replaceable_blocks'])
         self.assertIn('minecraft:deepslate_iron_ore',c['replaceable_blocks'])
@@ -100,9 +100,9 @@ class NaturalInteriorTests(unittest.TestCase):
 
     def test_v2_world_contract_keeps_its_exact_frozen_bytes(self):
         integrate(self.resources,verify=True,revision=LANDMARK_REVISION)
-        expected={PREVIOUS_REVISION:'8af3ed4996f7dddce8182c184a4aa0b434a469f248005b2428322ce0bc116407',
-                  LANDMARK_REVISION:'82fc688fc07514017654858eb24a33998625a864722e162e3eb02bfb3f58228e',
-                  SMALL_LANDMARK_REVISION:'2a1c6b7ad244ebf845d075327f5fb3f71483fb527f9a223e2994a25661df15a1'}
+        expected={PREVIOUS_REVISION:'3d4b0b81a895d185b76fdfee555c824f7e7d9fb386fd2f801d856919c217510d',
+                  LANDMARK_REVISION:'b813d1b811dfab36b21ca9e14238efddbdf335d39013ffe57ff1cb6479008292',
+                  SMALL_LANDMARK_REVISION:'a8aa18750e8b03eb2e69d32651f071f4856bb95fdf2519bae0225bdcf0d84545'}
         for revision,sha in expected.items():
             self.assertEqual(hashlib.sha256((self.resources/MANIFESTS[revision]).read_bytes()).hexdigest(),sha)
 
@@ -148,7 +148,7 @@ class NaturalInteriorTests(unittest.TestCase):
     def test_v5_only_changes_skull_selection_and_freezes_v4(self):
         old_path=self.resources/MANIFESTS[SHORT_ENTRY_REVISION]
         self.assertEqual(hashlib.sha256(old_path.read_bytes()).hexdigest(),
-            '9edf03417e27289a733730139130a846b3d36ddf637d5d35f4a18ac8d9713ecc')
+            '0c0a136c4bf994bdde0496b612bebd1160981fa9ceaef9e4fd096f005b19cb85')
         old=json.loads(old_path.read_text())
         v5=json.loads((self.resources/MANIFESTS[TREE_SKULL_REVISION]).read_text())
         for prior in old['structures']:

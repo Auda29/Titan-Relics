@@ -1,0 +1,15 @@
+{
+  "name": "titan_relics:world_tree",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "titan_relics:world_tree_worldgen",
+        "processors": "titan_relics:world_tree_terrain",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

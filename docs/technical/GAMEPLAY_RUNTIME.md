@@ -51,13 +51,14 @@ coordinates; this work owns integration, mechanics, recipes and item artwork.
 Do not increase core capacity, enchant away magnet wear, add item light/particles,
 new powers, mobs, combat bonuses or a Tree reward chest through these defaults.
 
-Stable resource IDs (registered by the standalone implementation): `relics:machine_core`,
-`relics:salvage_magnet`, `relics:colossus_key`,
-`relics:monolith_armor_trim_smithing_template`, trim pattern `relics:monolith`,
-recipe IDs `relics:machine_core_recharge`, `relics:salvage_magnet_repair` and
-`relics:monolith_template_copy`. Component IDs are versioned `relics:core_charge`
-and `relics:magnet_wear`; map-origin/delivery components are server-validated,
-not player/site binding on the transferable key. Keep existing structure IDs.
+Stable resource IDs (registered by the standalone implementation): `titan_relics:machine_core`,
+`titan_relics:salvage_magnet`, `titan_relics:colossus_key`,
+`titan_relics:monolith_armor_trim_smithing_template`, trim pattern `titan_relics:monolith`,
+recipe IDs `titan_relics:machine_core_recharge`, `titan_relics:salvage_magnet_repair` and
+`titan_relics:monolith_template_copy`. Component IDs are versioned `titan_relics:core_charge`
+and `titan_relics:magnet_wear`. The server validates map-origin and delivery
+components. Structure resource paths use their existing catalog names under
+`titan_relics`.
 Start with original **16 × 16 generated-item sprites**, three core/magnet state
 variants and ordinary held-item rendering; no custom 3-D renderer or emissive
 light is required. Armor trim texture/atlas registration must match 26.2, with
@@ -89,10 +90,10 @@ requested future migration must select an existing canonical natural site and
 respect all old structures/player edits; it is outside this first implementation.
 No automatic retroactive gameplay or natural insertion in generated old chunks.
 
-Manual templates/player replicas remain ordinary blocks. A debug command may
-register a test fixture explicitly, but it must not count as natural-generation
-acceptance or establish production uniqueness. In a separate fixture world, use
-separate fixture site IDs so test Vaults cannot corrupt the natural unique ledger.
+Manual templates and player replicas remain ordinary blocks. In a separate
+fixture world, set `-Dtitan_relics.gameplayFixtures=true` to enable the
+`/titanrelicsfixture` debug command. Fixture site IDs keep test Vaults out
+of the natural unique ledger.
 
 ## 3. Marker initialization and finite ordinary loot
 

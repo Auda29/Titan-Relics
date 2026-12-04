@@ -28,9 +28,6 @@ def main():
     deps=compile_libraries();java=a.java_home.resolve()/'bin';classes=run/'classes';classes.mkdir();(run/'mods').mkdir()
     subprocess.run([str(java/'javac.exe'),'--release','25','-encoding','UTF-8','-proc:none','-classpath',os.pathsep.join(map(str,[a.artifact.resolve(),*deps])),
         '-d',str(classes),str(ROOT/'src/test/java/de/relics/PeacefulLoadChecks.java')],check=True)
-    with zipfile.ZipFile(run/'mods/peaceful-checks.jar','w') as z:
-        for f in classes.rglob('*.class'):z.write(f,f.relative_to(classes).as_posix())
-        z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'relics-peaceful-checks','version':'1','environment':'server','entrypoints':{'main':['de.relics.PeacefulLoadChecks']},'depends':{'relics':'*'}}))
     for f in [ROOT/'build/worldgen-dependencies/fabric-api-0.161.0+26.2.jar',ROOT/'build/worldgen-dependencies/lithostitched-1.8.0-fabric-26.2.jar']:shutil.copy2(f,run/'mods'/f.name)
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     props={'server-ip':'127.0.0.1','server-port':port,'online-mode':'true','white-list':'true','enforce-whitelist':'true','level-name':'world',
@@ -43,7 +40,15 @@ def main():
     print('WORLD_COPY',run,flush=True)
     try:
         for iteration in range(3):
-            shutil.copy2(a.previous_artifact if iteration==0 else a.artifact,run/'mods/relics.jar')
+            artifact=a.previous_artifact if iteration==0 else a.artifact
+            with zipfile.ZipFile(artifact) as player:
+                mod_id=json.loads(player.read('fabric.mod.json'))['id']
+            shutil.copy2(artifact,run/'mods/titan-relics.jar')
+            metadata={'schemaVersion':1,'id':'titan-relics-peaceful-checks','version':'1','environment':'server',
+                      'entrypoints':{'main':['de.relics.PeacefulLoadChecks']},'depends':{mod_id:'*'}}
+            with zipfile.ZipFile(run/'mods/peaceful-checks.jar','w') as z:
+                for f in classes.rglob('*.class'):z.write(f,f.relative_to(classes).as_posix())
+                z.writestr('fabric.mod.json',json.dumps(metadata))
             process=subprocess.Popen([str(java/'java.exe'),'@'+str(af)],cwd=run,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',bufsize=1,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             console=Console(process,run/f'console-{iteration}.log',echo=False)
             try:

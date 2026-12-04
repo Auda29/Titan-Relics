@@ -158,8 +158,8 @@ def states_match(expected, actual, rotation):
 
 def protection_sections(chunk):
     """Native loader storage; never treat a missing or malformed wrapper as Fabric."""
-    fabric = chunk.get('fabric:attachments', {}).get('relics:placed_cells')
-    neo = chunk.get('neoforge:attachments', {}).get('relics:placed_cells')
+    fabric = chunk.get('fabric:attachments', {}).get('titan_relics:placed_cells')
+    neo = chunk.get('neoforge:attachments', {}).get('titan_relics:placed_cells')
     if fabric is not None and neo is not None:
         raise ValueError('Ambiguous dual-loader relic protection data')
     if neo is not None:
@@ -174,7 +174,7 @@ def protected_cell(chunk, pos, loader=None):
     x, y, z = pos
     if loader is not None and loader not in ('fabric', 'neoforge'):
         raise ValueError('Unknown protection storage loader')
-    if loader and 'relics:placed_cells' not in chunk.get(loader + ':attachments', {}):
+    if loader and 'titan_relics:placed_cells' not in chunk.get(loader + ':attachments', {}):
         return False
     mask = protection_sections(chunk).get(str(y // 16))
     if mask is None:
@@ -238,15 +238,15 @@ def verify_world(world_path: Path, artifact: Path, expected_structures=None) -> 
     starts = [(name, start, [chunk.get("xPos"), chunk.get("zPos")])
               for chunk in world.chunks()
               for name, start in chunk.get("structures", {}).get("starts", {}).items()
-              if name.startswith("relics:") and start.get("id") != "INVALID"]
+              if name.startswith("titan_relics:") and start.get("id") != "INVALID"]
     with zipfile.ZipFile(artifact) as archive:
-        selection = json.loads(archive.read('relics.integration.json'))
+        selection = json.loads(archive.read('titan_relics.integration.json'))
         storage_loader = selection.get('loader', 'fabric')
         contracts = {a['id']: a for a in selection['structures']}
         if expected_structures is None:
-            expected_structures = {"relics:" + path.rsplit("/", 1)[-1].removesuffix(".json")
+            expected_structures = {"titan_relics:" + path.rsplit("/", 1)[-1].removesuffix(".json")
                                    for path in archive.namelist()
-                                   if path.startswith("data/relics/worldgen/structure/") and path.endswith(".json")}
+                                   if path.startswith("data/titan_relics/worldgen/structure/") and path.endswith(".json")}
         for name, start, cp in starts:
             for child in start.get("Children", []):
                 try:
@@ -311,7 +311,7 @@ def verify_world(world_path: Path, artifact: Path, expected_structures=None) -> 
                                 intentional_clearances=len(clearances), clearance_examples=clearances[:20],
                                 contact_policy='short-surface-gaps-only; preserve deep or longer native voids')
                         result['passed'] = result['passed'] and result['foundation_contact']['passed']
-                        if foundation.get('feature_protection') == 'relics:placed_cells':
+                        if foundation.get('feature_protection') == 'titan_relics:placed_cells':
                             absent, checked_masks = [], 0
                             for block in template['blocks']:
                                 if template['palette'][block['state']]['Name'] in AIR_NAMES:
@@ -325,7 +325,7 @@ def verify_world(world_path: Path, artifact: Path, expected_structures=None) -> 
                                 'unprotected_cells': len(absent), 'examples': absent[:20],
                                 'passed': checked_masks > 0 and not absent}
                             if storage_loader == 'neoforge':
-                                result['feature_protection']['storage'] = 'neoforge:attachments/relics:placed_cells/sections'
+                                result['feature_protection']['storage'] = 'neoforge:attachments/titan_relics:placed_cells/sections'
                             result['passed'] = result['passed'] and result['feature_protection']['passed']
                     result["start_chunk"] = cp
                     instances.append(result)

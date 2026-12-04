@@ -75,7 +75,7 @@ public final class DistributionAuditMod implements ModInitializer {
                 level.getChunkSource().getGenerator().getBiomeSource(),level.getSeed());
             var ops=RegistryOps.create(JsonOps.INSTANCE,level.registryAccess());
             for(String asset:profiles.keySet()) {
-                String path="/data/relics/worldgen/structure/"+asset+".json";
+                String path="/data/titan_relics/worldgen/structure/"+asset+".json";
                 JsonObject structure;
                 try(var input=DistributionAuditMod.class.getResourceAsStream(path)) {
                     structure=JsonParser.parseString(new String(Objects.requireNonNull(input).readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject();
@@ -84,13 +84,13 @@ public final class DistributionAuditMod implements ModInitializer {
                 if(!terrain.get("type").getAsString().equals("lithostitched:offset")
                         || terrain.getAsJsonArray("offset").asList().stream().anyMatch(v->v.getAsInt()!=0))throw new AssertionError("Unknown terrain offset");
                 var grid=terrain.getAsJsonObject("condition");
-                if(!grid.get("type").getAsString().equals("relics:all_grid"))throw new AssertionError("Unknown grid");
+                if(!grid.get("type").getAsString().equals("titan_relics:all_grid"))throw new AssertionError("Unknown grid");
                 List<Leaf> leaves=new ArrayList<>();
                 for(JsonElement item:grid.getAsJsonObject("condition").getAsJsonArray("conditions")) {
                     var node=item.getAsJsonObject();String type=node.get("type").getAsString();
                     String reason=switch(type) {
                         case "lithostitched:height_filter" -> node.get("range_type").getAsString().equals("heightmap_relative")?"slope":"absolute_height";
-                        case "relics:dry_land" -> "water_surface";
+                        case "titan_relics:dry_land" -> "water_surface";
                         case "lithostitched:not" -> "ocean_or_river_biome";
                         case "lithostitched:in_biome" -> "palette_grid_biome";
                         default -> throw new AssertionError("Unclassified predicate "+type);
@@ -212,7 +212,7 @@ public final class DistributionAuditMod implements ModInitializer {
             output.put("unique_validation_count",validations.size());output.put("validation_calls",validationCalls);output.put("validations",validations.values());
             output.put("distinct_location_probes",explainedProbes.size());output.put("probe_outcomes",probeOutcomes);
             output.put("production_reverse_order_match",true);output.put("elapsed_seconds",(System.nanoTime()-started)/1e9);
-            Path target=Path.of(System.getProperty("relics.audit.output","audit.json"));Files.writeString(target,JSON.toJson(output)+"\n");
+            Path target=Path.of(System.getProperty("titan_relics.audit.output","audit.json"));Files.writeString(target,JSON.toJson(output)+"\n");
             System.out.println("RELIC_AUDIT_READY seed="+level.getSeed()+" cells="+cells.size()+" accepted="+accepted.size()+" seconds="+((System.nanoTime()-started)/1e9));
         }
     }

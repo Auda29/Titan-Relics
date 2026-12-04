@@ -65,7 +65,7 @@ def main():
             for cz in range(bb[2] // 16, bb[5] // 16 + 1):
                 chunk = world.chunk(cx, cz)
                 assert chunk is not None
-                for cy, words in chunk.get('fabric:attachments', {}).get('relics:placed_cells', {}).items():
+                for cy, words in chunk.get('fabric:attachments', {}).get('titan_relics:placed_cells', {}).items():
                     assert len(words) == 64
                     for word_index, signed in enumerate(words):
                         bits = signed & ((1 << 64) - 1)

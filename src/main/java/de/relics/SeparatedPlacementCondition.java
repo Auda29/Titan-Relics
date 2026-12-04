@@ -36,7 +36,7 @@ public record SeparatedPlacementCondition(List<Reservation> reservations,
         // The stub's rounded center can differ from the start chunk. Use the
         // actual generation context, not a guessed chunk from the terrain offset.
         boolean clear = clear(context.registryAccess(), context.seed(), context.chunkPos().x(), context.chunkPos().z());
-        if ((context.chunkPos().x() + "," + context.chunkPos().z()).equals(System.getProperty("relics.debugTerrainChunk"))) {
+        if ((context.chunkPos().x() + "," + context.chunkPos().z()).equals(System.getProperty("titan_relics.debugTerrainChunk"))) {
             System.out.println("Relic candidate " + context.chunkPos() + " reservation clear=" + clear);
         }
         return clear && terrainCondition.test(context, pos);

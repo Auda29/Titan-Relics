@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "titan_relics:titan_skull",
+    "titan_relics:titan_skull_dry",
+    "titan_relics:titan_skull_sand",
+    "titan_relics:titan_skull_rock"
+  ]
+}

@@ -125,9 +125,9 @@ def resources_for(output, minecraft):
         for path in (resources/'data').rglob('*.json'):
             path.write_text(json.dumps(state_names(json.loads(path.read_text())),indent=2)+'\n')
         (resources/'assets/minecraft/atlases/armor_trims.json').unlink()
-        for path in (resources/'assets/relics/textures/trims/entity').rglob('*.png'):
+        for path in (resources/'assets/titan_relics/textures/trims/entity').rglob('*.png'):
             path.with_suffix('.png.mcmeta').write_text(json.dumps({'palette':{'base_palette':'minecraft:trim_base'}})+'\n')
-    for path in resources.glob('relics.*integration.json'):
+    for path in resources.glob('titan_relics.*integration.json'):
         data = json.loads(path.read_text())
         data['compatibility_target'] = minecraft
         path.write_text(json.dumps(data, indent=2) + '\n')
@@ -156,13 +156,13 @@ def prepare(loader, minecraft, output_dir=None):
         metadata['depends'].pop('fabric-creative-tab-api-v1',None)
         metadata['depends']['fabric-item-group-api-v1']='*'
     (resources / 'fabric.mod.json').write_text(json.dumps(metadata, indent=2) + '\n')
-    for name in ['relics.mixins.json', 'relics.client.mixins.json']:
+    for name in ['titan_relics.mixins.json', 'titan_relics.client.mixins.json']:
         path = resources / name
         data = json.loads(path.read_text())
         data['compatibilityLevel'] = 'JAVA_' + str(target['java'])
         path.write_text(json.dumps(data, indent=2) + '\n')
     if minecraft == '26.3':
-        mixins = resources / 'relics.mixins.json'
+        mixins = resources / 'titan_relics.mixins.json'
         config = json.loads(mixins.read_text())
         config['mixins'].append('AbstractOreFeatureMixin')
         mixins.write_text(json.dumps(config,indent=2)+'\n')
@@ -211,10 +211,10 @@ public interface SpawnStateProbe {
     test_resources = output / 'test-resources'
     test_resources.mkdir()
     (test_resources / 'fabric.mod.json').write_text(json.dumps({
-        'schemaVersion': 1, 'id': 'relics-port-checks', 'version': '1', 'environment': 'server',
+        'schemaVersion': 1, 'id': 'titan-relics-port-checks', 'version': '1', 'environment': 'server',
         'entrypoints': {'main': ['de.relics.PortChecks', 'de.relics.GameplayPresentationChecks',
                                  'de.relics.TreeAuraChecks', 'de.relics.TreeAnimalChecks']},
-        'mixins': ['animal-probe.mixins.json'], 'depends': {'relics': release_version()}}))
+        'mixins': ['animal-probe.mixins.json'], 'depends': {'titan_relics': release_version()}}))
     (test_resources / 'animal-probe.mixins.json').write_text(json.dumps({
         'required': True, 'package': 'de.relics.testmixin', 'compatibilityLevel': 'JAVA_' + str(target['java']),
         'mixins': ['TreeAnimalProbeMixin']+(['LegacyPlayerListAccess'] if minecraft=='1.21.11' else ['SpawnStateProbe']), 'injectors': {'defaultRequire': 1}}))
@@ -237,8 +237,8 @@ def prepare_native(minecraft):
     resources=output/'resources';(resources/'fabric.mod.json').unlink()
     descriptor=resources/'META-INF/neoforge.mods.toml';descriptor.parent.mkdir(parents=True,exist_ok=True)
     descriptor.write_text(metadata(minecraft))
-    for path in resources.glob('relics.*integration.json'):
-        data=json.loads(path.read_text());data.update(loader='neoforge',protection_storage='neoforge:attachments/relics:placed_cells/sections')
+    for path in resources.glob('titan_relics.*integration.json'):
+        data=json.loads(path.read_text());data.update(loader='neoforge',protection_storage='neoforge:attachments/titan_relics:placed_cells/sections')
         path.write_text(json.dumps(data,indent=2)+'\n')
     def platform(name,text):
         result=modern_platform(name,text)

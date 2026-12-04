@@ -4,7 +4,7 @@ plugins {
 
 version = '0.1.0-alpha.4.9'
 group = 'de.relics'
-base { archivesName = 'relics' }
+base { archivesName = 'titan-relics' }
 
 repositories {
     maven { url = 'https://api.modrinth.com/maven' }
@@ -42,7 +42,7 @@ tasks.withType(AbstractArchiveTask).configureEach {
 }
 
 remapJar {
-    archiveFileName = "relics-${project.version}+mc1.21.1.jar"
+    archiveFileName = "titan-relics-${project.version}+mc1.21.1.jar"
 }
 
 tasks.register('relicClasspath') {

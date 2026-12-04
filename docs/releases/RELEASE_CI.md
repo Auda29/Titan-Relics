@@ -16,6 +16,8 @@ The tag supplies the artifact version through `RELICS_RELEASE_VERSION`. Filename
 Fabric metadata, NeoForge metadata, test-mod dependencies and Gradle archive
 versions use the same value. Normal development builds default to the version
 in `src/main/resources/fabric.mod.json`. Source metadata is not rewritten in CI.
+Fabric JARs use `titan-relics-<version>+mc<minecraft>.jar`. NeoForge JARs add
+`-neoforge` before `.jar`. Both loaders use mod ID `titan_relics`.
 Historical `v<VERSION>+mc26.2`, `+mc1.21.1` and their `-neoforge` forms are also
 accepted, but new releases should use one shared `v<VERSION>` tag.
 
@@ -75,7 +77,8 @@ public project approval. No existing release tag needs to be moved.
 
 Historical Alpha releases and `1.0.0-beta.1` retain their four-file contracts.
 Subsequent 1.x versions, including `1.0.0-beta.2`, require all eight targets.
-The uploader can still verify the old releases and receipts without adding files.
+Use the corresponding tagged source to verify an older binary release under
+its original file and metadata contract.
 
 ## Build-only test
 

@@ -18,7 +18,7 @@ def main():
                     '-d',str(classes),str(ROOT/'src/test/java/de/relics/GameplayPresentationChecks.java'),str(ROOT/'src/test/java/de/relics/TreeAuraChecks.java')],check=True)
     with zipfile.ZipFile(run/'mods/presentation-checks.jar','w') as z:
         for f in classes.rglob('*.class'):z.write(f,f.relative_to(classes).as_posix())
-        z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'relics-presentation-checks','version':'1','environment':'server','entrypoints':{'main':['de.relics.GameplayPresentationChecks','de.relics.TreeAuraChecks']},'depends':{'relics':'*'}}))
+        z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'titan-relics-presentation-checks','version':'1','environment':'server','entrypoints':{'main':['de.relics.GameplayPresentationChecks','de.relics.TreeAuraChecks']},'depends':{'titan_relics':'*'}}))
     for f in [artifact,ROOT/'build/worldgen-dependencies/fabric-api-0.161.0+26.2.jar',ROOT/'build/worldgen-dependencies/lithostitched-1.8.0-fabric-26.2.jar']:shutil.copy2(f,run/'mods'/f.name)
     with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
     props={'server-ip':'127.0.0.1','server-port':port,'online-mode':'true','white-list':'true','enforce-whitelist':'true','level-seed':731204,'level-name':'world','view-distance':2,'simulation-distance':2,'pause-when-empty-seconds':0,'max-tick-time':60000}

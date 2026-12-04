@@ -14,21 +14,21 @@ def blocks_proof(world,artifact,sites,plant='minecraft:firefly_bush'):
         for site in sites:
             found=[]
             for chunk in anvil.chunks():
-                start=chunk.get('structures',{}).get('starts',{}).get('relics:'+site['asset'])
+                start=chunk.get('structures',{}).get('starts',{}).get('titan_relics:'+site['asset'])
                 if start and start.get('id')!='INVALID':found.extend(ch for ch in start['Children']
                     if [ch['PosX'],ch['PosY'],ch['PosZ']]==[site['originX'],site['originY'],site['originZ']])
             assert len(found)==1,(site['asset'],len(found))
             child=found[0];location=child['pool_element']['location'].split(':')[1]
             from integrate_gameplay_interiors import MANIFESTS
-            if 'relics_natural_site' in child:
-                certificate=json.loads(child['relics_natural_site'])
+            if 'titan_relics_natural_site' in child:
+                certificate=json.loads(child['titan_relics_natural_site'])
                 manifest=json.loads(archive.read(MANIFESTS[certificate['revision']]))
             else:
                 assert site['asset']=='titan_skull_2','Missing natural gameplay certificate'
-                manifest=json.loads(archive.read('relics.integration.json'))
+                manifest=json.loads(archive.read('titan_relics.integration.json'))
             contract=next(a for a in manifest['structures'] if a['id']==site['asset'])
             assert location+'.nbt'==contract['worldgen_template']['path']
-            expected=read_nbt(gzip.decompress(archive.read('data/relics/structure/'+location+'.nbt')))
+            expected=read_nbt(gzip.decompress(archive.read('data/titan_relics/structure/'+location+'.nbt')))
             gameplay=contract.get('gameplay',{'offset':[8,contract['worldgen_template']['foundation']['vertical_padding'],8],'markers':[],'clearance_runs':[]})
             offset=gameplay['offset']
             injected={tuple(a+b for a,b in zip(m['pos'],offset)) for m in gameplay['markers'] if 'expected_block' in m}
@@ -72,7 +72,7 @@ def blocks_proof(world,artifact,sites,plant='minecraft:firefly_bush'):
                 if state['Name']=='minecraft:glow_lichen':
                     old=dict(props)
                     for i,d in enumerate(directions):props[directions[(i+turns)%4]]=old[d]
-            proof=verify_piece(anvil,'relics:'+site['asset'],child,expected)
+            proof=verify_piece(anvil,'titan_relics:'+site['asset'],child,expected)
             assert proof['passed'],proof
             clear=0;blocked=[];unprotected=[]
             for x,y,z0,z1 in gameplay['clearance_runs']:
@@ -111,8 +111,8 @@ def main():
     testmod=run/'natural-interior-checks.jar'
     with zipfile.ZipFile(testmod,'w') as z:
         for f in classes.rglob('*.class'):z.write(f,f.relative_to(classes).as_posix())
-        z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'relics-natural-interior-checks','version':'1','environment':'server',
-            'entrypoints':{'main':['de.relics.NaturalInteriorChecks']},'depends':{'relics':'*','fabric-command-api-v2':'*'}}))
+        z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'titan-relics-natural-interior-checks','version':'1','environment':'server',
+            'entrypoints':{'main':['de.relics.NaturalInteriorChecks']},'depends':{'titan_relics':'*','fabric-command-api-v2':'*'}}))
     baseline=json.loads((ROOT/'docs/testing/distribution-fix-20261027.json').read_text())
     cases={}
     for seed,asset in [(731204,'obelisk'),(-48291736,'small_colossus'),(20260913,'world_tree'),(4661570585687253657,'ruined_tower')]:
@@ -140,7 +140,7 @@ def main():
         # Normal difficulty retains ordinary naturally initialized Endermen.
         props['difficulty']='peaceful' if args.peaceful else 'normal'
         (root/'server.properties').write_text(''.join(f'{k}={v}\n' for k,v in props.items()));(root/'eula.txt').write_text('eula=true\n')
-        argv=['-Xms256M','-Xmx3G','-XX:ActiveProcessorCount=4','-Djava.awt.headless=true','-Drelics.interior.testConfig='+str(root/'sites.json'),
+        argv=['-Xms256M','-Xmx3G','-XX:ActiveProcessorCount=4','-Djava.awt.headless=true','-Dtitan_relics.interior.testConfig='+str(root/'sites.json'),
               '-cp',os.pathsep.join(map(str,cp)),'net.fabricmc.loader.impl.launch.knot.KnotServer','nogui']
         af=root/'args.txt';af.write_text('\n'.join('"'+a.replace('\\','/')+'"' for a in argv))
         record={'seed':seed,'sites':sites,'commands':[]}
@@ -155,7 +155,7 @@ def main():
                 if iteration<=0:
                     if iteration==-1 or not args.resume:console.wait(r'Relic destination ',timeout=300)
                     if seed==731204 and not args.unavailable and (iteration==-1 or not args.resume):
-                        status=command('relicsdistribution status',r'"snapshot"')
+                        status=command('titanrelicsdistribution status',r'"snapshot"')
                         unique=json.loads(status[status.index('{'):])['snapshot']['unique']
                         assert unique['asset']=='colossus' and unique['candidate']['unique']
                         sites.append(unique)
@@ -173,16 +173,16 @@ def main():
                         partial=[]
                         for chunk in AnvilWorld(root/'world').chunks():
                             for name,start in chunk.get('structures',{}).get('starts',{}).items():
-                                if name.startswith('relics:') and start.get('id')!='INVALID':
+                                if name.startswith('titan_relics:') and start.get('id')!='INVALID':
                                     for child in start['Children']:
-                                        assert 'relics_natural_site' in child
-                                        partial.append({'structure':name,'template':child['pool_element']['location'],'certificate':child['relics_natural_site']})
+                                        assert 'titan_relics_natural_site' in child
+                                        partial.append({'structure':name,'template':child['pool_element']['location'],'certificate':child['titan_relics_natural_site']})
                         assert len(partial)==len(sites)
                         record['partial_saved_pieces']=partial
                         continue
                     for site in sites:
                         if site['asset']!='colossus':
-                            response=command(f'relicsdistribution plan {site["candidate"]["x"]} {site["candidate"]["z"]}',r'Relic plan Cell')
+                            response=command(f'titanrelicsdistribution plan {site["candidate"]["x"]} {site["candidate"]["z"]}',r'Relic plan Cell')
                             planned=json.loads(response.split(': ',2)[-1]);assert planned==site,(planned,site)
                         for x in range(site['minX']//16,site['maxX']//16+1,8):
                             end=min(x+7,site['maxX']//16)

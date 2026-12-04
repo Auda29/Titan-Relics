@@ -46,7 +46,7 @@ The sidecar header contains:
 | Field | Contract |
 | --- | --- |
 | `schema_version` | Integer `1`; reject unknown versions |
-| `structure_id` | Existing catalog ID with `relics:` namespace; not a new design |
+| `structure_id` | Catalog ID with the `titan_relics:` namespace for new sidecars. Approved earlier sidecars retain their original authoring IDs. |
 | `asset_version` | Exact export revision/stem |
 | `source_nbt` | Repository-root-relative maintained export path |
 | `source_sha256` | SHA-256 of that exact raw NBT, 64 lowercase hexadecimal characters |

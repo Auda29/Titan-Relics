@@ -15,6 +15,7 @@ import zipfile
 
 from relic_assets import decode_nbt
 from relic_catalog import ASSETS
+from release_version import release_version
 from terrain_foundations import POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,7 +66,7 @@ def validate_natural(natural: dict, expected: set[str], allow_feature_overwrites
 
 def validate_reports(natural: dict, showcase: dict, allow_feature_overwrites=False):
     """Fail closed on subset tests, incomplete models or substantial natural edits."""
-    expected = {"relics:" + name for name in ASSETS}
+    expected = {"titan_relics:" + name for name in ASSETS}
     if not showcase.get("passed") or not showcase.get("showcase"):
         raise ValueError("Showcase runtime checks must pass before installation")
     if expected != {i["structure"] for i in showcase.get("showcase_blocks", {}).get("instances", [])}:
@@ -95,8 +96,8 @@ def main() -> int:
     validate_reports(natural, showcase, args.allow_feature_overwrites)
     if not args.profile.is_dir():
         raise ValueError("Selected profile does not exist")
-    version = json.loads((ROOT / "src/main/resources/fabric.mod.json").read_text())["version"]
-    artifact = ROOT / "dist" / f"relics-{version}+mc26.2.jar"
+    version = release_version(json.loads((ROOT / "src/main/resources/fabric.mod.json").read_text())["version"])
+    artifact = ROOT / "dist" / f"titan-relics-{version}+mc26.2.jar"
     checksum = hashlib.sha256(artifact.read_bytes()).hexdigest()
     for report in (natural, showcase):
         expected = next(a["sha256"] for a in report["artifacts"] if a["file"] == artifact.name)
@@ -110,7 +111,8 @@ def main() -> int:
                 continue
             metadata = json.loads(archive.read("fabric.mod.json"))
             ids.add(metadata["id"])
-            if metadata["id"] == "relics":
+            main_entrypoints = metadata.get("entrypoints", {}).get("main", [])
+            if metadata["id"] == "titan_relics" or "de.relics.RelicWorldgen" in main_entrypoints:
                 relic_jars.append(jar)
     if not {"fabric-api", "lithostitched"} <= ids:
         raise ValueError("Existing profile must contain Fabric API and Lithostitched")

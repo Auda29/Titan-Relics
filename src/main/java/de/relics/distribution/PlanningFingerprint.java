@@ -6,7 +6,7 @@ import java.util.TreeSet;
 /** JSON objects are unordered; arrays retain their world-generation order. */
 public final class PlanningFingerprint {
     public static final int FORMAT=2;
-    public static final String RECOVERY_PROPERTY="relics.distribution.legacyFingerprintMigration";
+    public static final String RECOVERY_PROPERTY="titan_relics.distribution.legacyFingerprintMigration";
     /** An explicit recovery approval is tied to both the old save and this exact new setup. */
     public static boolean legacyMatches(String saved,String raw,String current,String approval) {
         return saved.equals(raw) || (saved+":"+current).equals(approval);

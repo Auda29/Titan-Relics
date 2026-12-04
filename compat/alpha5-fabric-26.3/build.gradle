@@ -1,7 +1,7 @@
 plugins { id 'net.fabricmc.fabric-loom' version '1.17.21' }
 version = providers.gradleProperty('relicVersion').orElse(new groovy.json.JsonSlurper().parse(file('../../src/main/resources/fabric.mod.json')).version as String).get()
 group = 'de.relics'
-base { archivesName = 'relics' }
+base { archivesName = 'titan-relics' }
 repositories { maven { url = 'https://api.modrinth.com/maven' } }
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
@@ -27,7 +27,7 @@ tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
 }
-jar { archiveFileName = "relics-${project.version}+mc26.3.jar" }
+jar { archiveFileName = "titan-relics-${project.version}+mc26.3.jar" }
 tasks.register('relicClasspath') {
     doLast { file('build/runtime-classpath.txt').text = sourceSets.main.runtimeClasspath.asPath }
 }

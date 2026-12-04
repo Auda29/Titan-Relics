@@ -48,11 +48,11 @@ public abstract class PortClientSmoke {
                 if(!(screen instanceof CreateWorldScreen))return;
                 screen.children().stream().filter(TabNavigationBar.class::isInstance).map(TabNavigationBar.class::cast)
                     .findFirst().orElseThrow().selectTab(1,false);
-                relics$press(client,"relics.settings.world_button");relics$phase++;
+                relics$press(client,"titan_relics.settings.world_button");relics$phase++;
             }else if(relics$phase==3){
                 if(!(screen instanceof DistributionSettingsScreen))throw new AssertionError("World settings missing");
-                for(int i=0;i<5;i++)relics$press(client,"relics.settings.next");
-                relics$press(client,"relics.settings.biomes");relics$phase++;
+                for(int i=0;i<5;i++)relics$press(client,"titan_relics.settings.next");
+                relics$press(client,"titan_relics.settings.biomes");relics$phase++;
             }else if(relics$phase==4){
                 if(!(screen instanceof BiomeSettingsScreen))throw new AssertionError("Biome settings missing");
                 java.nio.file.Files.writeString(java.nio.file.Path.of("client-smoke-proof.txt"),
@@ -139,10 +139,10 @@ def main():
         boot.write_text('package de.relics.clientqa; @net.neoforged.fml.common.Mod(value="relics_port_checks",dist=net.neoforged.api.distmarker.Dist.CLIENT) public final class NativeClientBoot {}')
     task='remapPortTestJar' if mc=='1.21.11' and not native else 'portTestJar'
     subprocess.run([args.gradle,'--no-daemon',task],cwd=profile,env=env,check=True)
-    testjar=profile/('build/libs/relics-alpha5-port-checks+mc1.21.11.jar' if mc=='1.21.11' else f'build/libs/relics-{release_version()}-port-tests-dev.jar')
-    if native:testjar=profile/f'build/validation/relics-alpha5-port-checks+mc{mc}-neoforge.jar'
+    testjar=profile/('build/libs/titan-relics-alpha5-port-checks+mc1.21.11.jar' if mc=='1.21.11' else f'build/libs/titan-relics-{release_version()}-port-tests-dev.jar')
+    if native:testjar=profile/f'build/validation/titan-relics-alpha5-port-checks+mc{mc}-neoforge.jar'
     run=ROOT/'build/new-version-ports'/datetime.now().strftime(f'client-{args.loader}-{mc}-%H%M%S-%f');(run/'mods').mkdir(parents=True)
-    artifact=ROOT/f"dist/new-version-ports/relics-{release_version()}+mc{mc}{'-neoforge' if native else ''}.jar";shutil.copy2(artifact,run/'mods'/artifact.name)
+    artifact=ROOT/f"dist/new-version-ports/titan-relics-{release_version()}+mc{mc}{'-neoforge' if native else ''}.jar";shutil.copy2(artifact,run/'mods'/artifact.name)
     from additional_port_runtime import dependency
     for key in (['neoforge:lithostitched'] if native else ['fabric:fabric-api','fabric:lithostitched']):
         p=dependency(mc,key);shutil.copy2(p,run/'mods'/p.name)
@@ -151,7 +151,7 @@ def main():
             if n.endswith(('PortClientSmoke.class','NativeClientBoot.class')):output.writestr(n,original.read(n))
         if native:
             output.writestr('META-INF/neoforge.mods.toml','modLoader="javafml"\nloaderVersion="[1,)"\nlicense="MIT"\n[[mods]]\nmodId="relics_port_checks"\nversion="1"\n[[mixins]]\nconfig="client-smoke.mixins.json"\n')
-        else:output.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'relics-client-smoke','version':'1','environment':'client','mixins':['client-smoke.mixins.json']}))
+        else:output.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'titan-relics-client-smoke','version':'1','environment':'client','mixins':['client-smoke.mixins.json']}))
         output.writestr('client-smoke.mixins.json',json.dumps({'required':True,'package':'de.relics.testmixin','compatibilityLevel':'JAVA_'+str(target['java']),'client':['PortClientSmoke'],'injectors':{'defaultRequire':1}}))
     cp=[] if native else [p for p in fabric_classpath(mc) if 'loader-libraries' in p.parts or p.name.startswith('fabric-loader-') or p.name=='intermediary.jar']
     cp+=[client,*libs]

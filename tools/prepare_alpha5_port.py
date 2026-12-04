@@ -84,7 +84,7 @@ def legacy_java(name: str, text: str) -> str:
         callback=text[start:end].replace('return InteractionResult.PASS;', 'return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));').replace('return InteractionResult.SUCCESS;', 'return net.minecraft.world.InteractionResultHolder.success(player.getItemInHand(hand));')
         text=text[:start]+callback+text[end:]
         text=text.replace('var key=ResourceKey.create(Registries.RECIPE,RelicItems.id(core?"machine_core_recharge":"salvage_magnet_repair"));', 'var key=RelicItems.id(core?"machine_core_recharge":"salvage_magnet_repair");')
-        text=text.replace('data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY).getListOrEmpty("relics:delivery_receipts")', 'data.getCompound(AttachmentTarget.NBT_ATTACHMENT_KEY).getList("relics:delivery_receipts",8)')
+        text=text.replace('data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY).getListOrEmpty("titan_relics:delivery_receipts")', 'data.getCompound(AttachmentTarget.NBT_ATTACHMENT_KEY).getList("titan_relics:delivery_receipts",8)')
         text=text.replace('tag.asString().orElse(null)', 'tag.getAsString()')
         text=re.sub(r'(\w+)\.getTrialSpawner\(\)\.overrideEntityToSpawn\(EntityType\.IRON_GOLEM,\s*level\)', r'RelicPresentation.preview(\1.getTrialSpawner())', text)
     if name == 'TrialPresentationAccessor.java':
@@ -119,7 +119,7 @@ def legacy_java(name: str, text: str) -> str:
         text=text.replace('structures.getOrThrow(ResourceKey.create(Registries.STRUCTURE,id(name)))', 'structures.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE,id(name)))')
     if name == 'TreeAnimals.java': text=text.replace('choice.get().type()', 'choice.get().type').replace('data.type()', 'data.type')
     if name == 'TreeAnimalSpawnMixin.java': text=text.replace('List<MobCategory> categories','boolean friendly,boolean hostile,boolean persistent')
-    if name == 'NaturalPieceMixin.java': text=text.replace('tag.getString("relics_natural_site").orElse(null)', 'tag.contains("relics_natural_site",8)?tag.getString("relics_natural_site"):null')
+    if name == 'NaturalPieceMixin.java': text=text.replace('tag.getString("titan_relics_natural_site").orElse(null)', 'tag.contains("titan_relics_natural_site",8)?tag.getString("titan_relics_natural_site"):null')
     if name == 'DistributionLocateMixin.java':
         text=text.replace('registry.listElements()', 'registry.holders()')
         text=text.replace('new net.minecraft.network.chat.ClickEvent.SuggestCommand(', 'new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.SUGGEST_COMMAND,')
@@ -142,7 +142,7 @@ def legacy_java(name: str, text: str) -> str:
         text=text.replace('import net.minecraft.world.level.storage.ValueInput;', 'import net.minecraft.nbt.CompoundTag;')
         text=text.replace('import net.minecraft.world.level.storage.ValueOutput;\n', '')
         text=text.replace('ValueInput input', 'CompoundTag input').replace('ValueOutput output','CompoundTag output')
-        text=text.replace('input.getStringOr("relics_defense_encounter", null)', 'input.contains("relics_defense_encounter",8)?input.getString("relics_defense_encounter"):null')
+        text=text.replace('input.getStringOr("titan_relics_defense_encounter", null)', 'input.contains("titan_relics_defense_encounter",8)?input.getString("titan_relics_defense_encounter"):null')
         text=text.replace('(target, world) ->', 'target ->')
     if name == 'ExpeditionMapMixin.java':
         text=text.replace('ServerLevel level, Entity entity, EquipmentSlot slot, CallbackInfo ci', 'net.minecraft.world.level.Level level, Entity entity, int slot, boolean selected, CallbackInfo ci')
@@ -152,7 +152,7 @@ def legacy_java(name: str, text: str) -> str:
         text=text.replace('import net.minecraft.world.level.storage.ValueOutput;\n','')
         text=text.replace('ValueInput input, CallbackInfo ci','CompoundTag input, HolderLookup.Provider registries, CallbackInfo ci')
         text=text.replace('ValueOutput output, CallbackInfo ci','CompoundTag output, HolderLookup.Provider registries, CallbackInfo ci')
-        text=text.replace('input.getBooleanOr("relics_core_mode", false)', 'input.getBoolean("relics_core_mode")')
+        text=text.replace('input.getBooleanOr("titan_relics_core_mode", false)', 'input.getBoolean("titan_relics_core_mode")')
         text=text.replace('litTimeRemaining','litTime').replace('litTotalTime','litDuration').replace('cookingTimer','cookingProgress')
         text=text.replace('boolean canBurn(NonNullList<ItemStack> items, int maximum, ItemStack output)', 'boolean canBurn(net.minecraft.core.RegistryAccess registries, net.minecraft.world.item.crafting.RecipeHolder<?> recipe, NonNullList<ItemStack> items, int maximum)')
         text=text.replace('void burn(NonNullList<ItemStack> items, ItemStack input, ItemStack output)', 'boolean burn(net.minecraft.core.RegistryAccess registries, net.minecraft.world.item.crafting.RecipeHolder<?> recipe, NonNullList<ItemStack> items, int maximum)')
@@ -176,14 +176,14 @@ def legacy_resources(resources: Path):
     """Replace the single unavailable vegetation block, keeping every cell and NBT field."""
     changes={}
     old=b'minecraft:firefly_bush';new=b'minecraft:fern'
-    for path in sorted((resources/'data/relics/structure').glob('*.nbt')):
+    for path in sorted((resources/'data/titan_relics/structure').glob('*.nbt')):
         content=path.read_bytes();raw=gzip.decompress(content)
         needle=struct.pack('>H',len(old))+old
         if needle not in raw: continue
         raw=raw.replace(needle,struct.pack('>H',len(new))+new)
         path.write_bytes(legacy_gzip(raw))
         changes[path.name]={'source_sha256':hashlib.sha256(content).hexdigest(),'target_sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
-    for path in sorted(resources.glob('relics.*integration.json')):
+    for path in sorted(resources.glob('titan_relics.*integration.json')):
         data=json.loads(path.read_text(encoding='utf-8').replace('"minecraft:waxed_copper_chest"','"minecraft:chest"'))
         for entry in data['structures']:
             for field in ('single_template','worldgen_template'):
@@ -197,10 +197,10 @@ def legacy_resources(resources: Path):
         path.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
     # 1.21.1 uses integer custom-model data and the older armor-trim atlas layout.
     for item in ('machine_core','salvage_magnet'):
-        path=resources/f'assets/relics/models/item/{item}.json';data=json.loads(path.read_bytes())
-        data['overrides']=[{'predicate':{'custom_model_data':i},'model':f'relics:item/{item}_{suffix}'} for i,suffix in ((1,'partial'),(2,'empty'))]
+        path=resources/f'assets/titan_relics/models/item/{item}.json';data=json.loads(path.read_bytes())
+        data['overrides']=[{'predicate':{'custom_model_data':i},'model':f'titan_relics:item/{item}_{suffix}'} for i,suffix in ((1,'partial'),(2,'empty'))]
         path.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
-    for path in sorted((resources/'data/relics/recipe').glob('*.json')):
+    for path in sorted((resources/'data/titan_relics/recipe').glob('*.json')):
         data=json.loads(path.read_bytes())
         def ingredient(value):
             if isinstance(value,str):return {'tag':value[1:]} if value.startswith('#') else {'item':value}
@@ -210,17 +210,17 @@ def legacy_resources(resources: Path):
             for field in ('template','base','addition'):data[field]=ingredient(data[field])
             data.pop('pattern',None)
         path.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
-    trim=resources/'data/relics/trim_pattern/monolith.json';data=json.loads(trim.read_bytes());data['template_item']='relics:monolith_armor_trim_smithing_template'
+    trim=resources/'data/titan_relics/trim_pattern/monolith.json';data=json.loads(trim.read_bytes());data['template_item']='titan_relics:monolith_armor_trim_smithing_template'
     trim.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
     atlas=resources/'assets/minecraft/atlases/armor_trims.json';data=json.loads(atlas.read_bytes())
     for source in data['sources']:
-        source['textures']=['relics:trims/models/armor/monolith','relics:trims/models/armor/monolith_leggings']
+        source['textures']=['titan_relics:trims/models/armor/monolith','titan_relics:trims/models/armor/monolith_leggings']
         source['permutations'].pop('resin',None)
         source['permutations'].pop('copper_darker',None)
     atlas.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
-    destination=resources/'assets/relics/textures/trims/models/armor';destination.mkdir(parents=True,exist_ok=True)
+    destination=resources/'assets/titan_relics/textures/trims/models/armor';destination.mkdir(parents=True,exist_ok=True)
     for source,target in (('humanoid/monolith','monolith'),('humanoid_leggings/monolith','monolith_leggings')):
-        shutil.copy2(resources/f'assets/relics/textures/trims/entity/{source}.png',destination/f'{target}.png')
+        shutil.copy2(resources/f'assets/titan_relics/textures/trims/entity/{source}.png',destination/f'{target}.png')
     return changes
 
 
@@ -271,13 +271,13 @@ def prepare(loader='fabric', minecraft='1.21.1'):
     metadata['depends']['fabric-item-group-api-v1'] = '*'
     (resources/'fabric.mod.json').write_text(json.dumps(metadata,indent=2)+'\n',encoding='utf-8')
     (resources/'pack.mcmeta').write_text(json.dumps({'pack':{'pack_format':48,'supported_formats':[34,48],'description':'Relic Mod Alpha 5.0 for Fabric 1.21.1'}})+'\n',encoding='utf-8')
-    mixins = json.loads((resources/'relics.mixins.json').read_bytes())
+    mixins = json.loads((resources/'titan_relics.mixins.json').read_bytes())
     mixins['compatibilityLevel'] = 'JAVA_21'
     mixins['mixins'].append('LegacyPoolTemplateAccess')
-    (resources/'relics.mixins.json').write_text(json.dumps(mixins,indent=2)+'\n',encoding='utf-8')
-    client_mixins = json.loads((resources/'relics.client.mixins.json').read_bytes())
+    (resources/'titan_relics.mixins.json').write_text(json.dumps(mixins,indent=2)+'\n',encoding='utf-8')
+    client_mixins = json.loads((resources/'titan_relics.client.mixins.json').read_bytes())
     client_mixins['compatibilityLevel'] = 'JAVA_21'
-    (resources/'relics.client.mixins.json').write_text(json.dumps(client_mixins,indent=2)+'\n',encoding='utf-8')
+    (resources/'titan_relics.client.mixins.json').write_text(json.dumps(client_mixins,indent=2)+'\n',encoding='utf-8')
     substitutions=legacy_resources(resources)
     sources=[]
     for source in sorted([*(ROOT/'src/main/java').rglob('*.java'),*(ROOT/'src/client/java').rglob('*.java')]):
@@ -304,9 +304,9 @@ def prepare(loader='fabric', minecraft='1.21.1'):
         destination=output/'test'/adapter.relative_to(project/'src/test/adapters')
         destination.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(adapter,destination)
     test_resources=output/'test-resources';test_resources.mkdir(parents=True)
-    (test_resources/'fabric.mod.json').write_text(json.dumps({'schemaVersion':1,'id':'relics-port-checks','version':'1','environment':'server',
+    (test_resources/'fabric.mod.json').write_text(json.dumps({'schemaVersion':1,'id':'titan-relics-port-checks','version':'1','environment':'server',
         'entrypoints':{'main':['de.relics.GameplayPresentationChecks','de.relics.TreeAuraChecks','de.relics.TreeAnimalChecks','de.relics.PortChecks','de.relics.NaturalInteriorChecks','de.relics.DistributionRuntimeChecks']},
-        'mixins':['animal-probe.mixins.json'],'depends':{'relics':'*'}}),encoding='utf-8')
+        'mixins':['animal-probe.mixins.json'],'depends':{'titan_relics':'*'}}),encoding='utf-8')
     (test_resources/'animal-probe.mixins.json').write_text(json.dumps({'required':True,'package':'de.relics.testmixin','compatibilityLevel':'JAVA_21',
         'mixins':['TreeAnimalProbeMixin','LegacyPlayerListAccess','PlanningFingerprintProbe'],
         'client':['HiddenFingerprintWindow','FingerprintClientStop'],'injectors':{'defaultRequire':1}}),encoding='utf-8')

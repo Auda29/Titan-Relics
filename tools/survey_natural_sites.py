@@ -20,10 +20,10 @@ def main():
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(args.artifact) as archive:
-        selection = json.loads(archive.read('relics.integration.json'))
+        selection = json.loads(archive.read('titan_relics.integration.json'))
         for contract in selection['structures']:
-            contract['resource'] = json.loads(archive.read(f"data/relics/worldgen/structure/{contract['id']}.json"))
-        sets = {a['family']: json.loads(archive.read(f"data/relics/worldgen/structure_set/{a['family']}.json"))
+            contract['resource'] = json.loads(archive.read(f"data/titan_relics/worldgen/structure/{contract['id']}.json"))
+        sets = {a['family']: json.loads(archive.read(f"data/titan_relics/worldgen/structure_set/{a['family']}.json"))
                 for a in selection['structures']}
     contracts = output.with_suffix('.contracts.json')
     contracts.write_text(json.dumps({'structures': selection['structures'], 'sets': sets}), encoding='utf-8')

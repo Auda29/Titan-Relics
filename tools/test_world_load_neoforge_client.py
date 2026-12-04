@@ -32,7 +32,7 @@ def main():
     run=ROOT/'build/beta-load-guard'/datetime.now().strftime('neo-client-'+mc+'-%H%M%S-%f')
     (run/'mods').mkdir(parents=True);sources=run/'sources';sources.mkdir()
     world=run/'saves/guard-world';shutil.copytree(args.world.resolve(),world)
-    journal=world/'data/relics_distribution_v1.json';original=journal.read_bytes()
+    journal=world/'data/titan_relics_distribution_v1.json';original=journal.read_bytes()
     envelope=json.loads(original);state=json.loads(envelope['payload'])
     if not state.get('frozen') or not (state.get('unique') or state.get('unavailable')):raise ValueError('World must have a resolved frozen plan')
     state['fingerprint']='0'*64;envelope['payload']=json.dumps(state,separators=(',',':'))
@@ -121,7 +121,7 @@ config="load-checks.mixins.json"
         return result
     from alpha5_neoforge_runtime import logging_arguments
     logger,_=logging_arguments(ROOT/f'build/neoforge/runtime-{mc}',mc,run)
-    command=['-Xms256M','-Xmx3G','-XX:ActiveProcessorCount=4','-Drelics.worldLoadChecks=true','-Drelics.capturePlanningFingerprint=true',*logger,*expand(metadata['arguments']['jvm']),metadata['mainClass'],*expand(metadata['arguments']['game'])]
+    command=['-Xms256M','-Xmx3G','-XX:ActiveProcessorCount=4','-Dtitan_relics.worldLoadChecks=true','-Dtitan_relics.capturePlanningFingerprint=true',*logger,*expand(metadata['arguments']['jvm']),metadata['mainClass'],*expand(metadata['arguments']['game'])]
     argfile=run/'client-args.txt';argfile.write_text('\n'.join('"'+v.replace('\\','/')+'"' for v in command),encoding='utf-8')
     print('NEO_LOAD_CLIENT',run,flush=True)
     with (run/'console.log').open('wb') as log:

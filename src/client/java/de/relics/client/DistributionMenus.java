@@ -25,7 +25,7 @@ public final class DistributionMenus {
         if(client.level!=null) {
             var server=client.getSingleplayerServer();DistributionSettings saved=null;Map<String,Long> diagnostic=Map.of();
             if(server!=null) {
-                Path file=server.getWorldPath(LevelResource.ROOT).resolve("data/relics_distribution_v1.json");
+                Path file=server.getWorldPath(LevelResource.ROOT).resolve("data/titan_relics_distribution_v1.json");
                 if(Files.exists(file)){var state=new DistributionJournal(file,null).state;saved=state.settings==null?DistributionSettings.LEGACY_EXPEDITION:state.settings;}
                 var runtime=DistributionRuntime.get(server.overworld());if(runtime!=null)diagnostic=runtime.diagnostics();
             }
@@ -46,18 +46,18 @@ public final class DistributionMenus {
     }
     private static final class DefaultsLoadingScreen extends Screen {
         private final Screen parent;private boolean started;
-        private DefaultsLoadingScreen(Screen parent){super(Component.translatable("relics.settings.loading"));this.parent=parent;}
+        private DefaultsLoadingScreen(Screen parent){super(Component.translatable("titan_relics.settings.loading"));this.parent=parent;}
         @Override protected void init(){if(!started){started=true;defaultsParent=parent;CreateWorldScreen.openFresh(minecraft,()->minecraft.gui.setScreen(parent));}}
         @Override public void onClose(){defaultsParent=null;minecraft.gui.setScreen(parent);}
     }
     private static final class UnavailableSettingsScreen extends Screen {
         private final Screen parent;
-        private UnavailableSettingsScreen(Screen parent){super(Component.translatable("relics.settings.scope.unavailable"));this.parent=parent;}
+        private UnavailableSettingsScreen(Screen parent){super(Component.translatable("titan_relics.settings.scope.unavailable"));this.parent=parent;}
         @Override protected void init(){addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("gui.done"),b->onClose()).bounds(width/2-100,height-28,200,20).build());}
         @Override public void onClose(){minecraft.gui.setScreen(parent);}
         @Override public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics,int mouseX,int mouseY,float delta){
             super.extractRenderState(graphics,mouseX,mouseY,delta);graphics.centeredText(font,title,width/2,20,0xffffffff);
-            graphics.textWithWordWrap(font,Component.translatable("relics.settings.server_unavailable"),20,60,width-40,0xffcccccc);
+            graphics.textWithWordWrap(font,Component.translatable("titan_relics.settings.server_unavailable"),20,60,width-40,0xffcccccc);
         }
     }
 }

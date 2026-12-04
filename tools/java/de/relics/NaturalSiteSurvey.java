@@ -28,7 +28,7 @@ public final class NaturalSiteSurvey {
         var spreads = new HashMap<String, RandomSpreadStructurePlacement>();
         for (var e : input.getAsJsonObject("sets").entrySet()) {
             var p = e.getValue().getAsJsonObject().getAsJsonObject("placement");
-            spreads.put("relics:" + e.getKey(), new RandomSpreadStructurePlacement(p.get("spacing").getAsInt(),
+            spreads.put("titan_relics:" + e.getKey(), new RandomSpreadStructurePlacement(p.get("spacing").getAsInt(),
                     p.get("separation").getAsInt(), RandomSpreadType.LINEAR, p.get("salt").getAsInt()));
         }
         var contracts = input.getAsJsonArray("structures");
@@ -41,7 +41,7 @@ public final class NaturalSiteSurvey {
             for (var element : contracts) {
                 var a = element.getAsJsonObject(); String name = a.get("id").getAsString();
                 if (found.getAsJsonArray(name).size() >= wanted) continue;
-                var spread = spreads.get("relics:" + a.get("family").getAsString());
+                var spread = spreads.get("titan_relics:" + a.get("family").getAsString());
                 var allowed = new HashSet<String>();
                 for (var biome : a.getAsJsonArray("biomes")) if (biome.isJsonPrimitive()) allowed.add(biome.getAsString());
                 var resource = a.getAsJsonObject("resource");

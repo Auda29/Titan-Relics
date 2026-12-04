@@ -74,5 +74,5 @@ public final class DistributionRuntimeChecks implements ModInitializer {
             }catch(Exception error){throw new IllegalStateException("Distribution map runtime checks",error);}
         });
     }
-    private static Path file(MinecraftServer server){return server.getWorldPath(LevelResource.ROOT).resolve("data/relics_distribution_test_maps.json");}
+    private static Path file(MinecraftServer server){return server.getWorldPath(LevelResource.ROOT).resolve("data/titan_relics_distribution_test_maps.json");}
 }

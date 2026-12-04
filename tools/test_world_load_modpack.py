@@ -17,10 +17,10 @@ def main():
     if not run.is_relative_to((ROOT/'build').resolve()):parser.error('Fixture must be inside this repository build directory')
     if any(Path(name).name!=name or not name.endswith('.jar') for name in args.remove_mod):parser.error('Use exact JAR filenames')
     if 'level-name=world' not in (run/'server.properties').read_text():parser.error('Fixture must use its local world directory')
-    world=run/'world';journal=world/'data/relics_distribution_v1.json';original=journal.read_bytes()
+    world=run/'world';journal=world/'data/titan_relics_distribution_v1.json';original=journal.read_bytes()
     state=json.loads(json.loads(original)['payload'])
     if not state.get('frozen') or not state.get('unique'):parser.error('Provide a frozen modpack fixture with a resolved Colossus target')
-    evidence=world/'data/relics_planning_environment_v1.json'
+    evidence=world/'data/titan_relics_planning_environment_v1.json'
     original_evidence=evidence.read_bytes() if evidence.exists() else None
     shutil.copy2(artifact,run/'mods'/artifact.name)
     mods=[run/'mods'/name for name in args.remove_mod]
@@ -28,11 +28,11 @@ def main():
     def hashes():
         return {p.relative_to(world).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in world.rglob('*') if p.is_file() and p.name!='session.lock'}
     def protected(values):
-        return {name:hash for name,hash in values.items() if (('relics' in Path(name).name and name!='data/relics_planning_environment_v1.json')
+        return {name:hash for name,hash in values.items() if ((Path(name).name.startswith('titan_relics_') and name!='data/titan_relics_planning_environment_v1.json')
                 or Path(name).name.startswith('map_') or name.startswith(('playerdata/','advancements/')))}
     progress=protected(hashes());report=dict(artifact_sha256=hashlib.sha256(artifact.read_bytes()).hexdigest(),protected_files=len(progress),passed=False,cases=[])
     def status(console):
-        line=console.command('relicsdistribution status',r'\{"policy":',timeout=30)
+        line=console.command('titanrelicsdistribution status',r'\{"policy":',timeout=30)
         return json.loads(line[line.index('{"policy":'):])
 
     try:

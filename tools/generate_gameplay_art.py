@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets'
-ASSETS = ROOT / 'relics'
+ASSETS = ROOT / 'titan_relics'
 COLORS = {'.': (0, 0, 0, 0), 'd': '#332d36', 'c': '#a65e37', 'b': '#d68b4f',
           'h': '#f5bf78', 'i': '#b4c0c6', 's': '#626d79', 'v': '#9b61de',
           'l': '#e1b5ff', 'e': '#473756', 'p': '#ddd0b3', 'w': '#f3e9d2'}
@@ -54,9 +54,9 @@ def generate():
             target = ASSETS / 'textures/item' / f'{name}{variant}.png'
             target.parent.mkdir(parents=True, exist_ok=True); image.save(target)
             write_json(ASSETS / 'models/item' / f'{name}{variant}.json',
-                       {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'relics:item/{name}{variant}'}})
+                       {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'titan_relics:item/{name}{variant}'}})
             write_json(ASSETS / 'items' / f'{name}{variant}.json',
-                       {'model': {'type': 'minecraft:model', 'model': f'relics:item/{name}{variant}'}})
+                       {'model': {'type': 'minecraft:model', 'model': f'titan_relics:item/{name}{variant}'}})
     generate_trim()
 
 def trim_mask(leggings=False):
@@ -93,7 +93,7 @@ def generate_trim():
     write_json(ROOT / 'minecraft/atlases/armor_trims.json', {'sources': [{
         'type':'minecraft:paletted_permutations', 'palette_key':'minecraft:trims/color_palettes/trim_palette',
         'permutations':{m:f'minecraft:trims/color_palettes/{m}' for m in materials},
-        'textures':['relics:trims/entity/humanoid/monolith','relics:trims/entity/humanoid_leggings/monolith']}]})
+        'textures':['titan_relics:trims/entity/humanoid/monolith','titan_relics:trims/entity/humanoid_leggings/monolith']}]})
 
 def ImageColor(color):
     if isinstance(COLORS[color], tuple): return COLORS[color]

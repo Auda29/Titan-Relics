@@ -28,13 +28,13 @@ def main():
             if sums.read_bytes()!=first:raise ValueError(f'Non-reproducible {loader}/{minecraft} artifact')
             if args.skip_runtime:continue
             suffix='-neoforge' if loader=='neoforge' else ''
-            artifact=args.output/f'relics-{version}+mc{minecraft}{suffix}.jar'
+            artifact=args.output/f'titan-relics-{version}+mc{minecraft}{suffix}.jar'
             profile=ROOT/f'compat/alpha5-{loader}-{minecraft}/build'
             if loader=='neoforge':
                 run(ROOT/'tools/additional_port_runtime.py','--loader',loader,'--minecraft',minecraft,'--java',java)
-                test_mod=profile/f'validation/relics-alpha5-port-checks+mc{minecraft}-neoforge.jar'
-            elif minecraft=='26.3':test_mod=profile/f'libs/relics-{version}-port-tests-dev.jar'
-            else:test_mod=profile/f'libs/relics-alpha5-port-checks+mc{minecraft}.jar'
+                test_mod=profile/f'validation/titan-relics-alpha5-port-checks+mc{minecraft}-neoforge.jar'
+            elif minecraft=='26.3':test_mod=profile/f'libs/titan-relics-{version}-port-tests-dev.jar'
+            else:test_mod=profile/f'libs/titan-relics-alpha5-port-checks+mc{minecraft}.jar'
             run(ROOT/'tools/test_alpha5_port_server.py','--loader',loader,'--minecraft',minecraft,
                 '--java',java,'--artifact',artifact,'--test-mod',test_mod,'--accept-eula','--suite',
                 '--distribution-preset','discovery','--reload-preset','expedition','--world-load-checks')

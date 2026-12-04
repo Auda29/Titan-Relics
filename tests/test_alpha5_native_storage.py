@@ -15,7 +15,7 @@ class NativeProtectionStorageTests(unittest.TestCase):
             mask[index>>6]=value if value<1<<63 else value-(1<<64)
             sections={str(pos[1]//16):mask}
             for loader,value in (('fabric',sections),('neoforge',{'sections':sections})):
-                chunk={loader+':attachments':{'relics:placed_cells':value}}
+                chunk={loader+':attachments':{'titan_relics:placed_cells':value}}
                 with self.subTest(loader=loader,pos=pos):
                     self.assertTrue(protected_cell(chunk,pos,loader=loader))
                     self.assertTrue(protected_cell(chunk,pos))
@@ -23,11 +23,11 @@ class NativeProtectionStorageTests(unittest.TestCase):
                     self.assertFalse(protected_cell(chunk,pos,loader='fabric' if loader=='neoforge' else 'neoforge'))
 
     def test_ambiguous_and_malformed_native_data_fail_closed(self):
-        dual={'fabric:attachments':{'relics:placed_cells':{}},'neoforge:attachments':{'relics:placed_cells':{'sections':{}}}}
+        dual={'fabric:attachments':{'titan_relics:placed_cells':{}},'neoforge:attachments':{'titan_relics:placed_cells':{'sections':{}}}}
         with self.assertRaisesRegex(ValueError,'Ambiguous'):protection_sections(dual)
         for malformed in ([],{}, {'sections':[]}, {'0':[0]*64}):
             with self.subTest(value=malformed),self.assertRaisesRegex(ValueError,'Invalid NeoForge'):
-                protected_cell({'neoforge:attachments':{'relics:placed_cells':malformed}},(0,0,0),loader='neoforge')
+                protected_cell({'neoforge:attachments':{'titan_relics:placed_cells':malformed}},(0,0,0),loader='neoforge')
 
 
 if __name__=='__main__':unittest.main()

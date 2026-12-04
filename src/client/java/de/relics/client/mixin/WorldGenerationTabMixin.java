@@ -15,7 +15,7 @@ public abstract class WorldGenerationTabMixin extends GridLayoutTab {
     protected WorldGenerationTabMixin(){super(Component.empty());}
     @Inject(method="<init>",at=@At("TAIL"))
     private void relics$world(CreateWorldScreen owner,CallbackInfo ci) {
-        var button=Button.builder(Component.translatable("relics.settings.world_button"),b->DistributionMenus.world(owner)).width(310).build();
+        var button=Button.builder(Component.translatable("titan_relics.settings.world_button"),b->DistributionMenus.world(owner)).width(310).build();
         layout.addChild(button,3,0,1,2);
         owner.getUiState().addListener(state->button.active=state.isGenerateStructures() && !state.isDebug());
         button.active=owner.getUiState().isGenerateStructures() && !owner.getUiState().isDebug();

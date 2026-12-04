@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'relics-alpha5-neoforge-26.2'
+rootProject.name = 'titan-relics-alpha5-neoforge-26.3'

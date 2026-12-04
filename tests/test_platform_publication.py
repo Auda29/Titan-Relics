@@ -72,16 +72,16 @@ class PublicationTests(unittest.TestCase):
             path = self.root / publish.artifact_name(VERSION, loader, game)
             with zipfile.ZipFile(path, 'w') as archive:
                 if loader == 'fabric':
-                    archive.writestr('fabric.mod.json', json.dumps({'id': 'relics', 'name': 'Titan Relics',
+                    archive.writestr('fabric.mod.json', json.dumps({'id': 'titan_relics', 'name': 'Titan Relics',
                         'license': 'MIT', 'version': VERSION,
                         'depends': {'minecraft': '~26.2' if game == '26.2' else game}}))
                 else:
                     archive.writestr('META-INF/neoforge.mods.toml', f'''license="MIT"
 [[mods]]
-modId="relics"
+modId="titan_relics"
 displayName="Titan Relics"
 version="{VERSION}"
-[[dependencies.relics]]
+[[dependencies.titan_relics]]
 modId="minecraft"
 versionRange="[{game}]"
 ''')
@@ -110,6 +110,8 @@ versionRange="[{game}]"
                 deps=dict(publish.dependency_specs(loader,game))
                 self.assertEqual(deps,{'lithostitched':litho,**({'fabric-api':fabric} if fabric else {})})
                 metadata=publish.target_metadata('1.0.1-beta.1',loader,game,'notes',[])
+                suffix = '-neoforge' if loader == 'neoforge' else ''
+                self.assertEqual(metadata['modrinth']['version_number'], f'1.0.1-beta.1+mc{game}{suffix}')
                 self.assertEqual(metadata['modrinth']['game_versions'],[game])
                 self.assertIn(java,metadata['curseforge']['gameVersionNames'])
 
@@ -212,11 +214,16 @@ versionRange="[{game}]"
             'relics-1.0.0-beta.1+mc26.2-neoforge.jar': (9472923, 'https://edge.forgecdn.net/files/9472/923/relics-1.0.0-beta.1-mc26.2-neoforge.jar'),
         }
         for item in self.plan():
-            file_id, url = published[item['filename']]
-            with self.subTest(file_id=file_id), patch.object(publish, 'download',
-                    return_value=(self.root / item['filename']).read_bytes()) as get:
-                publish.verify_upload('curseforge', {'id': file_id}, item)
-                get.assert_called_once_with(url)
+            historical_name = item['filename'].removeprefix('titan-')
+            file_id, url = published[historical_name]
+            content = (self.root / item['filename']).read_bytes()
+            with self.subTest(file_id=file_id):
+                with patch.object(publish, 'download', return_value=content) as get:
+                    publish.verify_upload('curseforge', {'id': file_id}, {**item, 'filename': historical_name})
+                    get.assert_called_once_with(url)
+                with patch.object(publish, 'download', return_value=content) as get:
+                    publish.verify_upload('curseforge', {'id': file_id}, item)
+                    get.assert_called_once_with(url.replace('/relics-', '/titan-relics-'))
 
     def test_cli_writes_pending_ids_to_result_and_retry_does_not_upload_again(self):
         journal = Journal()

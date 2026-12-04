@@ -26,7 +26,7 @@ public final class GenerationRules {
 
     static LandscapeGrid landscapeGrid(JsonObject original,Family family) {
         JsonObject grid=original.getAsJsonObject("condition");
-        if(!grid.get("type").getAsString().equals("relics:all_grid"))
+        if(!grid.get("type").getAsString().equals("titan_relics:all_grid"))
             throw new IllegalStateException("Unknown terrain grid");
         int radius=grid.get("radius").getAsInt(),step=grid.get("distance_between_points").getAsInt();
         if(step<=0 || radius!=2*step || grid.get("allowed_count").getAsInt()!=25)
@@ -76,7 +76,7 @@ public final class GenerationRules {
                     JsonObject condition=item.getAsJsonObject();
                     boolean palette=condition.get("type").getAsString().equals("lithostitched:in_biome")
                             && condition.has("biomes") && condition.get("biomes").isJsonPrimitive()
-                            && condition.get("biomes").getAsString().startsWith("#relics:has_structure/");
+                            && condition.get("biomes").getAsString().startsWith("#titan_relics:has_structure/");
                     if(mode==BiomeRules.Mode.STANDARD || !palette)kept.add(item);
                 }
                 node.add("conditions",kept);

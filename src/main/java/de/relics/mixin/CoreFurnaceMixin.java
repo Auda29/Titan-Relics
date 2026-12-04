@@ -49,9 +49,9 @@ public abstract class CoreFurnaceMixin implements CoreFurnace {
         }
     }
     @Inject(method = "loadAdditional", at = @At("TAIL"))
-    private void relics$load(ValueInput input, CallbackInfo ci) { relics$coreMode = input.getBooleanOr("relics_core_mode", false); }
+    private void relics$load(ValueInput input, CallbackInfo ci) { relics$coreMode = input.getBooleanOr("titan_relics_core_mode", false); }
     @Inject(method = "saveAdditional", at = @At("TAIL"))
-    private void relics$save(ValueOutput output, CallbackInfo ci) { output.putBoolean("relics_core_mode", relics$coreMode); }
+    private void relics$save(ValueOutput output, CallbackInfo ci) { output.putBoolean("titan_relics_core_mode", relics$coreMode); }
     @Inject(method = "setItem", at = @At("HEAD"))
     private void relics$switch(int slot, ItemStack stack, CallbackInfo ci) {
         if (slot == 1 && items.get(1) != stack) relics$resetCoreProgress();
