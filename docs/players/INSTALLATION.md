@@ -3,12 +3,12 @@
 ## Pick the right files
 
 Download one player JAR from the
-[published Beta 7 release](https://github.com/Auda29/Titan-Relics/releases/tag/v1.0.0-beta.7).
+[1.0.0 release](https://github.com/Auda29/Titan-Relics/releases/tag/v1.0.0).
 Match both the Minecraft version and loader; Fabric and NeoForge JARs are separate.
 Use the release's `SHA256SUMS.txt` if you need to verify a download.
 Builds from the current source are named `titan-relics-<version>+mc<minecraft>.jar`
 on Fabric and add `-neoforge` before `.jar` on NeoForge. Their mod ID is `titan_relics`.
-The [repository](https://github.com/Auda29/Titan-Relics), beta release and
+The [repository](https://github.com/Auda29/Titan-Relics), release and
 issue tracker are public. Submitting an issue requires a GitHub account.
 
 These are the repository's pinned/tested dependency versions, not a claim that
@@ -41,7 +41,7 @@ on Fabric; biome, terrain, shader and LOD mods are optional.
    the world. Continue with the [player guide](PLAYER_GUIDE.md).
 
 Use player JARs, never development checks, validation mods or sources archives.
-There is no universal JAR for both loaders or both game versions.
+There is no universal JAR; install the JAR for your exact Minecraft version and loader.
 
 ## Updating and existing worlds
 
@@ -49,8 +49,8 @@ Back up the world and its mod/configuration setup before changing them. Update
 within the same supported game/loader target. Downgrading a 26.2 save to 1.21.1
 and cross-loader save conversion are not supported migration paths.
 
-Create a new world when moving from a published Beta 1–7 build to a build
-with the `titan_relics` mod ID. Keep the original mod setup for Beta 1–7 saves.
+Create a new world for 1.0.0, which uses the `titan_relics` mod ID and
+namespace. Keep the original mod setup for Beta 1–7 saves.
 When using the same namespace, existing worlds retain their saved relic
 selection, distribution settings and unique Colossus destination/search progress,
 including in unexplored chunks.
@@ -58,14 +58,14 @@ New defaults do not rewrite them. Old relics and finite shared containers or
 archaeology are not moved, refilled or regenerated for later players.
 
 Changing biome mods, datapacks or mod lists can change the environment recorded
-by a frozen relic plan. Beta 7 can suspend new relic planning and preserve an
+by a frozen relic plan. Titan Relics can suspend new relic planning and preserve an
 incompatible or damaged journal while ordinary chunks continue to generate.
-Check the server log or run `/titanrelicsdistribution status` in a renamed build
-for details. Restore the original mod setup and keep the saved plan.
+Check the server log or run `/titanrelicsdistribution status` for details.
+Restore the matching mod setup and keep the saved plan.
 
 ## Known limits
 
-- The beta's [compatibility notes](../technical/MOD_COMPATIBILITY.md)
+- The [compatibility notes](../technical/MOD_COMPATIBILITY.md)
   list exact tested modpacks and versions. They do not certify every dependency
   update, seed, shader, pack configuration or NeoForge variant of a Fabric pack.
 - DH 3.3.3 `FEATURES` can omit relic starts in distant generation.
@@ -76,8 +76,7 @@ for details. Restore the original mod setup and keep the saved plan.
 - Relic raises measured process memory. High-radius Voxy generation and long-term
   FPS/memory behavior remain unverified; there is no general performance guarantee.
 - 1.21.1 uses ferns and ordinary reward chests where 26.2 blocks are unavailable.
-- Natural travel effort and the everyday value/cost of rewards await the user's
-  full Survival playthrough. No maximum travel distance is promised.
+- Expect travel distances to vary by seed and preset.
 
 ## Reporting a problem
 

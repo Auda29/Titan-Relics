@@ -1,6 +1,6 @@
 # Titan Relics Gameplay Walkthrough & Item Reference
 
-> **Spoiler notice:** This guide explains every gameplay mechanic, structure reward, crafting recipe, and exclusive item in Titan Relics (`1.0.0-beta.7`, V6 interiors). For a spoiler-light introduction, read the [short player guide](PLAYER_GUIDE.md).
+> **Spoiler notice:** This guide explains every gameplay mechanic, structure reward, crafting recipe, and exclusive item in Titan Relics (`1.0.0`, V6 interiors). For a spoiler-light introduction, read the [short player guide](PLAYER_GUIDE.md).
 >
 > **Website edition:** [English Guide](https://auda29.github.io/Titan-Relics/guide-en.html) · [Deutscher Guide](https://auda29.github.io/Titan-Relics/guide.html)
 
@@ -159,6 +159,6 @@ Each supported Overworld has **one unique Great Colossus**. Every Expedition Map
   - **Balanced**: 3,000-block spacing, 1,200-block min relic distance, 8,000-block min Great Colossus distance.
   - **Expedition**: 5,000-block spacing, 2,000-block min relic distance, 15,000-block min Great Colossus distance.
   - All presets use *Matching landscapes*, including classified modpack biomes and suitable sites near dry biome borders. Ruined Tower, Small Colossus and World Tree each have a 4% ticket share. Terrain and spacing checks still decide which sites generate.
-- **Existing worlds** keep their generation settings and interior revision within the same namespace, including in unexplored chunks. Updates preserve generated structures and existing finite loot. Start a new world when moving from a published Beta 1–7 JAR to a `titan_relics` build.
+- **Existing worlds** keep their generation settings and interior revision within the same namespace, including in unexplored chunks. Updates preserve generated structures and existing finite loot. Start a new world for 1.0.0 and keep the original mod setup for Beta 1–7 saves.
 - **Minecraft 1.21.1 builds:** use ordinary Chests in place of Waxed Copper Chests and Ferns where newer 26.2+ blocks are unavailable. All gameplay mechanics, drops, and recipes are otherwise identical.
 - **Need setup help or hit a bug?** See the [installation & reporting guide](INSTALLATION.md).

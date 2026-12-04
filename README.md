@@ -1,6 +1,6 @@
 # Titan Relics
 
-[Website (DE)](https://auda29.github.io/Titan-Relics/) · [Website (EN)](https://auda29.github.io/Titan-Relics/en.html) · [Gameplay Guide (EN)](https://auda29.github.io/Titan-Relics/guide-en.html) · [Gameplay-Guide (DE)](https://auda29.github.io/Titan-Relics/guide.html) · [Downloads](https://github.com/Auda29/Titan-Relics/releases/latest)
+[Website (DE)](https://auda29.github.io/Titan-Relics/) · [Website (EN)](https://auda29.github.io/Titan-Relics/en.html) · [Gameplay Guide (EN)](https://auda29.github.io/Titan-Relics/guide-en.html) · [Gameplay-Guide (DE)](https://auda29.github.io/Titan-Relics/guide.html) · [Downloads](https://github.com/Auda29/Titan-Relics/releases/tag/v1.0.0)
 
 *Colossal ruins of a forgotten age*
 
@@ -37,38 +37,32 @@ Captured in TerraVista Living World with shaders during the 10–11 November pla
 
 ## Downloads and release status
 
-The current beta is **1.0.0-beta.7**, built for all eight targets by
-the [GitHub release workflow](https://github.com/Auda29/Titan-Relics/actions/workflows/release.yml).
-The published [Beta 7 release](https://github.com/Auda29/Titan-Relics/releases/tag/v1.0.0-beta.7)
-provides eight verified downloads under the original filenames. Verify downloads
-against that release's `SHA256SUMS.txt`.
+**1.0.0** is the first stable release. Choose one of the eight JARs on the
+[GitHub release page](https://github.com/Auda29/Titan-Relics/releases/tag/v1.0.0)
+and verify it against the release's `SHA256SUMS.txt`.
 
 The same tag uploads to [Modrinth](https://modrinth.com/project/titan-relics)
 and [CurseForge](https://www.curseforge.com/minecraft/mc-mods/titan-relics).
 Their moderation and public-download status are separate from GitHub publication.
 CurseForge spells `+mc` as `-mc` in download filenames.
 
-New builds from this source use the mod ID and resource namespace `titan_relics`.
-This resolves the ID and namespace collision with SSKirillSS's Relics. Start a
-new world with a renamed build. Worlds created with the published Beta 1–7
-builds require their original mod setup.
+**Start a new world for 1.0.0.** The mod ID and resource namespace are now
+`titan_relics`, resolving the collision with SSKirillSS's Relics. Beta 1–7
+worlds use the old `relics` namespace and require their original mod setup.
 
-| Minecraft | Loader | Local build filename | Java |
+| Minecraft | Loader | JAR filename | Java |
 |---|---|---|---|
-| 1.21.1 | Fabric | `titan-relics-1.0.0-beta.7+mc1.21.1.jar` | 21+ |
-| 1.21.1 | NeoForge | `titan-relics-1.0.0-beta.7+mc1.21.1-neoforge.jar` | 21+ |
-| 1.21.11 | Fabric | `titan-relics-1.0.0-beta.7+mc1.21.11.jar` | 21+ |
-| 1.21.11 | NeoForge | `titan-relics-1.0.0-beta.7+mc1.21.11-neoforge.jar` | 21+ |
-| 26.2 | Fabric | `titan-relics-1.0.0-beta.7+mc26.2.jar` | 25+ |
-| 26.2 | NeoForge | `titan-relics-1.0.0-beta.7+mc26.2-neoforge.jar` | 25+ |
-| 26.3 | Fabric | `titan-relics-1.0.0-beta.7+mc26.3.jar` | 25+ |
-| 26.3 | NeoForge | `titan-relics-1.0.0-beta.7+mc26.3-neoforge.jar` | 25+ |
+| 1.21.1 | Fabric | `titan-relics-1.0.0+mc1.21.1.jar` | 21+ |
+| 1.21.1 | NeoForge | `titan-relics-1.0.0+mc1.21.1-neoforge.jar` | 21+ |
+| 1.21.11 | Fabric | `titan-relics-1.0.0+mc1.21.11.jar` | 21+ |
+| 1.21.11 | NeoForge | `titan-relics-1.0.0+mc1.21.11-neoforge.jar` | 21+ |
+| 26.2 | Fabric | `titan-relics-1.0.0+mc26.2.jar` | 25+ |
+| 26.2 | NeoForge | `titan-relics-1.0.0+mc26.2-neoforge.jar` | 25+ |
+| 26.3 | Fabric | `titan-relics-1.0.0+mc26.3.jar` | 25+ |
+| 26.3 | NeoForge | `titan-relics-1.0.0+mc26.3-neoforge.jar` | 25+ |
 
-Beta 7 validates saved Relic plans on the live server after mod startup.
-If a saved plan is incompatible or damaged, ordinary chunks can still generate
-with new Relic planning suspended and the saved journal preserved. New worlds
-use a planning signature limited to inputs that affect placement. Full Survival/long-session acceptance remains
-open; see the [release notes](https://github.com/Auda29/Titan-Relics/blob/v1.0.0-beta.7/docs/releases/1.0.0-beta.7.md) for exact limits and test steps.
+The [1.0.0 release notes](docs/releases/1.0.0.md) cover the Survival acceptance,
+technical verification and known limits.
 The [Beta 4 publication record](docs/releases/BETA_4_PUBLICATION.md) contains verified platform file IDs and download evidence.
 The [Beta 1 publication record](docs/releases/BETA_1_0_0_PUBLICATION.md) is historical;
 new platform availability is recorded on each release's upload receipt.
@@ -76,8 +70,6 @@ The earlier [Alpha 5.0.5](https://github.com/Auda29/Titan-Relics/releases/tag/v0
 remains available as a historical release.
 
 ## Start playing
-
-Helping with the first stable release? Use the [Survival playtest and release acceptance checklist, in German](docs/testing/FULL_RELEASE_ACCEPTANCE.md).
 
 1. Follow the [installation and dependency table](docs/players/INSTALLATION.md)
    for your exact Minecraft version and loader. Install Titan Relics and its

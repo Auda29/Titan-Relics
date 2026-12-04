@@ -1,6 +1,6 @@
 const versionSelect = document.querySelector('#minecraft-version');
 const loaderSelect = document.querySelector('#mod-loader');
-const release = '1.0.0-beta.7';
+const release = '1.0.0';
 const english = document.documentElement.lang === 'en';
 const targets = {
   '1.21.1': { java: '21+', fabricApi: '0.116.17+1.21.1', lithostitched: '1.8.0–1.8.1 (1.8.x)', neoForge: '21.1.256' },
@@ -13,7 +13,7 @@ function updateDownload() {
   const game = versionSelect.value;
   const loader = loaderSelect.value;
   const target = targets[game];
-  const file = `relics-${release}+mc${game}${loader === 'neoforge' ? '-neoforge' : ''}.jar`;
+  const file = `titan-relics-${release}+mc${game}${loader === 'neoforge' ? '-neoforge' : ''}.jar`;
   document.querySelector('#jar-download').href = `https://github.com/Auda29/Titan-Relics/releases/download/v${release}/${encodeURIComponent(file)}`;
   const loaderName = loader === 'fabric' ? 'Fabric' : 'NeoForge';
   document.querySelector('#jar-download').setAttribute('aria-label', english

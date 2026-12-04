@@ -1,21 +1,18 @@
 # Current status and roadmap
 
-## Current release and stable-release acceptance, November 11, 2026
+## Current release and stable-release acceptance, December 4, 2026
 
-The current release is [1.0.0-beta.4](../releases/1.0.0-beta.4.md), with all eight
-Fabric/NeoForge targets for Minecraft 1.21.1, 1.21.11, 26.2 and 26.3 built and
-download-verified on GitHub and both mod platforms. PRs #2–#4 are merged.
-See the [publication record](../releases/BETA_4_PUBLICATION.md).
+[1.0.0](../releases/1.0.0.md) is the first stable Titan Relics release. It
+targets Fabric and NeoForge on Minecraft 1.21.1, 1.21.11, 26.2 and 26.3.
+The mod ID and resource namespace are now `titan_relics`. Start a new world for
+1.0.0 and keep the original mod setup for Beta 1–7 saves.
 
-The author will check the Sword Skull and start a genuine Survival playthrough.
-The [first stable-release acceptance checklist](../testing/FULL_RELEASE_ACCEPTANCE.md)
-defines player tasks, separate technical gates, blocking defects and the final
-release decision. It is the current guide for leaving Beta; no stable release
-has been authorized. Modrinth project approval remains separate from verified files.
+On December 4, 2026, the author confirmed that Survival acceptance sections
+A1–A5 passed and authorized the stable release. See the
+[acceptance record](../testing/FULL_RELEASE_ACCEPTANCE.md).
 
 A [Minecraft 1.20.1 backport assessment](../technical/MC_1_20_1_FEASIBILITY.md)
-records the dependency/package checks and required gameplay adapters. This is a
-separate potential project, not announced support or a prerequisite for 1.0.0.
+records the dependency checks and gameplay adapters a future port would need.
 
 ## Historical implementation and roadmap detail
 
